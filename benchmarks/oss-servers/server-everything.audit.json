@@ -1,0 +1,399 @@
+{
+  "slug": "server-everything",
+  "name": "Everything MCP (Reference)",
+  "package": "@modelcontextprotocol/server-everything",
+  "version": "2.3.1",
+  "ecosystem": "npm",
+  "category": "Reference / Kitchen Sink",
+  "repo": "https://github.com/modelcontextprotocol/servers",
+  "protocolVersion": "2025-03-26",
+  "serverInfo": {
+    "name": "mcp-servers/everything",
+    "title": "Everything Reference Server",
+    "icons": [
+      {
+        "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMxRjI5MzciIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIzIiB5PSI0IiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjIiLz48cmVjdCB4PSIzIiB5PSIxMyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjciIHJ4PSIyIi8+PHBhdGggZD0iTTcgNy41aC4wMU03IDE2LjVoLjAxIi8+PC9zdmc+",
+        "mimeType": "image/svg+xml",
+        "sizes": [
+          "any"
+        ],
+        "theme": "light"
+      },
+      {
+        "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGOUZBRkIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIzIiB5PSI0IiB3aWR0aD0iMTgiIGhlaWdodD0iNyIgcng9IjIiLz48cmVjdCB4PSIzIiB5PSIxMyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjciIHJ4PSIyIi8+PHBhdGggZD0iTTcgNy41aC4wMU03IDE2LjVoLjAxIi8+PC9zdmc+",
+        "mimeType": "image/svg+xml",
+        "sizes": [
+          "any"
+        ],
+        "theme": "dark"
+      }
+    ],
+    "version": "2.3.1"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 16,
+    "manifestBytes": 25711,
+    "estimatedTokens": 7230,
+    "tokensPerTool": 452,
+    "inputOnlyBytes": 7447,
+    "inputOnlyTokens": 2294,
+    "extraMetadataPct": 71,
+    "hasOutputSchemaCount": 2,
+    "hasAnnotationsCount": 16,
+    "contextPct128k": 5.65,
+    "estCost100TurnsUsd": 2.169,
+    "score": 0,
+    "grade": "F",
+    "findingCount": 16,
+    "overlappingPairsCount": 1,
+    "heaviestTool": {
+      "name": "gzip-file-as-resource",
+      "estimatedTokens": 615,
+      "bytes": 2189
+    },
+    "findingCounts": {
+      "BLOATED_MANIFEST": 1,
+      "HEAVY_TOOL_SCHEMA": 13,
+      "AMBIGUOUS_PARAM_NAME": 1,
+      "OVERLAPPING_TOOL_NAMES": 1
+    },
+    "topAntiPatterns": [
+      {
+        "code": "HEAVY_TOOL_SCHEMA",
+        "label": "Heavy tool schema",
+        "count": 13
+      },
+      {
+        "code": "BLOATED_MANIFEST",
+        "label": "Bloated manifest",
+        "count": 1
+      },
+      {
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "label": "Vague param name",
+        "count": 1
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 16,
+    "manifestBytes": 25711,
+    "totalToolBytes": 25694,
+    "totalChars": 25694,
+    "estimatedTokens": 7230,
+    "score": 0,
+    "grade": "F",
+    "findings": [
+      {
+        "severity": "high",
+        "code": "BLOATED_MANIFEST",
+        "tool": null,
+        "message": "Total tool manifest costs ~7,230 tokens per turn (>4,000 high threshold). Consider dynamic tool loading or leaner schemas."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "get-annotated-message",
+        "message": "Tool \"get-annotated-message\" consumes ~452 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "get-env",
+        "message": "Tool \"get-env\" consumes ~429 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "get-header-params",
+        "message": "Tool \"get-header-params\" consumes ~614 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "get-resource-links",
+        "message": "Tool \"get-resource-links\" consumes ~406 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "get-resource-reference",
+        "message": "Tool \"get-resource-reference\" consumes ~446 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "get-structured-content",
+        "message": "Tool \"get-structured-content\" consumes ~519 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "gzip-file-as-resource",
+        "message": "Tool \"gzip-file-as-resource\" consumes ~615 tokens (>400)."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "gzip-file-as-resource",
+        "param": "data",
+        "message": "Parameter \"data\" uses a vague name (\"data\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "trigger-list-changed",
+        "message": "Tool \"trigger-list-changed\" consumes ~453 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "trigger-log-messages",
+        "message": "Tool \"trigger-log-messages\" consumes ~455 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "trigger-long-running-operation",
+        "message": "Tool \"trigger-long-running-operation\" consumes ~428 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "trigger-resource-update",
+        "message": "Tool \"trigger-resource-update\" consumes ~466 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "toggle-simulated-logging",
+        "message": "Tool \"toggle-simulated-logging\" consumes ~409 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "toggle-subscriber-updates",
+        "message": "Tool \"toggle-subscriber-updates\" consumes ~415 tokens (>400)."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get-resource-links / get-resource-reference",
+        "message": "Tools \"get-resource-links\" and \"get-resource-reference\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      }
+    ],
+    "overlappingPairs": [
+      {
+        "a": "get-resource-links",
+        "b": "get-resource-reference",
+        "similarity": 0.5
+      }
+    ],
+    "perTool": [
+      {
+        "name": "gzip-file-as-resource",
+        "bytes": 2189,
+        "chars": 2189,
+        "estimatedTokens": 615,
+        "paramCount": 3,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 2,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "get-header-params",
+        "bytes": 2196,
+        "chars": 2196,
+        "estimatedTokens": 614,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "get-structured-content",
+        "bytes": 1854,
+        "chars": 1854,
+        "estimatedTokens": 519,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "trigger-resource-update",
+        "bytes": 1661,
+        "chars": 1661,
+        "estimatedTokens": 466,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "trigger-log-messages",
+        "bytes": 1630,
+        "chars": 1630,
+        "estimatedTokens": 455,
+        "paramCount": 0,
+        "requiredCount": 0,
+        "schemaDepth": 0,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "trigger-list-changed",
+        "bytes": 1612,
+        "chars": 1612,
+        "estimatedTokens": 453,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "get-annotated-message",
+        "bytes": 1595,
+        "chars": 1595,
+        "estimatedTokens": 452,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "get-resource-reference",
+        "bytes": 1574,
+        "chars": 1574,
+        "estimatedTokens": 446,
+        "paramCount": 2,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "get-env",
+        "bytes": 1535,
+        "chars": 1535,
+        "estimatedTokens": 429,
+        "paramCount": 0,
+        "requiredCount": 0,
+        "schemaDepth": 0,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "trigger-long-running-operation",
+        "bytes": 1507,
+        "chars": 1507,
+        "estimatedTokens": 428,
+        "paramCount": 2,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "toggle-subscriber-updates",
+        "bytes": 1481,
+        "chars": 1481,
+        "estimatedTokens": 415,
+        "paramCount": 0,
+        "requiredCount": 0,
+        "schemaDepth": 0,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "toggle-simulated-logging",
+        "bytes": 1461,
+        "chars": 1461,
+        "estimatedTokens": 409,
+        "paramCount": 0,
+        "requiredCount": 0,
+        "schemaDepth": 0,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "get-resource-links",
+        "bytes": 1438,
+        "chars": 1438,
+        "estimatedTokens": 406,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "get-sum",
+        "bytes": 1373,
+        "chars": 1373,
+        "estimatedTokens": 392,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "echo",
+        "bytes": 1324,
+        "chars": 1324,
+        "estimatedTokens": 375,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get-tiny-image",
+        "bytes": 1264,
+        "chars": 1264,
+        "estimatedTokens": 356,
+        "paramCount": 0,
+        "requiredCount": 0,
+        "schemaDepth": 0,
+        "findingCount": 0,
+        "smells": []
+      }
+    ]
+  }
+}

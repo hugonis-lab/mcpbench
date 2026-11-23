@@ -1,0 +1,365 @@
+{
+  "slug": "server-filesystem",
+  "name": "Filesystem MCP (Official)",
+  "package": "@modelcontextprotocol/server-filesystem",
+  "version": "2.4.0",
+  "ecosystem": "npm",
+  "category": "Local Workspace",
+  "repo": "https://github.com/modelcontextprotocol/servers",
+  "protocolVersion": "2025-03-26",
+  "serverInfo": {
+    "name": "secure-filesystem-server",
+    "version": "2.4.0"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 16,
+    "manifestBytes": 19369,
+    "estimatedTokens": 5553,
+    "tokensPerTool": 347,
+    "inputOnlyBytes": 13790,
+    "inputOnlyTokens": 4043,
+    "extraMetadataPct": 28.8,
+    "hasOutputSchemaCount": 16,
+    "hasAnnotationsCount": 16,
+    "contextPct128k": 4.34,
+    "estCost100TurnsUsd": 1.6659,
+    "score": 31,
+    "grade": "F",
+    "findingCount": 12,
+    "overlappingPairsCount": 7,
+    "heaviestTool": {
+      "name": "edit_file",
+      "estimatedTokens": 517,
+      "bytes": 1827
+    },
+    "findingCounts": {
+      "BLOATED_MANIFEST": 1,
+      "HEAVY_TOOL_SCHEMA": 4,
+      "OVERLAPPING_TOOL_NAMES": 7
+    },
+    "topAntiPatterns": [
+      {
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "label": "Overlapping tool names",
+        "count": 7
+      },
+      {
+        "code": "HEAVY_TOOL_SCHEMA",
+        "label": "Heavy tool schema",
+        "count": 4
+      },
+      {
+        "code": "BLOATED_MANIFEST",
+        "label": "Bloated manifest",
+        "count": 1
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 16,
+    "manifestBytes": 19369,
+    "totalToolBytes": 19352,
+    "totalChars": 19352,
+    "estimatedTokens": 5553,
+    "score": 31,
+    "grade": "F",
+    "findings": [
+      {
+        "severity": "high",
+        "code": "BLOATED_MANIFEST",
+        "tool": null,
+        "message": "Total tool manifest costs ~5,553 tokens per turn (>4,000 high threshold). Consider dynamic tool loading or leaner schemas."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "read_media_file",
+        "message": "Tool \"read_media_file\" consumes ~406 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "edit_file",
+        "message": "Tool \"edit_file\" consumes ~517 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "directory_tree",
+        "message": "Tool \"directory_tree\" consumes ~508 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "search_files",
+        "message": "Tool \"search_files\" consumes ~491 tokens (>400)."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "read_file / read_text_file",
+        "message": "Tools \"read_file\" and \"read_text_file\" have overlapping names (similarity=0.67); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "read_file / read_media_file",
+        "message": "Tools \"read_file\" and \"read_media_file\" have overlapping names (similarity=0.67); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "read_file / read_multiple_files",
+        "message": "Tools \"read_file\" and \"read_multiple_files\" have overlapping names (similarity=0.67); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "read_text_file / read_media_file",
+        "message": "Tools \"read_text_file\" and \"read_media_file\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "read_text_file / read_multiple_files",
+        "message": "Tools \"read_text_file\" and \"read_multiple_files\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "read_media_file / read_multiple_files",
+        "message": "Tools \"read_media_file\" and \"read_multiple_files\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "list_directory / list_directory_with_sizes",
+        "message": "Tools \"list_directory\" and \"list_directory_with_sizes\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      }
+    ],
+    "overlappingPairs": [
+      {
+        "a": "read_file",
+        "b": "read_text_file",
+        "similarity": 0.67
+      },
+      {
+        "a": "read_file",
+        "b": "read_media_file",
+        "similarity": 0.67
+      },
+      {
+        "a": "read_file",
+        "b": "read_multiple_files",
+        "similarity": 0.67
+      },
+      {
+        "a": "read_text_file",
+        "b": "read_media_file",
+        "similarity": 0.5
+      },
+      {
+        "a": "read_text_file",
+        "b": "read_multiple_files",
+        "similarity": 0.5
+      },
+      {
+        "a": "read_media_file",
+        "b": "read_multiple_files",
+        "similarity": 0.5
+      },
+      {
+        "a": "list_directory",
+        "b": "list_directory_with_sizes",
+        "similarity": 0.5
+      }
+    ],
+    "perTool": [
+      {
+        "name": "edit_file",
+        "bytes": 1827,
+        "chars": 1827,
+        "estimatedTokens": 517,
+        "paramCount": 5,
+        "requiredCount": 2,
+        "schemaDepth": 3,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "directory_tree",
+        "bytes": 1792,
+        "chars": 1792,
+        "estimatedTokens": 508,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "search_files",
+        "bytes": 1728,
+        "chars": 1728,
+        "estimatedTokens": 491,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "read_media_file",
+        "bytes": 1439,
+        "chars": 1439,
+        "estimatedTokens": 406,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "read_text_file",
+        "bytes": 1372,
+        "chars": 1372,
+        "estimatedTokens": 394,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "move_file",
+        "bytes": 1197,
+        "chars": 1197,
+        "estimatedTokens": 344,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "append_file",
+        "bytes": 1159,
+        "chars": 1159,
+        "estimatedTokens": 334,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "list_directory_with_sizes",
+        "bytes": 1137,
+        "chars": 1137,
+        "estimatedTokens": 328,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "write_file",
+        "bytes": 1035,
+        "chars": 1035,
+        "estimatedTokens": 300,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "read_file",
+        "bytes": 1003,
+        "chars": 1003,
+        "estimatedTokens": 295,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "create_directory",
+        "bytes": 1019,
+        "chars": 1019,
+        "estimatedTokens": 293,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "read_multiple_files",
+        "bytes": 1004,
+        "chars": 1004,
+        "estimatedTokens": 289,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "list_directory",
+        "bytes": 983,
+        "chars": 983,
+        "estimatedTokens": 283,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "copy_file",
+        "bytes": 967,
+        "chars": 967,
+        "estimatedTokens": 282,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_file_info",
+        "bytes": 961,
+        "chars": 961,
+        "estimatedTokens": 277,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "list_allowed_directories",
+        "bytes": 729,
+        "chars": 729,
+        "estimatedTokens": 212,
+        "paramCount": 0,
+        "requiredCount": 0,
+        "schemaDepth": 0,
+        "findingCount": 0,
+        "smells": []
+      }
+    ]
+  }
+}

@@ -196,6 +196,10 @@ export class StdioMcpClient {
         }
       };
 
+      if (proc.exitCode !== null || proc.signalCode !== null) {
+        done();
+        return;
+      }
       proc.once("exit", done);
       try {
         proc.stdin.end();

@@ -1,0 +1,80 @@
+{
+  "slug": "server-sequential-thinking",
+  "name": "Sequential Thinking MCP (Official)",
+  "package": "@modelcontextprotocol/server-sequential-thinking",
+  "version": "2.2.0",
+  "ecosystem": "npm",
+  "category": "Memory & Reasoning",
+  "repo": "https://github.com/modelcontextprotocol/servers",
+  "protocolVersion": "2025-03-26",
+  "serverInfo": {
+    "name": "sequential-thinking-server",
+    "version": "2.2.0"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 1,
+    "manifestBytes": 2801,
+    "estimatedTokens": 798,
+    "tokensPerTool": 798,
+    "inputOnlyBytes": 2230,
+    "inputOnlyTokens": 644,
+    "extraMetadataPct": 20.4,
+    "hasOutputSchemaCount": 1,
+    "hasAnnotationsCount": 1,
+    "contextPct128k": 0.62,
+    "estCost100TurnsUsd": 0.2394,
+    "score": 84,
+    "grade": "B",
+    "findingCount": 1,
+    "overlappingPairsCount": 0,
+    "heaviestTool": {
+      "name": "sequentialthinking",
+      "estimatedTokens": 798,
+      "bytes": 2799
+    },
+    "findingCounts": {
+      "HEAVY_TOOL_SCHEMA": 1
+    },
+    "topAntiPatterns": [
+      {
+        "code": "HEAVY_TOOL_SCHEMA",
+        "label": "Heavy tool schema",
+        "count": 1
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 1,
+    "manifestBytes": 2801,
+    "totalToolBytes": 2799,
+    "totalChars": 2799,
+    "estimatedTokens": 798,
+    "score": 84,
+    "grade": "B",
+    "findings": [
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "sequentialthinking",
+        "message": "Tool \"sequentialthinking\" consumes ~798 tokens (>750); split or trim schema descriptions."
+      }
+    ],
+    "overlappingPairs": [],
+    "perTool": [
+      {
+        "name": "sequentialthinking",
+        "bytes": 2799,
+        "chars": 2799,
+        "estimatedTokens": 798,
+        "paramCount": 9,
+        "requiredCount": 4,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      }
+    ]
+  }
+}

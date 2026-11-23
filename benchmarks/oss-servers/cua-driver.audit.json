@@ -1,0 +1,1747 @@
+{
+  "slug": "cua-driver",
+  "name": "cua-driver",
+  "package": "cua-driver",
+  "version": "0.59.5",
+  "ecosystem": "rust/binary",
+  "category": "Desktop & Browser Automation",
+  "repo": "https://github.com/trycua/cua",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "cua-driver",
+    "version": "0.59.5"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 65,
+    "manifestBytes": 211101,
+    "estimatedTokens": 59085,
+    "tokensPerTool": 909,
+    "inputOnlyBytes": 140918,
+    "inputOnlyTokens": 40122,
+    "extraMetadataPct": 33.2,
+    "hasOutputSchemaCount": 37,
+    "hasAnnotationsCount": 65,
+    "contextPct128k": 46.16,
+    "estCost100TurnsUsd": 17.7255,
+    "score": 0,
+    "grade": "F",
+    "findingCount": 119,
+    "overlappingPairsCount": 15,
+    "heaviestTool": {
+      "name": "get_window_state",
+      "estimatedTokens": 3844,
+      "bytes": 13991
+    },
+    "findingCounts": {
+      "BLOATED_MANIFEST": 1,
+      "HEAVY_TOOL_SCHEMA": 48,
+      "DEEP_NESTING": 3,
+      "MISSING_PARAM_DESCRIPTION": 47,
+      "AMBIGUOUS_PARAM_NAME": 4,
+      "OVERLAPPING_TOOL_NAMES": 15,
+      "CONFLICTING_PARAM_TYPES": 1
+    },
+    "topAntiPatterns": [
+      {
+        "code": "HEAVY_TOOL_SCHEMA",
+        "label": "Heavy tool schema",
+        "count": 48
+      },
+      {
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "label": "Missing param docs",
+        "count": 47
+      },
+      {
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "label": "Overlapping tool names",
+        "count": 15
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 65,
+    "manifestBytes": 211101,
+    "totalToolBytes": 211035,
+    "totalChars": 210877,
+    "estimatedTokens": 59085,
+    "score": 0,
+    "grade": "F",
+    "findings": [
+      {
+        "severity": "high",
+        "code": "BLOATED_MANIFEST",
+        "tool": null,
+        "message": "Total tool manifest costs ~59,085 tokens per turn (>4,000 high threshold). Consider dynamic tool loading or leaner schemas."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "list_apps",
+        "message": "Tool \"list_apps\" consumes ~697 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "list_windows",
+        "message": "Tool \"list_windows\" consumes ~785 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "get_window_state",
+        "message": "Tool \"get_window_state\" consumes ~3844 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "verify_state",
+        "message": "Tool \"verify_state\" consumes ~1104 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "DEEP_NESTING",
+        "tool": "verify_state",
+        "message": "Tool \"verify_state\" has deeply nested inputSchema (depth=5 >= 4); flatten parameters for higher LLM accuracy."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].element",
+        "message": "Parameter \"expect[].element\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].element.enabled",
+        "message": "Parameter \"expect[].element.enabled\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].element.selected",
+        "message": "Parameter \"expect[].element.selected\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].element.selector",
+        "message": "Parameter \"expect[].element.selector\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].element.selector.label_contains",
+        "message": "Parameter \"expect[].element.selector.label_contains\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].element.selector.role",
+        "message": "Parameter \"expect[].element.selector.role\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].element.value_equals",
+        "message": "Parameter \"expect[].element.value_equals\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].window",
+        "message": "Parameter \"expect[].window\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].window.bounds",
+        "message": "Parameter \"expect[].window.bounds\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].window.bounds.height",
+        "message": "Parameter \"expect[].window.bounds.height\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].window.bounds.tolerance_px",
+        "message": "Parameter \"expect[].window.bounds.tolerance_px\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].window.bounds.width",
+        "message": "Parameter \"expect[].window.bounds.width\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].window.bounds.x",
+        "message": "Parameter \"expect[].window.bounds.x\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].window.bounds.y",
+        "message": "Parameter \"expect[].window.bounds.y\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "verify_state",
+        "param": "expect[].window.exists",
+        "message": "Parameter \"expect[].window.exists\" is missing a clear description."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "launch_app",
+        "message": "Tool \"launch_app\" consumes ~506 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "bring_to_front",
+        "message": "Tool \"bring_to_front\" consumes ~469 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "set_window_frame",
+        "message": "Tool \"set_window_frame\" consumes ~855 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "invoke_menu",
+        "message": "Tool \"invoke_menu\" consumes ~1149 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "click",
+        "message": "Tool \"click\" consumes ~2309 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "click",
+        "param": "target.display_id",
+        "message": "Parameter \"target.display_id\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "click",
+        "param": "target.kind",
+        "message": "Parameter \"target.kind\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "click",
+        "param": "target.pid",
+        "message": "Parameter \"target.pid\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "click",
+        "param": "target.window_id",
+        "message": "Parameter \"target.window_id\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "double_click",
+        "message": "Tool \"double_click\" consumes ~1434 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "right_click",
+        "message": "Tool \"right_click\" consumes ~1554 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "drag",
+        "message": "Tool \"drag\" consumes ~1690 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "drag",
+        "param": "target.display_id",
+        "message": "Parameter \"target.display_id\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "drag",
+        "param": "target.kind",
+        "message": "Parameter \"target.kind\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "drag",
+        "param": "target.pid",
+        "message": "Parameter \"target.pid\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "drag",
+        "param": "target.window_id",
+        "message": "Parameter \"target.window_id\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "mouse_button_down",
+        "message": "Tool \"mouse_button_down\" consumes ~1050 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "mouse_drag",
+        "message": "Tool \"mouse_drag\" consumes ~994 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "mouse_button_up",
+        "message": "Tool \"mouse_button_up\" consumes ~1022 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "parallel_mouse_drag",
+        "message": "Tool \"parallel_mouse_drag\" consumes ~1279 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "DEEP_NESTING",
+        "tool": "parallel_mouse_drag",
+        "message": "Tool \"parallel_mouse_drag\" has deeply nested inputSchema (depth=5 >= 4); flatten parameters for higher LLM accuracy."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "type_text",
+        "message": "Tool \"type_text\" consumes ~1608 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "type_text",
+        "param": "target.display_id",
+        "message": "Parameter \"target.display_id\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "type_text",
+        "param": "target.kind",
+        "message": "Parameter \"target.kind\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "type_text",
+        "param": "target.pid",
+        "message": "Parameter \"target.pid\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "type_text",
+        "param": "target.window_id",
+        "message": "Parameter \"target.window_id\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "press_key",
+        "message": "Tool \"press_key\" consumes ~1544 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "press_key",
+        "param": "target.display_id",
+        "message": "Parameter \"target.display_id\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "press_key",
+        "param": "target.kind",
+        "message": "Parameter \"target.kind\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "press_key",
+        "param": "target.pid",
+        "message": "Parameter \"target.pid\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "press_key",
+        "param": "target.window_id",
+        "message": "Parameter \"target.window_id\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "hotkey",
+        "message": "Tool \"hotkey\" consumes ~1459 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "hotkey",
+        "param": "target.display_id",
+        "message": "Parameter \"target.display_id\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "hotkey",
+        "param": "target.kind",
+        "message": "Parameter \"target.kind\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "hotkey",
+        "param": "target.pid",
+        "message": "Parameter \"target.pid\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "hotkey",
+        "param": "target.window_id",
+        "message": "Parameter \"target.window_id\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "set_value",
+        "message": "Tool \"set_value\" consumes ~1095 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "set_value",
+        "param": "value",
+        "message": "Parameter \"value\" uses a vague name (\"value\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "scroll",
+        "message": "Tool \"scroll\" consumes ~1532 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "scroll",
+        "param": "target.display_id",
+        "message": "Parameter \"target.display_id\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "scroll",
+        "param": "target.kind",
+        "message": "Parameter \"target.kind\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "scroll",
+        "param": "target.pid",
+        "message": "Parameter \"target.pid\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "scroll",
+        "param": "target.window_id",
+        "message": "Parameter \"target.window_id\" is missing a clear description."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "clipboard_read",
+        "message": "Tool \"clipboard_read\" consumes ~406 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "clipboard_write",
+        "message": "Tool \"clipboard_write\" consumes ~470 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "get_desktop_state",
+        "message": "Tool \"get_desktop_state\" consumes ~648 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "move_cursor",
+        "message": "Tool \"move_cursor\" consumes ~1059 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "move_cursor",
+        "param": "target.display_id",
+        "message": "Parameter \"target.display_id\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "move_cursor",
+        "param": "target.kind",
+        "message": "Parameter \"target.kind\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "move_cursor",
+        "param": "target.pid",
+        "message": "Parameter \"target.pid\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "move_cursor",
+        "param": "target.window_id",
+        "message": "Parameter \"target.window_id\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "set_agent_cursor_motion",
+        "message": "Tool \"set_agent_cursor_motion\" consumes ~1506 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "get_agent_cursor_state",
+        "message": "Tool \"get_agent_cursor_state\" consumes ~805 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "set_agent_cursor_theme",
+        "message": "Tool \"set_agent_cursor_theme\" consumes ~436 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "health_report",
+        "message": "Tool \"health_report\" consumes ~871 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "set_config",
+        "message": "Tool \"set_config\" consumes ~1588 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "zoom",
+        "message": "Tool \"zoom\" consumes ~542 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "page",
+        "message": "Tool \"page\" consumes ~547 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "get_browser_state",
+        "message": "Tool \"get_browser_state\" consumes ~744 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "browser_prepare",
+        "message": "Tool \"browser_prepare\" consumes ~1477 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "browser_prepare",
+        "param": "profile.mode",
+        "message": "Parameter \"profile.mode\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "browser_prepare",
+        "param": "strategy.kind",
+        "message": "Parameter \"strategy.kind\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "browser_click",
+        "message": "Tool \"browser_click\" consumes ~1320 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "browser_type",
+        "message": "Tool \"browser_type\" consumes ~1130 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "browser_select",
+        "message": "Tool \"browser_select\" consumes ~491 tokens (>400)."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "browser_select",
+        "param": "value",
+        "message": "Parameter \"value\" uses a vague name (\"value\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "browser_dialog",
+        "message": "Tool \"browser_dialog\" consumes ~565 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "browser_set_input_files",
+        "message": "Tool \"browser_set_input_files\" consumes ~428 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "browser_pointer",
+        "message": "Tool \"browser_pointer\" consumes ~1264 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "start_recording",
+        "message": "Tool \"start_recording\" consumes ~1804 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "replay_trajectory",
+        "message": "Tool \"replay_trajectory\" consumes ~665 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "start_session",
+        "message": "Tool \"start_session\" consumes ~2031 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "start_session",
+        "param": "cursor_theme.reduced_motion",
+        "message": "Parameter \"cursor_theme.reduced_motion\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "start_session",
+        "param": "cursor_theme.theme_id",
+        "message": "Parameter \"cursor_theme.theme_id\" is missing a clear description."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "get_session",
+        "message": "Tool \"get_session\" consumes ~427 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "list_sessions",
+        "message": "Tool \"list_sessions\" consumes ~509 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "run_steps",
+        "message": "Tool \"run_steps\" consumes ~2092 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "DEEP_NESTING",
+        "tool": "run_steps",
+        "message": "Tool \"run_steps\" has deeply nested inputSchema (depth=4 >= 4); flatten parameters for higher LLM accuracy."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "run_steps",
+        "param": "steps[].args",
+        "message": "Parameter \"steps[].args\" uses a vague name (\"args\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "run_script",
+        "message": "Tool \"run_script\" consumes ~974 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "parse_visual_regions",
+        "message": "Tool \"parse_visual_regions\" consumes ~1348 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "parse_visual_regions",
+        "param": "options",
+        "message": "Parameter \"options\" uses a vague name (\"options\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_window_state / get_desktop_state",
+        "message": "Tools \"get_window_state\" and \"get_desktop_state\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_window_state / get_browser_state",
+        "message": "Tools \"get_window_state\" and \"get_browser_state\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_window_state / get_recording_state",
+        "message": "Tools \"get_window_state\" and \"get_recording_state\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "click / double_click",
+        "message": "Tools \"click\" and \"double_click\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "click / right_click",
+        "message": "Tools \"click\" and \"right_click\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "click / browser_click",
+        "message": "Tools \"click\" and \"browser_click\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "drag / mouse_drag",
+        "message": "Tools \"drag\" and \"mouse_drag\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "mouse_button_down / mouse_button_up",
+        "message": "Tools \"mouse_button_down\" and \"mouse_button_up\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "mouse_drag / parallel_mouse_drag",
+        "message": "Tools \"mouse_drag\" and \"parallel_mouse_drag\" have overlapping names (similarity=0.67); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_desktop_state / get_browser_state",
+        "message": "Tools \"get_desktop_state\" and \"get_browser_state\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_desktop_state / get_recording_state",
+        "message": "Tools \"get_desktop_state\" and \"get_recording_state\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "set_agent_cursor_enabled / set_agent_cursor_motion",
+        "message": "Tools \"set_agent_cursor_enabled\" and \"set_agent_cursor_motion\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "set_agent_cursor_enabled / set_agent_cursor_theme",
+        "message": "Tools \"set_agent_cursor_enabled\" and \"set_agent_cursor_theme\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "set_agent_cursor_motion / set_agent_cursor_theme",
+        "message": "Tools \"set_agent_cursor_motion\" and \"set_agent_cursor_theme\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_browser_state / get_recording_state",
+        "message": "Tools \"get_browser_state\" and \"get_recording_state\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "medium",
+        "code": "CONFLICTING_PARAM_TYPES",
+        "tool": null,
+        "param": "steps",
+        "message": "Parameter \"steps\" has conflicting types across tools: integer (drag, mouse_drag) vs array (run_steps)."
+      }
+    ],
+    "overlappingPairs": [
+      {
+        "a": "get_window_state",
+        "b": "get_desktop_state",
+        "similarity": 0.5
+      },
+      {
+        "a": "get_window_state",
+        "b": "get_browser_state",
+        "similarity": 0.5
+      },
+      {
+        "a": "get_window_state",
+        "b": "get_recording_state",
+        "similarity": 0.5
+      },
+      {
+        "a": "click",
+        "b": "double_click",
+        "similarity": 0.5
+      },
+      {
+        "a": "click",
+        "b": "right_click",
+        "similarity": 0.5
+      },
+      {
+        "a": "click",
+        "b": "browser_click",
+        "similarity": 0.5
+      },
+      {
+        "a": "drag",
+        "b": "mouse_drag",
+        "similarity": 0.5
+      },
+      {
+        "a": "mouse_button_down",
+        "b": "mouse_button_up",
+        "similarity": 0.5
+      },
+      {
+        "a": "mouse_drag",
+        "b": "parallel_mouse_drag",
+        "similarity": 0.67
+      },
+      {
+        "a": "get_desktop_state",
+        "b": "get_browser_state",
+        "similarity": 0.5
+      },
+      {
+        "a": "get_desktop_state",
+        "b": "get_recording_state",
+        "similarity": 0.5
+      },
+      {
+        "a": "set_agent_cursor_enabled",
+        "b": "set_agent_cursor_motion",
+        "similarity": 0.6
+      },
+      {
+        "a": "set_agent_cursor_enabled",
+        "b": "set_agent_cursor_theme",
+        "similarity": 0.6
+      },
+      {
+        "a": "set_agent_cursor_motion",
+        "b": "set_agent_cursor_theme",
+        "similarity": 0.6
+      },
+      {
+        "a": "get_browser_state",
+        "b": "get_recording_state",
+        "similarity": 0.5
+      }
+    ],
+    "perTool": [
+      {
+        "name": "get_window_state",
+        "bytes": 13991,
+        "chars": 13969,
+        "estimatedTokens": 3844,
+        "paramCount": 18,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "click",
+        "bytes": 8327,
+        "chars": 8313,
+        "estimatedTokens": 2309,
+        "paramCount": 20,
+        "requiredCount": 0,
+        "schemaDepth": 2,
+        "findingCount": 5,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "run_steps",
+        "bytes": 7574,
+        "chars": 7574,
+        "estimatedTokens": 2092,
+        "paramCount": 15,
+        "requiredCount": 1,
+        "schemaDepth": 4,
+        "findingCount": 3,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "DEEP_NESTING",
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "start_session",
+        "bytes": 7415,
+        "chars": 7415,
+        "estimatedTokens": 2031,
+        "paramCount": 23,
+        "requiredCount": 0,
+        "schemaDepth": 3,
+        "findingCount": 3,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "start_recording",
+        "bytes": 6570,
+        "chars": 6556,
+        "estimatedTokens": 1804,
+        "paramCount": 6,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "drag",
+        "bytes": 6015,
+        "chars": 6009,
+        "estimatedTokens": 1690,
+        "paramCount": 21,
+        "requiredCount": 4,
+        "schemaDepth": 2,
+        "findingCount": 5,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "type_text",
+        "bytes": 5771,
+        "chars": 5763,
+        "estimatedTokens": 1608,
+        "paramCount": 16,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 5,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "set_config",
+        "bytes": 5634,
+        "chars": 5634,
+        "estimatedTokens": 1588,
+        "paramCount": 17,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "right_click",
+        "bytes": 5579,
+        "chars": 5575,
+        "estimatedTokens": 1554,
+        "paramCount": 11,
+        "requiredCount": 0,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "press_key",
+        "bytes": 5532,
+        "chars": 5526,
+        "estimatedTokens": 1544,
+        "paramCount": 16,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 5,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "scroll",
+        "bytes": 5465,
+        "chars": 5461,
+        "estimatedTokens": 1532,
+        "paramCount": 18,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 5,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "set_agent_cursor_motion",
+        "bytes": 5376,
+        "chars": 5376,
+        "estimatedTokens": 1506,
+        "paramCount": 18,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "browser_prepare",
+        "bytes": 5335,
+        "chars": 5335,
+        "estimatedTokens": 1477,
+        "paramCount": 10,
+        "requiredCount": 0,
+        "schemaDepth": 2,
+        "findingCount": 3,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "hotkey",
+        "bytes": 5243,
+        "chars": 5235,
+        "estimatedTokens": 1459,
+        "paramCount": 14,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 5,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "double_click",
+        "bytes": 5145,
+        "chars": 5141,
+        "estimatedTokens": 1434,
+        "paramCount": 10,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "parse_visual_regions",
+        "bytes": 4900,
+        "chars": 4900,
+        "estimatedTokens": 1348,
+        "paramCount": 6,
+        "requiredCount": 1,
+        "schemaDepth": 3,
+        "findingCount": 2,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "browser_click",
+        "bytes": 4746,
+        "chars": 4742,
+        "estimatedTokens": 1320,
+        "paramCount": 8,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "parallel_mouse_drag",
+        "bytes": 4660,
+        "chars": 4656,
+        "estimatedTokens": 1279,
+        "paramCount": 16,
+        "requiredCount": 1,
+        "schemaDepth": 5,
+        "findingCount": 2,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "DEEP_NESTING"
+        ]
+      },
+      {
+        "name": "browser_pointer",
+        "bytes": 4469,
+        "chars": 4469,
+        "estimatedTokens": 1264,
+        "paramCount": 14,
+        "requiredCount": 4,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "invoke_menu",
+        "bytes": 4149,
+        "chars": 4141,
+        "estimatedTokens": 1149,
+        "paramCount": 5,
+        "requiredCount": 3,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "browser_type",
+        "bytes": 4052,
+        "chars": 4050,
+        "estimatedTokens": 1130,
+        "paramCount": 7,
+        "requiredCount": 4,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "verify_state",
+        "bytes": 3955,
+        "chars": 3955,
+        "estimatedTokens": 1104,
+        "paramCount": 23,
+        "requiredCount": 3,
+        "schemaDepth": 5,
+        "findingCount": 17,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "DEEP_NESTING",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "set_value",
+        "bytes": 3937,
+        "chars": 3933,
+        "estimatedTokens": 1095,
+        "paramCount": 6,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 2,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "move_cursor",
+        "bytes": 3797,
+        "chars": 3797,
+        "estimatedTokens": 1059,
+        "paramCount": 10,
+        "requiredCount": 2,
+        "schemaDepth": 2,
+        "findingCount": 5,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "mouse_button_down",
+        "bytes": 3733,
+        "chars": 3733,
+        "estimatedTokens": 1050,
+        "paramCount": 9,
+        "requiredCount": 4,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "mouse_button_up",
+        "bytes": 3638,
+        "chars": 3638,
+        "estimatedTokens": 1022,
+        "paramCount": 8,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "mouse_drag",
+        "bytes": 3525,
+        "chars": 3525,
+        "estimatedTokens": 994,
+        "paramCount": 9,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "run_script",
+        "bytes": 3514,
+        "chars": 3506,
+        "estimatedTokens": 974,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "health_report",
+        "bytes": 3147,
+        "chars": 3137,
+        "estimatedTokens": 871,
+        "paramCount": 3,
+        "requiredCount": 0,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "set_window_frame",
+        "bytes": 3033,
+        "chars": 3033,
+        "estimatedTokens": 855,
+        "paramCount": 7,
+        "requiredCount": 6,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "get_agent_cursor_state",
+        "bytes": 2915,
+        "chars": 2915,
+        "estimatedTokens": 805,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "list_windows",
+        "bytes": 2806,
+        "chars": 2806,
+        "estimatedTokens": 785,
+        "paramCount": 4,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "get_browser_state",
+        "bytes": 2589,
+        "chars": 2589,
+        "estimatedTokens": 744,
+        "paramCount": 10,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "list_apps",
+        "bytes": 2526,
+        "chars": 2514,
+        "estimatedTokens": 697,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "replay_trajectory",
+        "bytes": 2365,
+        "chars": 2363,
+        "estimatedTokens": 665,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "get_desktop_state",
+        "bytes": 2310,
+        "chars": 2310,
+        "estimatedTokens": 648,
+        "paramCount": 3,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "browser_dialog",
+        "bytes": 1960,
+        "chars": 1960,
+        "estimatedTokens": 565,
+        "paramCount": 7,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "page",
+        "bytes": 1905,
+        "chars": 1905,
+        "estimatedTokens": 547,
+        "paramCount": 6,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "zoom",
+        "bytes": 1875,
+        "chars": 1873,
+        "estimatedTokens": 542,
+        "paramCount": 7,
+        "requiredCount": 5,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "list_sessions",
+        "bytes": 1806,
+        "chars": 1806,
+        "estimatedTokens": 509,
+        "paramCount": 2,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "launch_app",
+        "bytes": 1755,
+        "chars": 1751,
+        "estimatedTokens": 506,
+        "paramCount": 6,
+        "requiredCount": 0,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "browser_select",
+        "bytes": 1698,
+        "chars": 1698,
+        "estimatedTokens": 491,
+        "paramCount": 6,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 2,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "clipboard_write",
+        "bytes": 1640,
+        "chars": 1640,
+        "estimatedTokens": 470,
+        "paramCount": 4,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "bring_to_front",
+        "bytes": 1649,
+        "chars": 1649,
+        "estimatedTokens": 469,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "set_agent_cursor_theme",
+        "bytes": 1526,
+        "chars": 1526,
+        "estimatedTokens": 436,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "browser_set_input_files",
+        "bytes": 1475,
+        "chars": 1475,
+        "estimatedTokens": 428,
+        "paramCount": 5,
+        "requiredCount": 4,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "get_session",
+        "bytes": 1517,
+        "chars": 1517,
+        "estimatedTokens": 427,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "clipboard_read",
+        "bytes": 1427,
+        "chars": 1427,
+        "estimatedTokens": 406,
+        "paramCount": 2,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "install_ffmpeg",
+        "bytes": 1400,
+        "chars": 1400,
+        "estimatedTokens": 399,
+        "paramCount": 2,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_download",
+        "bytes": 1302,
+        "chars": 1302,
+        "estimatedTokens": 381,
+        "paramCount": 5,
+        "requiredCount": 5,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_motion_policy",
+        "bytes": 1304,
+        "chars": 1304,
+        "estimatedTokens": 379,
+        "paramCount": 4,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_accessibility_tree",
+        "bytes": 1159,
+        "chars": 1157,
+        "estimatedTokens": 330,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_navigate",
+        "bytes": 1107,
+        "chars": 1107,
+        "estimatedTokens": 326,
+        "paramCount": 4,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "stop_recording",
+        "bytes": 1138,
+        "chars": 1136,
+        "estimatedTokens": 325,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "install_extension",
+        "bytes": 1073,
+        "chars": 1073,
+        "estimatedTokens": 313,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_screen_size",
+        "bytes": 1038,
+        "chars": 1038,
+        "estimatedTokens": 298,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "end_session",
+        "bytes": 1015,
+        "chars": 1015,
+        "estimatedTokens": 292,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "set_agent_cursor_enabled",
+        "bytes": 980,
+        "chars": 980,
+        "estimatedTokens": 285,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_cursor_position",
+        "bytes": 918,
+        "chars": 918,
+        "estimatedTokens": 266,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "check_for_update",
+        "bytes": 887,
+        "chars": 885,
+        "estimatedTokens": 257,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_guide",
+        "bytes": 834,
+        "chars": 834,
+        "estimatedTokens": 246,
+        "paramCount": 2,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_recording_state",
+        "bytes": 811,
+        "chars": 811,
+        "estimatedTokens": 237,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "check_permissions",
+        "bytes": 783,
+        "chars": 783,
+        "estimatedTokens": 232,
+        "paramCount": 2,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "kill_app",
+        "bytes": 776,
+        "chars": 774,
+        "estimatedTokens": 230,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_config",
+        "bytes": 539,
+        "chars": 539,
+        "estimatedTokens": 163,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      }
+    ]
+  }
+}

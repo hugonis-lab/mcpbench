@@ -1,0 +1,241 @@
+{
+  "slug": "server-memory",
+  "name": "Memory MCP (Official)",
+  "package": "@modelcontextprotocol/server-memory",
+  "version": "2.2.1",
+  "ecosystem": "npm",
+  "category": "Memory & Reasoning",
+  "repo": "https://github.com/modelcontextprotocol/servers",
+  "protocolVersion": "2025-03-26",
+  "serverInfo": {
+    "name": "memory-server",
+    "version": "2.2.1"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 9,
+    "manifestBytes": 14934,
+    "estimatedTokens": 4203,
+    "tokensPerTool": 467,
+    "inputOnlyBytes": 8048,
+    "inputOnlyTokens": 2342,
+    "extraMetadataPct": 46.1,
+    "hasOutputSchemaCount": 9,
+    "hasAnnotationsCount": 9,
+    "contextPct128k": 3.28,
+    "estCost100TurnsUsd": 1.2609,
+    "score": 20,
+    "grade": "F",
+    "findingCount": 9,
+    "overlappingPairsCount": 0,
+    "heaviestTool": {
+      "name": "search_nodes",
+      "estimatedTokens": 730,
+      "bytes": 2613
+    },
+    "findingCounts": {
+      "BLOATED_MANIFEST": 1,
+      "HEAVY_TOOL_SCHEMA": 5,
+      "DEEP_NESTING": 3
+    },
+    "topAntiPatterns": [
+      {
+        "code": "HEAVY_TOOL_SCHEMA",
+        "label": "Heavy tool schema",
+        "count": 5
+      },
+      {
+        "code": "DEEP_NESTING",
+        "label": "Deep schema nesting",
+        "count": 3
+      },
+      {
+        "code": "BLOATED_MANIFEST",
+        "label": "Bloated manifest",
+        "count": 1
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 9,
+    "manifestBytes": 14934,
+    "totalToolBytes": 14924,
+    "totalChars": 14924,
+    "estimatedTokens": 4203,
+    "score": 20,
+    "grade": "F",
+    "findings": [
+      {
+        "severity": "high",
+        "code": "BLOATED_MANIFEST",
+        "tool": null,
+        "message": "Total tool manifest costs ~4,203 tokens per turn (>4,000 high threshold). Consider dynamic tool loading or leaner schemas."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "create_entities",
+        "message": "Tool \"create_entities\" consumes ~473 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "DEEP_NESTING",
+        "tool": "create_entities",
+        "message": "Tool \"create_entities\" has deeply nested inputSchema (depth=4 >= 4); flatten parameters for higher LLM accuracy."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "create_relations",
+        "message": "Tool \"create_relations\" consumes ~409 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "DEEP_NESTING",
+        "tool": "add_observations",
+        "message": "Tool \"add_observations\" has deeply nested inputSchema (depth=4 >= 4); flatten parameters for higher LLM accuracy."
+      },
+      {
+        "severity": "medium",
+        "code": "DEEP_NESTING",
+        "tool": "delete_observations",
+        "message": "Tool \"delete_observations\" has deeply nested inputSchema (depth=4 >= 4); flatten parameters for higher LLM accuracy."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "read_graph",
+        "message": "Tool \"read_graph\" consumes ~650 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "search_nodes",
+        "message": "Tool \"search_nodes\" consumes ~730 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "open_nodes",
+        "message": "Tool \"open_nodes\" consumes ~651 tokens (>400)."
+      }
+    ],
+    "overlappingPairs": [],
+    "perTool": [
+      {
+        "name": "search_nodes",
+        "bytes": 2613,
+        "chars": 2613,
+        "estimatedTokens": 730,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "open_nodes",
+        "bytes": 2332,
+        "chars": 2332,
+        "estimatedTokens": 651,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "read_graph",
+        "bytes": 2331,
+        "chars": 2331,
+        "estimatedTokens": 650,
+        "paramCount": 2,
+        "requiredCount": 0,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "create_entities",
+        "bytes": 1685,
+        "chars": 1685,
+        "estimatedTokens": 473,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 4,
+        "findingCount": 2,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "DEEP_NESTING"
+        ]
+      },
+      {
+        "name": "create_relations",
+        "bytes": 1450,
+        "chars": 1450,
+        "estimatedTokens": 409,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 3,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "delete_relations",
+        "bytes": 1314,
+        "chars": 1314,
+        "estimatedTokens": 373,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 3,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "add_observations",
+        "bytes": 1224,
+        "chars": 1224,
+        "estimatedTokens": 348,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 4,
+        "findingCount": 1,
+        "smells": [
+          "DEEP_NESTING"
+        ]
+      },
+      {
+        "name": "delete_observations",
+        "bytes": 1011,
+        "chars": 1011,
+        "estimatedTokens": 291,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 4,
+        "findingCount": 1,
+        "smells": [
+          "DEEP_NESTING"
+        ]
+      },
+      {
+        "name": "delete_entities",
+        "bytes": 964,
+        "chars": 964,
+        "estimatedTokens": 278,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 0,
+        "smells": []
+      }
+    ]
+  }
+}

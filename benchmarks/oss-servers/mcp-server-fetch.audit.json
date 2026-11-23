@@ -1,0 +1,80 @@
+{
+  "slug": "mcp-server-fetch",
+  "name": "Fetch MCP (Official Python)",
+  "package": "mcp-server-fetch",
+  "version": "2026.11.18",
+  "ecosystem": "pypi",
+  "category": "Web & Search",
+  "repo": "https://github.com/modelcontextprotocol/servers",
+  "protocolVersion": "2025-03-26",
+  "serverInfo": {
+    "name": "mcp-fetch",
+    "version": "2026.11.18"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 1,
+    "manifestBytes": 1449,
+    "estimatedTokens": 421,
+    "tokensPerTool": 421,
+    "inputOnlyBytes": 1346,
+    "inputOnlyTokens": 393,
+    "extraMetadataPct": 7.1,
+    "hasOutputSchemaCount": 0,
+    "hasAnnotationsCount": 1,
+    "contextPct128k": 0.33,
+    "estCost100TurnsUsd": 0.1263,
+    "score": 92,
+    "grade": "A",
+    "findingCount": 1,
+    "overlappingPairsCount": 0,
+    "heaviestTool": {
+      "name": "fetch",
+      "estimatedTokens": 421,
+      "bytes": 1447
+    },
+    "findingCounts": {
+      "HEAVY_TOOL_SCHEMA": 1
+    },
+    "topAntiPatterns": [
+      {
+        "code": "HEAVY_TOOL_SCHEMA",
+        "label": "Heavy tool schema",
+        "count": 1
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 1,
+    "manifestBytes": 1449,
+    "totalToolBytes": 1447,
+    "totalChars": 1447,
+    "estimatedTokens": 421,
+    "score": 92,
+    "grade": "A",
+    "findings": [
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "fetch",
+        "message": "Tool \"fetch\" consumes ~421 tokens (>400)."
+      }
+    ],
+    "overlappingPairs": [],
+    "perTool": [
+      {
+        "name": "fetch",
+        "bytes": 1447,
+        "chars": 1447,
+        "estimatedTokens": 421,
+        "paramCount": 5,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      }
+    ]
+  }
+}

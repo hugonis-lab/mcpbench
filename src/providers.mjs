@@ -48,7 +48,7 @@ function isLocalEndpoint(url) {
       h === "::1" ||
       h.endsWith(".local") ||
       h.endsWith(".ts.net") ||
-      !h.includes(".") // tailnet MagicDNS hostnames like reef, sparks, columba
+      !h.includes(".") // local/private single-label hostnames
     );
   } catch {
     return false;

@@ -1,0 +1,81 @@
+{
+  "slug": "server-postgres",
+  "name": "PostgreSQL MCP (Official)",
+  "package": "@modelcontextprotocol/server-postgres",
+  "version": "0.6.2",
+  "ecosystem": "npm",
+  "category": "Databases",
+  "repo": "https://github.com/modelcontextprotocol/servers-archived",
+  "protocolVersion": "2024-11-05",
+  "serverInfo": {
+    "name": "example-servers/postgres",
+    "version": "0.1.0"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 1,
+    "manifestBytes": 131,
+    "estimatedTokens": 52,
+    "tokensPerTool": 52,
+    "inputOnlyBytes": 131,
+    "inputOnlyTokens": 52,
+    "extraMetadataPct": 0,
+    "hasOutputSchemaCount": 0,
+    "hasAnnotationsCount": 0,
+    "contextPct128k": 0.04,
+    "estCost100TurnsUsd": 0.0156,
+    "score": 97,
+    "grade": "A",
+    "findingCount": 1,
+    "overlappingPairsCount": 0,
+    "heaviestTool": {
+      "name": "query",
+      "estimatedTokens": 52,
+      "bytes": 129
+    },
+    "findingCounts": {
+      "MISSING_PARAM_DESCRIPTION": 1
+    },
+    "topAntiPatterns": [
+      {
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "label": "Missing param docs",
+        "count": 1
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 1,
+    "manifestBytes": 131,
+    "totalToolBytes": 129,
+    "totalChars": 129,
+    "estimatedTokens": 52,
+    "score": 97,
+    "grade": "A",
+    "findings": [
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "query",
+        "param": "sql",
+        "message": "Parameter \"sql\" is missing a clear description."
+      }
+    ],
+    "overlappingPairs": [],
+    "perTool": [
+      {
+        "name": "query",
+        "bytes": 129,
+        "chars": 129,
+        "estimatedTokens": 52,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      }
+    ]
+  }
+}

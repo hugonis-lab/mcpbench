@@ -1,0 +1,412 @@
+{
+  "slug": "playwright-mcp",
+  "name": "Playwright MCP",
+  "package": "@playwright/mcp",
+  "version": "0.0.86",
+  "ecosystem": "npm",
+  "category": "Browser Automation",
+  "repo": "https://github.com/microsoft/playwright-mcp",
+  "protocolVersion": "2025-03-26",
+  "serverInfo": {
+    "name": "Playwright",
+    "version": "1.66.0-alpha-2026-11-18"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 25,
+    "manifestBytes": 21199,
+    "estimatedTokens": 6302,
+    "tokensPerTool": 252,
+    "inputOnlyBytes": 18504,
+    "inputOnlyTokens": 5574,
+    "extraMetadataPct": 12.7,
+    "hasOutputSchemaCount": 0,
+    "hasAnnotationsCount": 25,
+    "contextPct128k": 4.92,
+    "estCost100TurnsUsd": 1.8906,
+    "score": 51,
+    "grade": "F",
+    "findingCount": 7,
+    "overlappingPairsCount": 2,
+    "heaviestTool": {
+      "name": "browser_take_screenshot",
+      "estimatedTokens": 504,
+      "bytes": 1746
+    },
+    "findingCounts": {
+      "BLOATED_MANIFEST": 1,
+      "AMBIGUOUS_PARAM_NAME": 2,
+      "HEAVY_TOOL_SCHEMA": 1,
+      "OVERLAPPING_TOOL_NAMES": 2,
+      "CONFLICTING_PARAM_TYPES": 1
+    },
+    "topAntiPatterns": [
+      {
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "label": "Vague param name",
+        "count": 2
+      },
+      {
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "label": "Overlapping tool names",
+        "count": 2
+      },
+      {
+        "code": "BLOATED_MANIFEST",
+        "label": "Bloated manifest",
+        "count": 1
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 25,
+    "manifestBytes": 21199,
+    "totalToolBytes": 21173,
+    "totalChars": 21173,
+    "estimatedTokens": 6302,
+    "score": 51,
+    "grade": "F",
+    "findings": [
+      {
+        "severity": "high",
+        "code": "BLOATED_MANIFEST",
+        "tool": null,
+        "message": "Total tool manifest costs ~6,302 tokens per turn (>4,000 high threshold). Consider dynamic tool loading or leaner schemas."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "browser_drop",
+        "param": "data",
+        "message": "Parameter \"data\" uses a vague name (\"data\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "browser_fill_form",
+        "param": "fields[].value",
+        "message": "Parameter \"fields[].value\" uses a vague name (\"value\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "browser_take_screenshot",
+        "message": "Tool \"browser_take_screenshot\" consumes ~504 tokens (>400)."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "browser_navigate / browser_navigate_back",
+        "message": "Tools \"browser_navigate\" and \"browser_navigate_back\" have overlapping names (similarity=0.67); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "medium",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "browser_network_requests / browser_network_request",
+        "message": "Tools \"browser_network_requests\" and \"browser_network_request\" have overlapping names (similarity=1.00); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "medium",
+        "code": "CONFLICTING_PARAM_TYPES",
+        "tool": null,
+        "param": "index",
+        "message": "Parameter \"index\" has conflicting types across tools: integer (browser_network_request) vs number (browser_tabs)."
+      }
+    ],
+    "overlappingPairs": [
+      {
+        "a": "browser_navigate",
+        "b": "browser_navigate_back",
+        "similarity": 0.67
+      },
+      {
+        "a": "browser_network_requests",
+        "b": "browser_network_request",
+        "similarity": 1
+      }
+    ],
+    "perTool": [
+      {
+        "name": "browser_take_screenshot",
+        "bytes": 1746,
+        "chars": 1746,
+        "estimatedTokens": 504,
+        "paramCount": 6,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "browser_find",
+        "bytes": 1345,
+        "chars": 1345,
+        "estimatedTokens": 390,
+        "paramCount": 4,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_emulate_media",
+        "bytes": 1197,
+        "chars": 1197,
+        "estimatedTokens": 353,
+        "paramCount": 5,
+        "requiredCount": 0,
+        "schemaDepth": 2,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_fill_form",
+        "bytes": 1154,
+        "chars": 1154,
+        "estimatedTokens": 329,
+        "paramCount": 6,
+        "requiredCount": 1,
+        "schemaDepth": 3,
+        "findingCount": 1,
+        "smells": [
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "browser_drop",
+        "bytes": 1086,
+        "chars": 1086,
+        "estimatedTokens": 320,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "browser_network_requests",
+        "bytes": 1087,
+        "chars": 1087,
+        "estimatedTokens": 320,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_network_request",
+        "bytes": 995,
+        "chars": 995,
+        "estimatedTokens": 292,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_click",
+        "bytes": 950,
+        "chars": 950,
+        "estimatedTokens": 286,
+        "paramCount": 5,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_tabs",
+        "bytes": 962,
+        "chars": 962,
+        "estimatedTokens": 286,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_type",
+        "bytes": 939,
+        "chars": 939,
+        "estimatedTokens": 283,
+        "paramCount": 5,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_snapshot",
+        "bytes": 944,
+        "chars": 944,
+        "estimatedTokens": 282,
+        "paramCount": 4,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_evaluate",
+        "bytes": 928,
+        "chars": 928,
+        "estimatedTokens": 277,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_run_code_unsafe",
+        "bytes": 948,
+        "chars": 948,
+        "estimatedTokens": 277,
+        "paramCount": 2,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_drag",
+        "bytes": 916,
+        "chars": 916,
+        "estimatedTokens": 274,
+        "paramCount": 4,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_console_messages",
+        "bytes": 923,
+        "chars": 923,
+        "estimatedTokens": 273,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_select_option",
+        "bytes": 767,
+        "chars": 767,
+        "estimatedTokens": 231,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 2,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_wait_for",
+        "bytes": 745,
+        "chars": 745,
+        "estimatedTokens": 225,
+        "paramCount": 3,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_hover",
+        "bytes": 586,
+        "chars": 586,
+        "estimatedTokens": 179,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_handle_dialog",
+        "bytes": 498,
+        "chars": 498,
+        "estimatedTokens": 155,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_resize",
+        "bytes": 485,
+        "chars": 485,
+        "estimatedTokens": 152,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_file_upload",
+        "bytes": 499,
+        "chars": 499,
+        "estimatedTokens": 152,
+        "paramCount": 1,
+        "requiredCount": 0,
+        "schemaDepth": 2,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_press_key",
+        "bytes": 447,
+        "chars": 447,
+        "estimatedTokens": 138,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_navigate",
+        "bytes": 385,
+        "chars": 385,
+        "estimatedTokens": 122,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_navigate_back",
+        "bytes": 325,
+        "chars": 325,
+        "estimatedTokens": 102,
+        "paramCount": 0,
+        "requiredCount": 0,
+        "schemaDepth": 0,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "browser_close",
+        "bytes": 316,
+        "chars": 316,
+        "estimatedTokens": 100,
+        "paramCount": 0,
+        "requiredCount": 0,
+        "schemaDepth": 0,
+        "findingCount": 0,
+        "smells": []
+      }
+    ]
+  }
+}

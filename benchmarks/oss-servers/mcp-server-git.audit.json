@@ -1,0 +1,449 @@
+{
+  "slug": "mcp-server-git",
+  "name": "Git MCP (Official Python)",
+  "package": "mcp-server-git",
+  "version": "2026.11.18",
+  "ecosystem": "pypi",
+  "category": "Local Workspace",
+  "repo": "https://github.com/modelcontextprotocol/servers",
+  "protocolVersion": "2025-03-26",
+  "serverInfo": {
+    "name": "mcp-git",
+    "version": "2026.11.18"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 14,
+    "manifestBytes": 7715,
+    "estimatedTokens": 2382,
+    "tokensPerTool": 170,
+    "inputOnlyBytes": 6251,
+    "inputOnlyTokens": 1985,
+    "extraMetadataPct": 19,
+    "hasOutputSchemaCount": 0,
+    "hasAnnotationsCount": 14,
+    "contextPct128k": 1.86,
+    "estCost100TurnsUsd": 0.7146,
+    "score": 17,
+    "grade": "F",
+    "findingCount": 26,
+    "overlappingPairsCount": 4,
+    "heaviestTool": {
+      "name": "git_log",
+      "estimatedTokens": 321,
+      "bytes": 1088
+    },
+    "findingCounts": {
+      "BLOATED_MANIFEST": 1,
+      "MISSING_PARAM_DESCRIPTION": 21,
+      "OVERLAPPING_TOOL_NAMES": 4
+    },
+    "topAntiPatterns": [
+      {
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "label": "Missing param docs",
+        "count": 21
+      },
+      {
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "label": "Overlapping tool names",
+        "count": 4
+      },
+      {
+        "code": "BLOATED_MANIFEST",
+        "label": "Bloated manifest",
+        "count": 1
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 14,
+    "manifestBytes": 7715,
+    "totalToolBytes": 7700,
+    "totalChars": 7700,
+    "estimatedTokens": 2382,
+    "score": 17,
+    "grade": "F",
+    "findings": [
+      {
+        "severity": "medium",
+        "code": "BLOATED_MANIFEST",
+        "tool": null,
+        "message": "Total tool manifest costs ~2,382 tokens per turn (>2,000 warning threshold)."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_status",
+        "param": "repo_path",
+        "message": "Parameter \"repo_path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_diff_unstaged",
+        "param": "repo_path",
+        "message": "Parameter \"repo_path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_diff_unstaged",
+        "param": "context_lines",
+        "message": "Parameter \"context_lines\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_diff_staged",
+        "param": "repo_path",
+        "message": "Parameter \"repo_path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_diff_staged",
+        "param": "context_lines",
+        "message": "Parameter \"context_lines\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_diff",
+        "param": "repo_path",
+        "message": "Parameter \"repo_path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_diff",
+        "param": "target",
+        "message": "Parameter \"target\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_diff",
+        "param": "context_lines",
+        "message": "Parameter \"context_lines\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_commit",
+        "param": "repo_path",
+        "message": "Parameter \"repo_path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_commit",
+        "param": "message",
+        "message": "Parameter \"message\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_add",
+        "param": "repo_path",
+        "message": "Parameter \"repo_path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_add",
+        "param": "files",
+        "message": "Parameter \"files\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_reset",
+        "param": "repo_path",
+        "message": "Parameter \"repo_path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_log",
+        "param": "repo_path",
+        "message": "Parameter \"repo_path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_create_branch",
+        "param": "repo_path",
+        "message": "Parameter \"repo_path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_create_branch",
+        "param": "branch_name",
+        "message": "Parameter \"branch_name\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_checkout",
+        "param": "repo_path",
+        "message": "Parameter \"repo_path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_checkout",
+        "param": "branch_name",
+        "message": "Parameter \"branch_name\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_merge",
+        "param": "repo_path",
+        "message": "Parameter \"repo_path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_show",
+        "param": "repo_path",
+        "message": "Parameter \"repo_path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "git_show",
+        "param": "revision",
+        "message": "Parameter \"revision\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "git_diff_unstaged / git_diff_staged",
+        "message": "Tools \"git_diff_unstaged\" and \"git_diff_staged\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "git_diff_unstaged / git_diff",
+        "message": "Tools \"git_diff_unstaged\" and \"git_diff\" have overlapping names (similarity=0.67); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "git_diff_staged / git_diff",
+        "message": "Tools \"git_diff_staged\" and \"git_diff\" have overlapping names (similarity=0.67); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "git_create_branch / git_branch",
+        "message": "Tools \"git_create_branch\" and \"git_branch\" have overlapping names (similarity=0.67); ensure descriptions clearly contrast when to use each."
+      }
+    ],
+    "overlappingPairs": [
+      {
+        "a": "git_diff_unstaged",
+        "b": "git_diff_staged",
+        "similarity": 0.5
+      },
+      {
+        "a": "git_diff_unstaged",
+        "b": "git_diff",
+        "similarity": 0.67
+      },
+      {
+        "a": "git_diff_staged",
+        "b": "git_diff",
+        "similarity": 0.67
+      },
+      {
+        "a": "git_create_branch",
+        "b": "git_branch",
+        "similarity": 0.67
+      }
+    ],
+    "perTool": [
+      {
+        "name": "git_log",
+        "bytes": 1088,
+        "chars": 1088,
+        "estimatedTokens": 321,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "git_branch",
+        "bytes": 974,
+        "chars": 974,
+        "estimatedTokens": 290,
+        "paramCount": 4,
+        "requiredCount": 2,
+        "schemaDepth": 2,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "git_merge",
+        "bytes": 809,
+        "chars": 809,
+        "estimatedTokens": 242,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "git_create_branch",
+        "bytes": 678,
+        "chars": 678,
+        "estimatedTokens": 207,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 2,
+        "findingCount": 2,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "git_remote",
+        "bytes": 552,
+        "chars": 552,
+        "estimatedTokens": 167,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "git_diff",
+        "bytes": 515,
+        "chars": 515,
+        "estimatedTokens": 163,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 3,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "git_diff_unstaged",
+        "bytes": 437,
+        "chars": 437,
+        "estimatedTokens": 139,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 2,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "git_show",
+        "bytes": 429,
+        "chars": 429,
+        "estimatedTokens": 136,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 2,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "git_diff_staged",
+        "bytes": 411,
+        "chars": 411,
+        "estimatedTokens": 132,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 2,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "git_add",
+        "bytes": 411,
+        "chars": 411,
+        "estimatedTokens": 132,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 2,
+        "findingCount": 2,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "git_commit",
+        "bytes": 381,
+        "chars": 381,
+        "estimatedTokens": 123,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 2,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "git_checkout",
+        "bytes": 381,
+        "chars": 381,
+        "estimatedTokens": 123,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 2,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "git_status",
+        "bytes": 319,
+        "chars": 319,
+        "estimatedTokens": 104,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "git_reset",
+        "bytes": 315,
+        "chars": 315,
+        "estimatedTokens": 103,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      }
+    ]
+  }
+}

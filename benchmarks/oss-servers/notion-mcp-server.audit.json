@@ -1,0 +1,1214 @@
+{
+  "slug": "notion-mcp-server",
+  "name": "Notion MCP (Official)",
+  "package": "@notionhq/notion-mcp-server",
+  "version": "2.6.1",
+  "ecosystem": "npm",
+  "category": "Productivity & Docs",
+  "repo": "https://github.com/makenotion/notion-mcp-server",
+  "protocolVersion": "2025-03-26",
+  "serverInfo": {
+    "name": "Notion API",
+    "version": "1.0.0"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 24,
+    "manifestBytes": 76215,
+    "estimatedTokens": 21151,
+    "tokensPerTool": 881,
+    "inputOnlyBytes": 74666,
+    "inputOnlyTokens": 20732,
+    "extraMetadataPct": 2,
+    "hasOutputSchemaCount": 0,
+    "hasAnnotationsCount": 24,
+    "contextPct128k": 16.52,
+    "estCost100TurnsUsd": 6.3453,
+    "score": 0,
+    "grade": "F",
+    "findingCount": 98,
+    "overlappingPairsCount": 38,
+    "heaviestTool": {
+      "name": "API-update-page-markdown",
+      "estimatedTokens": 1617,
+      "bytes": 5862
+    },
+    "findingCounts": {
+      "BLOATED_MANIFEST": 1,
+      "HEAVY_TOOL_SCHEMA": 24,
+      "MISSING_PARAM_DESCRIPTION": 31,
+      "DEEP_NESTING": 3,
+      "OVERLAPPING_TOOL_NAMES": 38,
+      "CONFLICTING_PARAM_TYPES": 1
+    },
+    "topAntiPatterns": [
+      {
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "label": "Overlapping tool names",
+        "count": 38
+      },
+      {
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "label": "Missing param docs",
+        "count": 31
+      },
+      {
+        "code": "HEAVY_TOOL_SCHEMA",
+        "label": "Heavy tool schema",
+        "count": 24
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 24,
+    "manifestBytes": 76215,
+    "totalToolBytes": 76190,
+    "totalChars": 76190,
+    "estimatedTokens": 21151,
+    "score": 0,
+    "grade": "F",
+    "findings": [
+      {
+        "severity": "high",
+        "code": "BLOATED_MANIFEST",
+        "tool": null,
+        "message": "Total tool manifest costs ~21,151 tokens per turn (>4,000 high threshold). Consider dynamic tool loading or leaner schemas."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-get-user",
+        "message": "Tool \"API-get-user\" consumes ~717 tokens (>400)."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-get-user",
+        "param": "user_id",
+        "message": "Parameter \"user_id\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-get-users",
+        "message": "Tool \"API-get-users\" consumes ~800 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-get-self",
+        "message": "Tool \"API-get-self\" consumes ~706 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-post-search",
+        "message": "Tool \"API-post-search\" consumes ~1328 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-post-search",
+        "param": "sort",
+        "message": "Parameter \"sort\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-post-search",
+        "param": "filter",
+        "message": "Parameter \"filter\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-get-block-children",
+        "message": "Tool \"API-get-block-children\" consumes ~842 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-patch-block-children",
+        "message": "Tool \"API-patch-block-children\" consumes ~857 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-retrieve-a-block",
+        "message": "Tool \"API-retrieve-a-block\" consumes ~732 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-update-a-block",
+        "message": "Tool \"API-update-a-block\" consumes ~863 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-update-a-block",
+        "param": "type",
+        "message": "Parameter \"type\" is missing a clear description."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-delete-a-block",
+        "message": "Tool \"API-delete-a-block\" consumes ~731 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-retrieve-a-page",
+        "message": "Tool \"API-retrieve-a-page\" consumes ~821 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-patch-page",
+        "message": "Tool \"API-patch-page\" consumes ~1084 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "DEEP_NESTING",
+        "tool": "API-patch-page",
+        "message": "Tool \"API-patch-page\" has deeply nested inputSchema (depth=4 >= 4); flatten parameters for higher LLM accuracy."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-patch-page",
+        "param": "properties",
+        "message": "Parameter \"properties\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-patch-page",
+        "param": "archived",
+        "message": "Parameter \"archived\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-patch-page",
+        "param": "icon",
+        "message": "Parameter \"icon\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-patch-page",
+        "param": "cover",
+        "message": "Parameter \"cover\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-post-page",
+        "message": "Tool \"API-post-page\" consumes ~993 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-post-page",
+        "param": "parent",
+        "message": "Parameter \"parent\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-post-page",
+        "param": "properties",
+        "message": "Parameter \"properties\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-retrieve-a-page-property",
+        "message": "Tool \"API-retrieve-a-page-property\" consumes ~856 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-retrieve-a-comment",
+        "message": "Tool \"API-retrieve-a-comment\" consumes ~837 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-create-a-comment",
+        "message": "Tool \"API-create-a-comment\" consumes ~876 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "DEEP_NESTING",
+        "tool": "API-create-a-comment",
+        "message": "Tool \"API-create-a-comment\" has deeply nested inputSchema (depth=5 >= 4); flatten parameters for higher LLM accuracy."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-create-a-comment",
+        "param": "parent",
+        "message": "Parameter \"parent\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-create-a-comment",
+        "param": "rich_text",
+        "message": "Parameter \"rich_text\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-query-data-source",
+        "message": "Tool \"API-query-data-source\" consumes ~935 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-query-data-source",
+        "param": "filter",
+        "message": "Parameter \"filter\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-query-data-source",
+        "param": "sorts",
+        "message": "Parameter \"sorts\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-query-data-source",
+        "param": "start_cursor",
+        "message": "Parameter \"start_cursor\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-query-data-source",
+        "param": "page_size",
+        "message": "Parameter \"page_size\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-query-data-source",
+        "param": "archived",
+        "message": "Parameter \"archived\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-query-data-source",
+        "param": "in_trash",
+        "message": "Parameter \"in_trash\" is missing a clear description."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-retrieve-a-data-source",
+        "message": "Tool \"API-retrieve-a-data-source\" consumes ~742 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-update-a-data-source",
+        "message": "Tool \"API-update-a-data-source\" consumes ~864 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-update-a-data-source",
+        "param": "title",
+        "message": "Parameter \"title\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-update-a-data-source",
+        "param": "description",
+        "message": "Parameter \"description\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-update-a-data-source",
+        "param": "properties",
+        "message": "Parameter \"properties\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-create-a-data-source",
+        "message": "Tool \"API-create-a-data-source\" consumes ~822 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-create-a-data-source",
+        "param": "parent",
+        "message": "Parameter \"parent\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-create-a-data-source",
+        "param": "properties",
+        "message": "Parameter \"properties\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-create-a-data-source",
+        "param": "title",
+        "message": "Parameter \"title\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-list-data-source-templates",
+        "message": "Tool \"API-list-data-source-templates\" consumes ~773 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-list-data-source-templates",
+        "param": "start_cursor",
+        "message": "Parameter \"start_cursor\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-list-data-source-templates",
+        "param": "page_size",
+        "message": "Parameter \"page_size\" is missing a clear description."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-retrieve-a-database",
+        "message": "Tool \"API-retrieve-a-database\" consumes ~737 tokens (>400)."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-move-page",
+        "message": "Tool \"API-move-page\" consumes ~758 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-move-page",
+        "param": "parent",
+        "message": "Parameter \"parent\" is missing a clear description."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-retrieve-page-markdown",
+        "message": "Tool \"API-retrieve-page-markdown\" consumes ~860 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "API-update-page-markdown",
+        "message": "Tool \"API-update-page-markdown\" consumes ~1617 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "DEEP_NESTING",
+        "tool": "API-update-page-markdown",
+        "message": "Tool \"API-update-page-markdown\" has deeply nested inputSchema (depth=5 >= 4); flatten parameters for higher LLM accuracy."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-update-page-markdown",
+        "param": "replace_content",
+        "message": "Parameter \"replace_content\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-update-page-markdown",
+        "param": "update_content",
+        "message": "Parameter \"update_content\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-update-page-markdown",
+        "param": "insert_content",
+        "message": "Parameter \"insert_content\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "API-update-page-markdown",
+        "param": "replace_content_range",
+        "message": "Parameter \"replace_content_range\" is missing a clear description."
+      },
+      {
+        "severity": "medium",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-get-user / API-get-users",
+        "message": "Tools \"API-get-user\" and \"API-get-users\" have overlapping names (similarity=1.00); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-get-user / API-get-self",
+        "message": "Tools \"API-get-user\" and \"API-get-self\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-get-users / API-get-self",
+        "message": "Tools \"API-get-users\" and \"API-get-self\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-post-search / API-post-page",
+        "message": "Tools \"API-post-search\" and \"API-post-page\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-get-block-children / API-patch-block-children",
+        "message": "Tools \"API-get-block-children\" and \"API-patch-block-children\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-block / API-update-a-block",
+        "message": "Tools \"API-retrieve-a-block\" and \"API-update-a-block\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-block / API-delete-a-block",
+        "message": "Tools \"API-retrieve-a-block\" and \"API-delete-a-block\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-block / API-retrieve-a-page",
+        "message": "Tools \"API-retrieve-a-block\" and \"API-retrieve-a-page\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-block / API-retrieve-a-page-property",
+        "message": "Tools \"API-retrieve-a-block\" and \"API-retrieve-a-page-property\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-block / API-retrieve-a-comment",
+        "message": "Tools \"API-retrieve-a-block\" and \"API-retrieve-a-comment\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-block / API-retrieve-a-data-source",
+        "message": "Tools \"API-retrieve-a-block\" and \"API-retrieve-a-data-source\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-block / API-retrieve-a-database",
+        "message": "Tools \"API-retrieve-a-block\" and \"API-retrieve-a-database\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-update-a-block / API-delete-a-block",
+        "message": "Tools \"API-update-a-block\" and \"API-delete-a-block\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-update-a-block / API-update-a-data-source",
+        "message": "Tools \"API-update-a-block\" and \"API-update-a-data-source\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "medium",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-page / API-retrieve-a-page-property",
+        "message": "Tools \"API-retrieve-a-page\" and \"API-retrieve-a-page-property\" have overlapping names (similarity=0.80); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-page / API-retrieve-a-comment",
+        "message": "Tools \"API-retrieve-a-page\" and \"API-retrieve-a-comment\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-page / API-retrieve-a-data-source",
+        "message": "Tools \"API-retrieve-a-page\" and \"API-retrieve-a-data-source\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-page / API-retrieve-a-database",
+        "message": "Tools \"API-retrieve-a-page\" and \"API-retrieve-a-database\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-page / API-retrieve-page-markdown",
+        "message": "Tools \"API-retrieve-a-page\" and \"API-retrieve-page-markdown\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-patch-page / API-post-page",
+        "message": "Tools \"API-patch-page\" and \"API-post-page\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-patch-page / API-move-page",
+        "message": "Tools \"API-patch-page\" and \"API-move-page\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-post-page / API-move-page",
+        "message": "Tools \"API-post-page\" and \"API-move-page\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-page-property / API-retrieve-a-comment",
+        "message": "Tools \"API-retrieve-a-page-property\" and \"API-retrieve-a-comment\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-page-property / API-retrieve-a-database",
+        "message": "Tools \"API-retrieve-a-page-property\" and \"API-retrieve-a-database\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-page-property / API-retrieve-page-markdown",
+        "message": "Tools \"API-retrieve-a-page-property\" and \"API-retrieve-page-markdown\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-comment / API-create-a-comment",
+        "message": "Tools \"API-retrieve-a-comment\" and \"API-create-a-comment\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-comment / API-retrieve-a-data-source",
+        "message": "Tools \"API-retrieve-a-comment\" and \"API-retrieve-a-data-source\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-comment / API-retrieve-a-database",
+        "message": "Tools \"API-retrieve-a-comment\" and \"API-retrieve-a-database\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-create-a-comment / API-create-a-data-source",
+        "message": "Tools \"API-create-a-comment\" and \"API-create-a-data-source\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-query-data-source / API-retrieve-a-data-source",
+        "message": "Tools \"API-query-data-source\" and \"API-retrieve-a-data-source\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-query-data-source / API-update-a-data-source",
+        "message": "Tools \"API-query-data-source\" and \"API-update-a-data-source\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-query-data-source / API-create-a-data-source",
+        "message": "Tools \"API-query-data-source\" and \"API-create-a-data-source\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-query-data-source / API-list-data-source-templates",
+        "message": "Tools \"API-query-data-source\" and \"API-list-data-source-templates\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-data-source / API-update-a-data-source",
+        "message": "Tools \"API-retrieve-a-data-source\" and \"API-update-a-data-source\" have overlapping names (similarity=0.67); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-data-source / API-create-a-data-source",
+        "message": "Tools \"API-retrieve-a-data-source\" and \"API-create-a-data-source\" have overlapping names (similarity=0.67); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-a-data-source / API-retrieve-a-database",
+        "message": "Tools \"API-retrieve-a-data-source\" and \"API-retrieve-a-database\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-update-a-data-source / API-create-a-data-source",
+        "message": "Tools \"API-update-a-data-source\" and \"API-create-a-data-source\" have overlapping names (similarity=0.67); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "API-retrieve-page-markdown / API-update-page-markdown",
+        "message": "Tools \"API-retrieve-page-markdown\" and \"API-update-page-markdown\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "medium",
+        "code": "CONFLICTING_PARAM_TYPES",
+        "tool": null,
+        "param": "filter_properties",
+        "message": "Parameter \"filter_properties\" has conflicting types across tools: string (API-retrieve-a-page) vs array (API-query-data-source)."
+      }
+    ],
+    "overlappingPairs": [
+      {
+        "a": "API-get-user",
+        "b": "API-get-users",
+        "similarity": 1
+      },
+      {
+        "a": "API-get-user",
+        "b": "API-get-self",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-get-users",
+        "b": "API-get-self",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-post-search",
+        "b": "API-post-page",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-get-block-children",
+        "b": "API-patch-block-children",
+        "similarity": 0.6
+      },
+      {
+        "a": "API-retrieve-a-block",
+        "b": "API-update-a-block",
+        "similarity": 0.6
+      },
+      {
+        "a": "API-retrieve-a-block",
+        "b": "API-delete-a-block",
+        "similarity": 0.6
+      },
+      {
+        "a": "API-retrieve-a-block",
+        "b": "API-retrieve-a-page",
+        "similarity": 0.6
+      },
+      {
+        "a": "API-retrieve-a-block",
+        "b": "API-retrieve-a-page-property",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-retrieve-a-block",
+        "b": "API-retrieve-a-comment",
+        "similarity": 0.6
+      },
+      {
+        "a": "API-retrieve-a-block",
+        "b": "API-retrieve-a-data-source",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-retrieve-a-block",
+        "b": "API-retrieve-a-database",
+        "similarity": 0.6
+      },
+      {
+        "a": "API-update-a-block",
+        "b": "API-delete-a-block",
+        "similarity": 0.6
+      },
+      {
+        "a": "API-update-a-block",
+        "b": "API-update-a-data-source",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-retrieve-a-page",
+        "b": "API-retrieve-a-page-property",
+        "similarity": 0.8
+      },
+      {
+        "a": "API-retrieve-a-page",
+        "b": "API-retrieve-a-comment",
+        "similarity": 0.6
+      },
+      {
+        "a": "API-retrieve-a-page",
+        "b": "API-retrieve-a-data-source",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-retrieve-a-page",
+        "b": "API-retrieve-a-database",
+        "similarity": 0.6
+      },
+      {
+        "a": "API-retrieve-a-page",
+        "b": "API-retrieve-page-markdown",
+        "similarity": 0.6
+      },
+      {
+        "a": "API-patch-page",
+        "b": "API-post-page",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-patch-page",
+        "b": "API-move-page",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-post-page",
+        "b": "API-move-page",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-retrieve-a-page-property",
+        "b": "API-retrieve-a-comment",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-retrieve-a-page-property",
+        "b": "API-retrieve-a-database",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-retrieve-a-page-property",
+        "b": "API-retrieve-page-markdown",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-retrieve-a-comment",
+        "b": "API-create-a-comment",
+        "similarity": 0.6
+      },
+      {
+        "a": "API-retrieve-a-comment",
+        "b": "API-retrieve-a-data-source",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-retrieve-a-comment",
+        "b": "API-retrieve-a-database",
+        "similarity": 0.6
+      },
+      {
+        "a": "API-create-a-comment",
+        "b": "API-create-a-data-source",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-query-data-source",
+        "b": "API-retrieve-a-data-source",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-query-data-source",
+        "b": "API-update-a-data-source",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-query-data-source",
+        "b": "API-create-a-data-source",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-query-data-source",
+        "b": "API-list-data-source-templates",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-retrieve-a-data-source",
+        "b": "API-update-a-data-source",
+        "similarity": 0.67
+      },
+      {
+        "a": "API-retrieve-a-data-source",
+        "b": "API-create-a-data-source",
+        "similarity": 0.67
+      },
+      {
+        "a": "API-retrieve-a-data-source",
+        "b": "API-retrieve-a-database",
+        "similarity": 0.5
+      },
+      {
+        "a": "API-update-a-data-source",
+        "b": "API-create-a-data-source",
+        "similarity": 0.67
+      },
+      {
+        "a": "API-retrieve-page-markdown",
+        "b": "API-update-page-markdown",
+        "similarity": 0.6
+      }
+    ],
+    "perTool": [
+      {
+        "name": "API-update-page-markdown",
+        "bytes": 5862,
+        "chars": 5862,
+        "estimatedTokens": 1617,
+        "paramCount": 6,
+        "requiredCount": 2,
+        "schemaDepth": 5,
+        "findingCount": 6,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "DEEP_NESTING",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "API-post-search",
+        "bytes": 4805,
+        "chars": 4805,
+        "estimatedTokens": 1328,
+        "paramCount": 5,
+        "requiredCount": 0,
+        "schemaDepth": 3,
+        "findingCount": 3,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "API-patch-page",
+        "bytes": 3892,
+        "chars": 3892,
+        "estimatedTokens": 1084,
+        "paramCount": 6,
+        "requiredCount": 1,
+        "schemaDepth": 4,
+        "findingCount": 6,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "DEEP_NESTING",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "API-post-page",
+        "bytes": 3566,
+        "chars": 3566,
+        "estimatedTokens": 993,
+        "paramCount": 5,
+        "requiredCount": 2,
+        "schemaDepth": 3,
+        "findingCount": 3,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "API-query-data-source",
+        "bytes": 3317,
+        "chars": 3317,
+        "estimatedTokens": 935,
+        "paramCount": 8,
+        "requiredCount": 1,
+        "schemaDepth": 3,
+        "findingCount": 7,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "API-create-a-comment",
+        "bytes": 3166,
+        "chars": 3166,
+        "estimatedTokens": 876,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 5,
+        "findingCount": 4,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "DEEP_NESTING",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "API-update-a-data-source",
+        "bytes": 3100,
+        "chars": 3100,
+        "estimatedTokens": 864,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 3,
+        "findingCount": 4,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "API-update-a-block",
+        "bytes": 3108,
+        "chars": 3108,
+        "estimatedTokens": 863,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 2,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "API-retrieve-page-markdown",
+        "bytes": 3106,
+        "chars": 3106,
+        "estimatedTokens": 860,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "API-patch-block-children",
+        "bytes": 3083,
+        "chars": 3083,
+        "estimatedTokens": 857,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 3,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "API-retrieve-a-page-property",
+        "bytes": 3071,
+        "chars": 3071,
+        "estimatedTokens": 856,
+        "paramCount": 4,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "API-get-block-children",
+        "bytes": 3028,
+        "chars": 3028,
+        "estimatedTokens": 842,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "API-retrieve-a-comment",
+        "bytes": 3010,
+        "chars": 3010,
+        "estimatedTokens": 837,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "API-create-a-data-source",
+        "bytes": 2953,
+        "chars": 2953,
+        "estimatedTokens": 822,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 3,
+        "findingCount": 4,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "API-retrieve-a-page",
+        "bytes": 2961,
+        "chars": 2961,
+        "estimatedTokens": 821,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "API-get-users",
+        "bytes": 2885,
+        "chars": 2885,
+        "estimatedTokens": 800,
+        "paramCount": 2,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "API-list-data-source-templates",
+        "bytes": 2775,
+        "chars": 2775,
+        "estimatedTokens": 773,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 3,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "API-move-page",
+        "bytes": 2730,
+        "chars": 2730,
+        "estimatedTokens": 758,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 2,
+        "findingCount": 2,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "API-retrieve-a-data-source",
+        "bytes": 2680,
+        "chars": 2680,
+        "estimatedTokens": 742,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "API-retrieve-a-database",
+        "bytes": 2662,
+        "chars": 2662,
+        "estimatedTokens": 737,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "API-retrieve-a-block",
+        "bytes": 2644,
+        "chars": 2644,
+        "estimatedTokens": 732,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "API-delete-a-block",
+        "bytes": 2641,
+        "chars": 2641,
+        "estimatedTokens": 731,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "API-get-user",
+        "bytes": 2587,
+        "chars": 2587,
+        "estimatedTokens": 717,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 2,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "API-get-self",
+        "bytes": 2558,
+        "chars": 2558,
+        "estimatedTokens": 706,
+        "paramCount": 0,
+        "requiredCount": 0,
+        "schemaDepth": 0,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      }
+    ]
+  }
+}

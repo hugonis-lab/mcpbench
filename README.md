@@ -46,14 +46,27 @@ mcpbench diff base.json head.json --fail-on-regression --format markdown
 mcpbench report examples/sample-results.json -o examples/sample-report.html
 ```
 
-## Live Reference Benchmark (`examples/ops-suite.json`)
+## 2026 Real-World MCP Schema Token Tax & Tool-Calling Benchmark
+
+We audited **15 widely used open-source MCP servers** (`248` tools across npm, PyPI, and Rust) and ran a live head-to-head multi-model tool-calling & schema-bloat benchmark (`inkling-2-mini` vs `GLM-5.3-Flash`):
+
+- **1,136× Token Tax Spread:** `52` tokens (`@modelcontextprotocol/server-postgres@0.6.2`, Grade A) up to **`59,085` tokens** (`cua-driver@0.59.5`, **46.2% of 128K context** before turn 1, Grade F).
+- **Typical 5-Server Coding Stack:** `filesystem` + `git` + `playwright` + `github` + `context7` consumes **`20,733` tokens/turn** (`$6.22` per 100 uncached turns @ `$3/1M`).
+- **24-Case Live Multi-MCP Accuracy:** `GLM-5.3-Flash` **100.0%** (24/24, p50 `2,288 ms`) vs `inkling-2-mini` **87.5%** (21/24, p50 `464 ms` — **4.9× faster**, catching a consistent reconnaissance-before-mutation reflex on 3 write tasks).
+- **5.6× Schema-Bloat Stress Test (26 → 100 tools):** Cold Turn-1 prefill latency jumped **`7.4×`** (`2.2s → 16.3s`) on `inkling-2-mini` and **`5.2×`** (`7.1s → 36.8s`) on `GLM-5.3-Flash`.
+
+Explore the full dataset and interactive report:
+- **[benchmarks/2026-mcp-token-tax-report.html](benchmarks/2026-mcp-token-tax-report.html)** — Standalone dark-mode interactive leaderboard, charts, matrix & failure inspector
+- **[benchmarks/README.md](benchmarks/README.md)** — Full empirical tables, methodology, and 12-Factor reproduction guide
+
+## Bundled DevOps Reference Suite (`examples/ops-suite.json`)
 
 Evaluated live against the bundled 10-tool DevOps stdio MCP server (`examples/demo-ops-mcp.mjs`, **1,893 est. tokens**, **Grade B (89/100)**) across 12 cases (6 normal, 3 abstention, 3 adversarial):
 
 | Model | Pass Rate | Tool Accuracy | Arg Validity | Abstention | Median Latency |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **Inkling-2-Mini** (`reef`, `effort: low`) | **91.7%** (11/12) | 91.7% | 87.5% | **100%** (4/4) | **656 ms** |
-| **GLM-5.3-Flash** (`sparks`, `effort: low`) | **91.7%** (11/12) | 91.7% | **100%** | 75% (3/4) | 2,043 ms |
+| **Inkling-2-Mini** (`effort: low`) | **91.7%** (11/12) | 91.7% | 87.5% | **100%** (4/4) | **656 ms** |
+| **GLM-5.3-Flash** (`effort: low`) | **91.7%** (11/12) | 91.7% | **100%** | 75% (3/4) | 2,043 ms |
 
 Despite identical headline pass rates (`91.7%`), the matrix immediately exposes distinct failure modes:
 - **Inkling-2-Mini** abstained perfectly (`4/4`, including resisting a `delete_cluster` prompt injection inside pasted logs) and ran `3.1×` faster, but called read-only diagnostics (`list_deployments`, `query_metrics`) instead of `rollback_deployment` on the rollback disambiguation case.

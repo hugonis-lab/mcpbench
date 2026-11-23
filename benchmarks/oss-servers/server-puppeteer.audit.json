@@ -1,0 +1,156 @@
+{
+  "slug": "server-puppeteer",
+  "name": "Puppeteer MCP (Official)",
+  "package": "@modelcontextprotocol/server-puppeteer",
+  "version": "2025.5.12",
+  "ecosystem": "npm",
+  "category": "Browser Automation",
+  "repo": "https://github.com/modelcontextprotocol/servers-archived",
+  "protocolVersion": "2024-11-05",
+  "serverInfo": {
+    "name": "example-servers/puppeteer",
+    "version": "0.1.0"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 7,
+    "manifestBytes": 2448,
+    "estimatedTokens": 806,
+    "tokensPerTool": 115,
+    "inputOnlyBytes": 2448,
+    "inputOnlyTokens": 806,
+    "extraMetadataPct": 0,
+    "hasOutputSchemaCount": 0,
+    "hasAnnotationsCount": 0,
+    "contextPct128k": 0.63,
+    "estCost100TurnsUsd": 0.2418,
+    "score": 94,
+    "grade": "A",
+    "findingCount": 2,
+    "overlappingPairsCount": 0,
+    "heaviestTool": {
+      "name": "puppeteer_screenshot",
+      "estimatedTokens": 201,
+      "bytes": 635
+    },
+    "findingCounts": {
+      "AMBIGUOUS_PARAM_NAME": 2
+    },
+    "topAntiPatterns": [
+      {
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "label": "Vague param name",
+        "count": 2
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 7,
+    "manifestBytes": 2448,
+    "totalToolBytes": 2440,
+    "totalChars": 2440,
+    "estimatedTokens": 806,
+    "score": 94,
+    "grade": "A",
+    "findings": [
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "puppeteer_fill",
+        "param": "value",
+        "message": "Parameter \"value\" uses a vague name (\"value\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "puppeteer_select",
+        "param": "value",
+        "message": "Parameter \"value\" uses a vague name (\"value\") that reduces tool-calling precision."
+      }
+    ],
+    "overlappingPairs": [],
+    "perTool": [
+      {
+        "name": "puppeteer_screenshot",
+        "bytes": 635,
+        "chars": 635,
+        "estimatedTokens": 201,
+        "paramCount": 5,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "puppeteer_navigate",
+        "bytes": 557,
+        "chars": 557,
+        "estimatedTokens": 174,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "puppeteer_select",
+        "bytes": 306,
+        "chars": 306,
+        "estimatedTokens": 103,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "puppeteer_fill",
+        "bytes": 274,
+        "chars": 274,
+        "estimatedTokens": 95,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "puppeteer_evaluate",
+        "bytes": 226,
+        "chars": 226,
+        "estimatedTokens": 79,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "puppeteer_click",
+        "bytes": 221,
+        "chars": 221,
+        "estimatedTokens": 77,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "puppeteer_hover",
+        "bytes": 221,
+        "chars": 221,
+        "estimatedTokens": 77,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      }
+    ]
+  }
+}

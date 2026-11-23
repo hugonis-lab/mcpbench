@@ -27,6 +27,38 @@ function pct(num, den) {
 }
 
 /**
+ * Sanitize model baseUrl for persisted JSON/HTML reports so private LAN/tailnet
+ * hostnames, RFC1918 IPs, or embedded credentials are never leaked into artifacts.
+ */
+export function sanitizeBaseUrlForReport(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return null;
+  try {
+    const u = new URL(rawUrl);
+    const h = u.hostname.toLowerCase();
+    const isLoopback = h === "localhost" || h === "127.0.0.1" || h === "::1" || h === "[::1]";
+    const isPrivateIp =
+      /^10\./.test(h) ||
+      /^192\.168\./.test(h) ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(h) ||
+      /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h);
+    const isPrivateHost = !h.includes(".") || h.endsWith(".local") || h.endsWith(".ts.net") || h.endsWith(".internal");
+    if (isLoopback) {
+      u.username = "";
+      u.password = "";
+      return u.toString().replace(/\/$/, "");
+    }
+    if (isPrivateIp || isPrivateHost) {
+      return "[private-local-endpoint]";
+    }
+    u.username = "";
+    u.password = "";
+    return u.toString().replace(/\/$/, "");
+  } catch {
+    return "[custom-endpoint]";
+  }
+}
+
+/**
  * Run a full declarative mcpbench suite against a live MCP server and one or more LLM models.
  */
 export async function runSuite(
@@ -194,7 +226,7 @@ export async function runSuite(
       name: mEntry.name,
       provider: mEntry.provider,
       model: mEntry.model,
-      baseUrl: mEntry.baseUrl,
+      baseUrl: sanitizeBaseUrlForReport(mEntry.baseUrl),
       reasoningEffort: mEntry.reasoningEffort,
       total,
       passed,

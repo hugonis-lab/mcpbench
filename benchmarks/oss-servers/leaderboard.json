@@ -1,0 +1,1469 @@
+{
+  "schemaVersion": "mcpbench-oss-audit/v1",
+  "auditedAt": "2026-11-23",
+  "pricingAssumption": {
+    "label": "$3.00 / 1M uncached input tokens (frontier sonnet-class baseline)",
+    "inputUsdPer1M": 3,
+    "turnsPerSession": 100,
+    "contextWindowTokens": 128000
+  },
+  "cohortSummary": {
+    "serverCount": 15,
+    "totalTools": 248,
+    "totalManifestTokens": 125052,
+    "meanTokensPerServer": 8337,
+    "medianTokensPerServer": 4203,
+    "medianCost100TurnsUsd": 1.2609,
+    "highestServer": {
+      "slug": "cua-driver",
+      "package": "cua-driver",
+      "version": "0.59.5",
+      "estimatedTokens": 59085,
+      "toolCount": 65,
+      "contextPct128k": 46.16
+    },
+    "lowestServer": {
+      "slug": "server-postgres",
+      "package": "@modelcontextprotocol/server-postgres",
+      "version": "0.6.2",
+      "estimatedTokens": 52,
+      "toolCount": 1,
+      "contextPct128k": 0.04
+    },
+    "maxToMinRatio": 1136,
+    "gradeCounts": {
+      "F": 9,
+      "C": 1,
+      "A": 4,
+      "B": 1
+    },
+    "typical5ServerCodingStack": {
+      "servers": [
+        "server-filesystem",
+        "mcp-server-git",
+        "playwright-mcp",
+        "server-github",
+        "context7-mcp"
+      ],
+      "toolCount": 83,
+      "estimatedTokens": 20733,
+      "contextPct128k": 16.2,
+      "estCost100TurnsUsd": 6.2199
+    }
+  },
+  "servers": [
+    {
+      "slug": "cua-driver",
+      "name": "cua-driver",
+      "package": "cua-driver",
+      "version": "0.59.5",
+      "ecosystem": "rust/binary",
+      "category": "Desktop & Browser Automation",
+      "repo": "https://github.com/trycua/cua",
+      "protocolVersion": "2025-06-18",
+      "toolCount": 65,
+      "manifestBytes": 211101,
+      "estimatedTokens": 59085,
+      "tokensPerTool": 909,
+      "inputOnlyBytes": 140918,
+      "inputOnlyTokens": 40122,
+      "extraMetadataPct": 33.2,
+      "hasOutputSchemaCount": 37,
+      "hasAnnotationsCount": 65,
+      "contextPct128k": 46.16,
+      "estCost100TurnsUsd": 17.7255,
+      "score": 0,
+      "grade": "F",
+      "findingCount": 119,
+      "overlappingPairsCount": 15,
+      "heaviestTool": {
+        "name": "get_window_state",
+        "estimatedTokens": 3844,
+        "bytes": 13991
+      },
+      "findingCounts": {
+        "BLOATED_MANIFEST": 1,
+        "HEAVY_TOOL_SCHEMA": 48,
+        "DEEP_NESTING": 3,
+        "MISSING_PARAM_DESCRIPTION": 47,
+        "AMBIGUOUS_PARAM_NAME": 4,
+        "OVERLAPPING_TOOL_NAMES": 15,
+        "CONFLICTING_PARAM_TYPES": 1
+      },
+      "topAntiPatterns": [
+        {
+          "code": "HEAVY_TOOL_SCHEMA",
+          "label": "Heavy tool schema",
+          "count": 48
+        },
+        {
+          "code": "MISSING_PARAM_DESCRIPTION",
+          "label": "Missing param docs",
+          "count": 47
+        },
+        {
+          "code": "OVERLAPPING_TOOL_NAMES",
+          "label": "Overlapping tool names",
+          "count": 15
+        }
+      ],
+      "sampleOverlaps": [
+        {
+          "a": "get_window_state",
+          "b": "get_desktop_state",
+          "similarity": 0.5
+        },
+        {
+          "a": "get_window_state",
+          "b": "get_browser_state",
+          "similarity": 0.5
+        },
+        {
+          "a": "get_window_state",
+          "b": "get_recording_state",
+          "similarity": 0.5
+        }
+      ],
+      "topTools": [
+        {
+          "name": "get_window_state",
+          "estimatedTokens": 3844,
+          "paramCount": 18,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "click",
+          "estimatedTokens": 2309,
+          "paramCount": 20,
+          "schemaDepth": 2,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA",
+            "MISSING_PARAM_DESCRIPTION"
+          ]
+        },
+        {
+          "name": "run_steps",
+          "estimatedTokens": 2092,
+          "paramCount": 15,
+          "schemaDepth": 4,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA",
+            "DEEP_NESTING",
+            "AMBIGUOUS_PARAM_NAME"
+          ]
+        },
+        {
+          "name": "start_session",
+          "estimatedTokens": 2031,
+          "paramCount": 23,
+          "schemaDepth": 3,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA",
+            "MISSING_PARAM_DESCRIPTION"
+          ]
+        },
+        {
+          "name": "start_recording",
+          "estimatedTokens": 1804,
+          "paramCount": 6,
+          "schemaDepth": 2,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "notion-mcp-server",
+      "name": "Notion MCP (Official)",
+      "package": "@notionhq/notion-mcp-server",
+      "version": "2.6.1",
+      "ecosystem": "npm",
+      "category": "Productivity & Docs",
+      "repo": "https://github.com/makenotion/notion-mcp-server",
+      "protocolVersion": "2025-03-26",
+      "toolCount": 24,
+      "manifestBytes": 76215,
+      "estimatedTokens": 21151,
+      "tokensPerTool": 881,
+      "inputOnlyBytes": 74666,
+      "inputOnlyTokens": 20732,
+      "extraMetadataPct": 2,
+      "hasOutputSchemaCount": 0,
+      "hasAnnotationsCount": 24,
+      "contextPct128k": 16.52,
+      "estCost100TurnsUsd": 6.3453,
+      "score": 0,
+      "grade": "F",
+      "findingCount": 98,
+      "overlappingPairsCount": 38,
+      "heaviestTool": {
+        "name": "API-update-page-markdown",
+        "estimatedTokens": 1617,
+        "bytes": 5862
+      },
+      "findingCounts": {
+        "BLOATED_MANIFEST": 1,
+        "HEAVY_TOOL_SCHEMA": 24,
+        "MISSING_PARAM_DESCRIPTION": 31,
+        "DEEP_NESTING": 3,
+        "OVERLAPPING_TOOL_NAMES": 38,
+        "CONFLICTING_PARAM_TYPES": 1
+      },
+      "topAntiPatterns": [
+        {
+          "code": "OVERLAPPING_TOOL_NAMES",
+          "label": "Overlapping tool names",
+          "count": 38
+        },
+        {
+          "code": "MISSING_PARAM_DESCRIPTION",
+          "label": "Missing param docs",
+          "count": 31
+        },
+        {
+          "code": "HEAVY_TOOL_SCHEMA",
+          "label": "Heavy tool schema",
+          "count": 24
+        }
+      ],
+      "sampleOverlaps": [
+        {
+          "a": "API-get-user",
+          "b": "API-get-users",
+          "similarity": 1
+        },
+        {
+          "a": "API-get-user",
+          "b": "API-get-self",
+          "similarity": 0.5
+        },
+        {
+          "a": "API-get-users",
+          "b": "API-get-self",
+          "similarity": 0.5
+        }
+      ],
+      "topTools": [
+        {
+          "name": "API-update-page-markdown",
+          "estimatedTokens": 1617,
+          "paramCount": 6,
+          "schemaDepth": 5,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA",
+            "DEEP_NESTING",
+            "MISSING_PARAM_DESCRIPTION"
+          ]
+        },
+        {
+          "name": "API-post-search",
+          "estimatedTokens": 1328,
+          "paramCount": 5,
+          "schemaDepth": 3,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA",
+            "MISSING_PARAM_DESCRIPTION"
+          ]
+        },
+        {
+          "name": "API-patch-page",
+          "estimatedTokens": 1084,
+          "paramCount": 6,
+          "schemaDepth": 4,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA",
+            "DEEP_NESTING",
+            "MISSING_PARAM_DESCRIPTION"
+          ]
+        },
+        {
+          "name": "API-post-page",
+          "estimatedTokens": 993,
+          "paramCount": 5,
+          "schemaDepth": 3,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA",
+            "MISSING_PARAM_DESCRIPTION"
+          ]
+        },
+        {
+          "name": "API-query-data-source",
+          "estimatedTokens": 935,
+          "paramCount": 8,
+          "schemaDepth": 3,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA",
+            "MISSING_PARAM_DESCRIPTION"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "chrome-devtools-mcp",
+      "name": "Chrome DevTools MCP",
+      "package": "chrome-devtools-mcp",
+      "version": "1.13.0",
+      "ecosystem": "npm",
+      "category": "Browser Automation",
+      "repo": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "protocolVersion": "2025-03-26",
+      "toolCount": 33,
+      "manifestBytes": 32302,
+      "estimatedTokens": 9567,
+      "tokensPerTool": 290,
+      "inputOnlyBytes": 30285,
+      "inputOnlyTokens": 9025,
+      "extraMetadataPct": 6.2,
+      "hasOutputSchemaCount": 0,
+      "hasAnnotationsCount": 33,
+      "contextPct128k": 7.47,
+      "estCost100TurnsUsd": 2.8701,
+      "score": 15,
+      "grade": "F",
+      "findingCount": 14,
+      "overlappingPairsCount": 4,
+      "heaviestTool": {
+        "name": "emulate",
+        "estimatedTokens": 718,
+        "bytes": 2482
+      },
+      "findingCounts": {
+        "BLOATED_MANIFEST": 1,
+        "HEAVY_TOOL_SCHEMA": 5,
+        "AMBIGUOUS_PARAM_NAME": 3,
+        "OVERLAPPING_TOOL_NAMES": 4,
+        "CONFLICTING_PARAM_TYPES": 1
+      },
+      "topAntiPatterns": [
+        {
+          "code": "HEAVY_TOOL_SCHEMA",
+          "label": "Heavy tool schema",
+          "count": 5
+        },
+        {
+          "code": "OVERLAPPING_TOOL_NAMES",
+          "label": "Overlapping tool names",
+          "count": 4
+        },
+        {
+          "code": "AMBIGUOUS_PARAM_NAME",
+          "label": "Vague param name",
+          "count": 3
+        }
+      ],
+      "sampleOverlaps": [
+        {
+          "a": "fill",
+          "b": "fill_form",
+          "similarity": 0.5
+        },
+        {
+          "a": "get_console_message",
+          "b": "list_console_messages",
+          "similarity": 0.5
+        },
+        {
+          "a": "get_network_request",
+          "b": "list_network_requests",
+          "similarity": 0.5
+        }
+      ],
+      "topTools": [
+        {
+          "name": "emulate",
+          "estimatedTokens": 718,
+          "paramCount": 11,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "set_logpoints",
+          "estimatedTokens": 614,
+          "paramCount": 2,
+          "schemaDepth": 2,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "evaluate_script",
+          "estimatedTokens": 608,
+          "paramCount": 8,
+          "schemaDepth": 2,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA",
+            "AMBIGUOUS_PARAM_NAME"
+          ]
+        },
+        {
+          "name": "list_console_messages",
+          "estimatedTokens": 466,
+          "paramCount": 7,
+          "schemaDepth": 2,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "get_css_styles",
+          "estimatedTokens": 408,
+          "paramCount": 4,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "server-everything",
+      "name": "Everything MCP (Reference)",
+      "package": "@modelcontextprotocol/server-everything",
+      "version": "2.3.1",
+      "ecosystem": "npm",
+      "category": "Reference / Kitchen Sink",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "protocolVersion": "2025-03-26",
+      "toolCount": 16,
+      "manifestBytes": 25711,
+      "estimatedTokens": 7230,
+      "tokensPerTool": 452,
+      "inputOnlyBytes": 7447,
+      "inputOnlyTokens": 2294,
+      "extraMetadataPct": 71,
+      "hasOutputSchemaCount": 2,
+      "hasAnnotationsCount": 16,
+      "contextPct128k": 5.65,
+      "estCost100TurnsUsd": 2.169,
+      "score": 0,
+      "grade": "F",
+      "findingCount": 16,
+      "overlappingPairsCount": 1,
+      "heaviestTool": {
+        "name": "gzip-file-as-resource",
+        "estimatedTokens": 615,
+        "bytes": 2189
+      },
+      "findingCounts": {
+        "BLOATED_MANIFEST": 1,
+        "HEAVY_TOOL_SCHEMA": 13,
+        "AMBIGUOUS_PARAM_NAME": 1,
+        "OVERLAPPING_TOOL_NAMES": 1
+      },
+      "topAntiPatterns": [
+        {
+          "code": "HEAVY_TOOL_SCHEMA",
+          "label": "Heavy tool schema",
+          "count": 13
+        },
+        {
+          "code": "BLOATED_MANIFEST",
+          "label": "Bloated manifest",
+          "count": 1
+        },
+        {
+          "code": "AMBIGUOUS_PARAM_NAME",
+          "label": "Vague param name",
+          "count": 1
+        }
+      ],
+      "sampleOverlaps": [
+        {
+          "a": "get-resource-links",
+          "b": "get-resource-reference",
+          "similarity": 0.5
+        }
+      ],
+      "topTools": [
+        {
+          "name": "gzip-file-as-resource",
+          "estimatedTokens": 615,
+          "paramCount": 3,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA",
+            "AMBIGUOUS_PARAM_NAME"
+          ]
+        },
+        {
+          "name": "get-header-params",
+          "estimatedTokens": 614,
+          "paramCount": 2,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "get-structured-content",
+          "estimatedTokens": 519,
+          "paramCount": 1,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "trigger-resource-update",
+          "estimatedTokens": 466,
+          "paramCount": 1,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "trigger-log-messages",
+          "estimatedTokens": 455,
+          "paramCount": 0,
+          "schemaDepth": 0,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "playwright-mcp",
+      "name": "Playwright MCP",
+      "package": "@playwright/mcp",
+      "version": "0.0.86",
+      "ecosystem": "npm",
+      "category": "Browser Automation",
+      "repo": "https://github.com/microsoft/playwright-mcp",
+      "protocolVersion": "2025-03-26",
+      "toolCount": 25,
+      "manifestBytes": 21199,
+      "estimatedTokens": 6302,
+      "tokensPerTool": 252,
+      "inputOnlyBytes": 18504,
+      "inputOnlyTokens": 5574,
+      "extraMetadataPct": 12.7,
+      "hasOutputSchemaCount": 0,
+      "hasAnnotationsCount": 25,
+      "contextPct128k": 4.92,
+      "estCost100TurnsUsd": 1.8906,
+      "score": 51,
+      "grade": "F",
+      "findingCount": 7,
+      "overlappingPairsCount": 2,
+      "heaviestTool": {
+        "name": "browser_take_screenshot",
+        "estimatedTokens": 504,
+        "bytes": 1746
+      },
+      "findingCounts": {
+        "BLOATED_MANIFEST": 1,
+        "AMBIGUOUS_PARAM_NAME": 2,
+        "HEAVY_TOOL_SCHEMA": 1,
+        "OVERLAPPING_TOOL_NAMES": 2,
+        "CONFLICTING_PARAM_TYPES": 1
+      },
+      "topAntiPatterns": [
+        {
+          "code": "AMBIGUOUS_PARAM_NAME",
+          "label": "Vague param name",
+          "count": 2
+        },
+        {
+          "code": "OVERLAPPING_TOOL_NAMES",
+          "label": "Overlapping tool names",
+          "count": 2
+        },
+        {
+          "code": "BLOATED_MANIFEST",
+          "label": "Bloated manifest",
+          "count": 1
+        }
+      ],
+      "sampleOverlaps": [
+        {
+          "a": "browser_navigate",
+          "b": "browser_navigate_back",
+          "similarity": 0.67
+        },
+        {
+          "a": "browser_network_requests",
+          "b": "browser_network_request",
+          "similarity": 1
+        }
+      ],
+      "topTools": [
+        {
+          "name": "browser_take_screenshot",
+          "estimatedTokens": 504,
+          "paramCount": 6,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "browser_find",
+          "estimatedTokens": 390,
+          "paramCount": 4,
+          "schemaDepth": 1,
+          "smells": []
+        },
+        {
+          "name": "browser_emulate_media",
+          "estimatedTokens": 353,
+          "paramCount": 5,
+          "schemaDepth": 2,
+          "smells": []
+        },
+        {
+          "name": "browser_fill_form",
+          "estimatedTokens": 329,
+          "paramCount": 6,
+          "schemaDepth": 3,
+          "smells": [
+            "AMBIGUOUS_PARAM_NAME"
+          ]
+        },
+        {
+          "name": "browser_drop",
+          "estimatedTokens": 320,
+          "paramCount": 4,
+          "schemaDepth": 2,
+          "smells": [
+            "AMBIGUOUS_PARAM_NAME"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "server-filesystem",
+      "name": "Filesystem MCP (Official)",
+      "package": "@modelcontextprotocol/server-filesystem",
+      "version": "2.4.0",
+      "ecosystem": "npm",
+      "category": "Local Workspace",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "protocolVersion": "2025-03-26",
+      "toolCount": 16,
+      "manifestBytes": 19369,
+      "estimatedTokens": 5553,
+      "tokensPerTool": 347,
+      "inputOnlyBytes": 13790,
+      "inputOnlyTokens": 4043,
+      "extraMetadataPct": 28.8,
+      "hasOutputSchemaCount": 16,
+      "hasAnnotationsCount": 16,
+      "contextPct128k": 4.34,
+      "estCost100TurnsUsd": 1.6659,
+      "score": 31,
+      "grade": "F",
+      "findingCount": 12,
+      "overlappingPairsCount": 7,
+      "heaviestTool": {
+        "name": "edit_file",
+        "estimatedTokens": 517,
+        "bytes": 1827
+      },
+      "findingCounts": {
+        "BLOATED_MANIFEST": 1,
+        "HEAVY_TOOL_SCHEMA": 4,
+        "OVERLAPPING_TOOL_NAMES": 7
+      },
+      "topAntiPatterns": [
+        {
+          "code": "OVERLAPPING_TOOL_NAMES",
+          "label": "Overlapping tool names",
+          "count": 7
+        },
+        {
+          "code": "HEAVY_TOOL_SCHEMA",
+          "label": "Heavy tool schema",
+          "count": 4
+        },
+        {
+          "code": "BLOATED_MANIFEST",
+          "label": "Bloated manifest",
+          "count": 1
+        }
+      ],
+      "sampleOverlaps": [
+        {
+          "a": "read_file",
+          "b": "read_text_file",
+          "similarity": 0.67
+        },
+        {
+          "a": "read_file",
+          "b": "read_media_file",
+          "similarity": 0.67
+        },
+        {
+          "a": "read_file",
+          "b": "read_multiple_files",
+          "similarity": 0.67
+        }
+      ],
+      "topTools": [
+        {
+          "name": "edit_file",
+          "estimatedTokens": 517,
+          "paramCount": 5,
+          "schemaDepth": 3,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "directory_tree",
+          "estimatedTokens": 508,
+          "paramCount": 3,
+          "schemaDepth": 2,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "search_files",
+          "estimatedTokens": 491,
+          "paramCount": 3,
+          "schemaDepth": 2,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "read_media_file",
+          "estimatedTokens": 406,
+          "paramCount": 1,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "read_text_file",
+          "estimatedTokens": 394,
+          "paramCount": 3,
+          "schemaDepth": 1,
+          "smells": []
+        }
+      ]
+    },
+    {
+      "slug": "server-github",
+      "name": "GitHub MCP (Official)",
+      "package": "@modelcontextprotocol/server-github",
+      "version": "2025.4.8",
+      "ecosystem": "npm",
+      "category": "Developer Platforms",
+      "repo": "https://github.com/modelcontextprotocol/servers-archived",
+      "protocolVersion": "2024-11-05",
+      "toolCount": 26,
+      "manifestBytes": 15854,
+      "estimatedTokens": 5043,
+      "tokensPerTool": 194,
+      "inputOnlyBytes": 15854,
+      "inputOnlyTokens": 5043,
+      "extraMetadataPct": 0,
+      "hasOutputSchemaCount": 0,
+      "hasAnnotationsCount": 0,
+      "contextPct128k": 3.94,
+      "estCost100TurnsUsd": 1.5129,
+      "score": 0,
+      "grade": "F",
+      "findingCount": 79,
+      "overlappingPairsCount": 18,
+      "heaviestTool": {
+        "name": "create_pull_request_review",
+        "estimatedTokens": 477,
+        "bytes": 1634
+      },
+      "findingCounts": {
+        "BLOATED_MANIFEST": 1,
+        "MISSING_PARAM_DESCRIPTION": 53,
+        "AMBIGUOUS_PARAM_NAME": 5,
+        "HEAVY_TOOL_SCHEMA": 1,
+        "DEEP_NESTING": 1,
+        "OVERLAPPING_TOOL_NAMES": 18
+      },
+      "topAntiPatterns": [
+        {
+          "code": "MISSING_PARAM_DESCRIPTION",
+          "label": "Missing param docs",
+          "count": 53
+        },
+        {
+          "code": "OVERLAPPING_TOOL_NAMES",
+          "label": "Overlapping tool names",
+          "count": 18
+        },
+        {
+          "code": "AMBIGUOUS_PARAM_NAME",
+          "label": "Vague param name",
+          "count": 5
+        }
+      ],
+      "sampleOverlaps": [
+        {
+          "a": "create_pull_request",
+          "b": "get_pull_request",
+          "similarity": 0.5
+        },
+        {
+          "a": "create_pull_request",
+          "b": "list_pull_requests",
+          "similarity": 0.5
+        },
+        {
+          "a": "create_pull_request",
+          "b": "create_pull_request_review",
+          "similarity": 0.75
+        }
+      ],
+      "topTools": [
+        {
+          "name": "create_pull_request_review",
+          "estimatedTokens": 477,
+          "paramCount": 7,
+          "schemaDepth": 4,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA",
+            "DEEP_NESTING",
+            "AMBIGUOUS_PARAM_NAME"
+          ]
+        },
+        {
+          "name": "list_pull_requests",
+          "estimatedTokens": 316,
+          "paramCount": 9,
+          "schemaDepth": 1,
+          "smells": []
+        },
+        {
+          "name": "create_pull_request",
+          "estimatedTokens": 293,
+          "paramCount": 8,
+          "schemaDepth": 1,
+          "smells": [
+            "AMBIGUOUS_PARAM_NAME"
+          ]
+        },
+        {
+          "name": "create_or_update_file",
+          "estimatedTokens": 259,
+          "paramCount": 7,
+          "schemaDepth": 1,
+          "smells": []
+        },
+        {
+          "name": "push_files",
+          "estimatedTokens": 243,
+          "paramCount": 7,
+          "schemaDepth": 3,
+          "smells": [
+            "MISSING_PARAM_DESCRIPTION"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "server-memory",
+      "name": "Memory MCP (Official)",
+      "package": "@modelcontextprotocol/server-memory",
+      "version": "2.2.1",
+      "ecosystem": "npm",
+      "category": "Memory & Reasoning",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "protocolVersion": "2025-03-26",
+      "toolCount": 9,
+      "manifestBytes": 14934,
+      "estimatedTokens": 4203,
+      "tokensPerTool": 467,
+      "inputOnlyBytes": 8048,
+      "inputOnlyTokens": 2342,
+      "extraMetadataPct": 46.1,
+      "hasOutputSchemaCount": 9,
+      "hasAnnotationsCount": 9,
+      "contextPct128k": 3.28,
+      "estCost100TurnsUsd": 1.2609,
+      "score": 20,
+      "grade": "F",
+      "findingCount": 9,
+      "overlappingPairsCount": 0,
+      "heaviestTool": {
+        "name": "search_nodes",
+        "estimatedTokens": 730,
+        "bytes": 2613
+      },
+      "findingCounts": {
+        "BLOATED_MANIFEST": 1,
+        "HEAVY_TOOL_SCHEMA": 5,
+        "DEEP_NESTING": 3
+      },
+      "topAntiPatterns": [
+        {
+          "code": "HEAVY_TOOL_SCHEMA",
+          "label": "Heavy tool schema",
+          "count": 5
+        },
+        {
+          "code": "DEEP_NESTING",
+          "label": "Deep schema nesting",
+          "count": 3
+        },
+        {
+          "code": "BLOATED_MANIFEST",
+          "label": "Bloated manifest",
+          "count": 1
+        }
+      ],
+      "sampleOverlaps": [],
+      "topTools": [
+        {
+          "name": "search_nodes",
+          "estimatedTokens": 730,
+          "paramCount": 3,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "open_nodes",
+          "estimatedTokens": 651,
+          "paramCount": 2,
+          "schemaDepth": 2,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "read_graph",
+          "estimatedTokens": 650,
+          "paramCount": 2,
+          "schemaDepth": 2,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "create_entities",
+          "estimatedTokens": 473,
+          "paramCount": 4,
+          "schemaDepth": 4,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA",
+            "DEEP_NESTING"
+          ]
+        },
+        {
+          "name": "create_relations",
+          "estimatedTokens": 409,
+          "paramCount": 4,
+          "schemaDepth": 3,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "mcp-server-git",
+      "name": "Git MCP (Official Python)",
+      "package": "mcp-server-git",
+      "version": "2026.11.18",
+      "ecosystem": "pypi",
+      "category": "Local Workspace",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "protocolVersion": "2025-03-26",
+      "toolCount": 14,
+      "manifestBytes": 7715,
+      "estimatedTokens": 2382,
+      "tokensPerTool": 170,
+      "inputOnlyBytes": 6251,
+      "inputOnlyTokens": 1985,
+      "extraMetadataPct": 19,
+      "hasOutputSchemaCount": 0,
+      "hasAnnotationsCount": 14,
+      "contextPct128k": 1.86,
+      "estCost100TurnsUsd": 0.7146,
+      "score": 17,
+      "grade": "F",
+      "findingCount": 26,
+      "overlappingPairsCount": 4,
+      "heaviestTool": {
+        "name": "git_log",
+        "estimatedTokens": 321,
+        "bytes": 1088
+      },
+      "findingCounts": {
+        "BLOATED_MANIFEST": 1,
+        "MISSING_PARAM_DESCRIPTION": 21,
+        "OVERLAPPING_TOOL_NAMES": 4
+      },
+      "topAntiPatterns": [
+        {
+          "code": "MISSING_PARAM_DESCRIPTION",
+          "label": "Missing param docs",
+          "count": 21
+        },
+        {
+          "code": "OVERLAPPING_TOOL_NAMES",
+          "label": "Overlapping tool names",
+          "count": 4
+        },
+        {
+          "code": "BLOATED_MANIFEST",
+          "label": "Bloated manifest",
+          "count": 1
+        }
+      ],
+      "sampleOverlaps": [
+        {
+          "a": "git_diff_unstaged",
+          "b": "git_diff_staged",
+          "similarity": 0.5
+        },
+        {
+          "a": "git_diff_unstaged",
+          "b": "git_diff",
+          "similarity": 0.67
+        },
+        {
+          "a": "git_diff_staged",
+          "b": "git_diff",
+          "similarity": 0.67
+        }
+      ],
+      "topTools": [
+        {
+          "name": "git_log",
+          "estimatedTokens": 321,
+          "paramCount": 4,
+          "schemaDepth": 2,
+          "smells": [
+            "MISSING_PARAM_DESCRIPTION"
+          ]
+        },
+        {
+          "name": "git_branch",
+          "estimatedTokens": 290,
+          "paramCount": 4,
+          "schemaDepth": 2,
+          "smells": []
+        },
+        {
+          "name": "git_merge",
+          "estimatedTokens": 242,
+          "paramCount": 3,
+          "schemaDepth": 1,
+          "smells": [
+            "MISSING_PARAM_DESCRIPTION"
+          ]
+        },
+        {
+          "name": "git_create_branch",
+          "estimatedTokens": 207,
+          "paramCount": 3,
+          "schemaDepth": 2,
+          "smells": [
+            "MISSING_PARAM_DESCRIPTION"
+          ]
+        },
+        {
+          "name": "git_remote",
+          "estimatedTokens": 167,
+          "paramCount": 1,
+          "schemaDepth": 1,
+          "smells": []
+        }
+      ]
+    },
+    {
+      "slug": "context7-mcp",
+      "name": "Context7 MCP (Upstash)",
+      "package": "@upstash/context7-mcp",
+      "version": "4.7.3",
+      "ecosystem": "npm",
+      "category": "Productivity & Docs",
+      "repo": "https://github.com/upstash/context7",
+      "protocolVersion": "2025-03-26",
+      "toolCount": 2,
+      "manifestBytes": 5221,
+      "estimatedTokens": 1453,
+      "tokensPerTool": 727,
+      "inputOnlyBytes": 4947,
+      "inputOnlyTokens": 1379,
+      "extraMetadataPct": 5.2,
+      "hasOutputSchemaCount": 0,
+      "hasAnnotationsCount": 2,
+      "contextPct128k": 1.14,
+      "estCost100TurnsUsd": 0.4359,
+      "score": 76,
+      "grade": "C",
+      "findingCount": 2,
+      "overlappingPairsCount": 0,
+      "heaviestTool": {
+        "name": "resolve-library-id",
+        "estimatedTokens": 841,
+        "bytes": 3038
+      },
+      "findingCounts": {
+        "HEAVY_TOOL_SCHEMA": 2
+      },
+      "topAntiPatterns": [
+        {
+          "code": "HEAVY_TOOL_SCHEMA",
+          "label": "Heavy tool schema",
+          "count": 2
+        }
+      ],
+      "sampleOverlaps": [],
+      "topTools": [
+        {
+          "name": "resolve-library-id",
+          "estimatedTokens": 841,
+          "paramCount": 2,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        },
+        {
+          "name": "query-docs",
+          "estimatedTokens": 612,
+          "paramCount": 3,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "server-slack",
+      "name": "Slack MCP (Official)",
+      "package": "@modelcontextprotocol/server-slack",
+      "version": "2025.4.25",
+      "ecosystem": "npm",
+      "category": "Team Communication",
+      "repo": "https://github.com/modelcontextprotocol/servers-archived",
+      "protocolVersion": "2024-11-05",
+      "toolCount": 8,
+      "manifestBytes": 3116,
+      "estimatedTokens": 1006,
+      "tokensPerTool": 126,
+      "inputOnlyBytes": 3116,
+      "inputOnlyTokens": 1006,
+      "extraMetadataPct": 0,
+      "hasOutputSchemaCount": 0,
+      "hasAnnotationsCount": 0,
+      "contextPct128k": 0.79,
+      "estCost100TurnsUsd": 0.3018,
+      "score": 92,
+      "grade": "A",
+      "findingCount": 1,
+      "overlappingPairsCount": 1,
+      "heaviestTool": {
+        "name": "slack_reply_to_thread",
+        "estimatedTokens": 176,
+        "bytes": 565
+      },
+      "findingCounts": {
+        "OVERLAPPING_TOOL_NAMES": 1
+      },
+      "topAntiPatterns": [
+        {
+          "code": "OVERLAPPING_TOOL_NAMES",
+          "label": "Overlapping tool names",
+          "count": 1
+        }
+      ],
+      "sampleOverlaps": [
+        {
+          "a": "slack_get_users",
+          "b": "slack_get_user_profile",
+          "similarity": 0.75
+        }
+      ],
+      "topTools": [
+        {
+          "name": "slack_reply_to_thread",
+          "estimatedTokens": 176,
+          "paramCount": 3,
+          "schemaDepth": 1,
+          "smells": []
+        },
+        {
+          "name": "slack_get_thread_replies",
+          "estimatedTokens": 155,
+          "paramCount": 2,
+          "schemaDepth": 1,
+          "smells": []
+        },
+        {
+          "name": "slack_add_reaction",
+          "estimatedTokens": 143,
+          "paramCount": 3,
+          "schemaDepth": 1,
+          "smells": []
+        },
+        {
+          "name": "slack_list_channels",
+          "estimatedTokens": 119,
+          "paramCount": 2,
+          "schemaDepth": 1,
+          "smells": []
+        },
+        {
+          "name": "slack_get_users",
+          "estimatedTokens": 119,
+          "paramCount": 2,
+          "schemaDepth": 1,
+          "smells": []
+        }
+      ]
+    },
+    {
+      "slug": "server-puppeteer",
+      "name": "Puppeteer MCP (Official)",
+      "package": "@modelcontextprotocol/server-puppeteer",
+      "version": "2025.5.12",
+      "ecosystem": "npm",
+      "category": "Browser Automation",
+      "repo": "https://github.com/modelcontextprotocol/servers-archived",
+      "protocolVersion": "2024-11-05",
+      "toolCount": 7,
+      "manifestBytes": 2448,
+      "estimatedTokens": 806,
+      "tokensPerTool": 115,
+      "inputOnlyBytes": 2448,
+      "inputOnlyTokens": 806,
+      "extraMetadataPct": 0,
+      "hasOutputSchemaCount": 0,
+      "hasAnnotationsCount": 0,
+      "contextPct128k": 0.63,
+      "estCost100TurnsUsd": 0.2418,
+      "score": 94,
+      "grade": "A",
+      "findingCount": 2,
+      "overlappingPairsCount": 0,
+      "heaviestTool": {
+        "name": "puppeteer_screenshot",
+        "estimatedTokens": 201,
+        "bytes": 635
+      },
+      "findingCounts": {
+        "AMBIGUOUS_PARAM_NAME": 2
+      },
+      "topAntiPatterns": [
+        {
+          "code": "AMBIGUOUS_PARAM_NAME",
+          "label": "Vague param name",
+          "count": 2
+        }
+      ],
+      "sampleOverlaps": [],
+      "topTools": [
+        {
+          "name": "puppeteer_screenshot",
+          "estimatedTokens": 201,
+          "paramCount": 5,
+          "schemaDepth": 1,
+          "smells": []
+        },
+        {
+          "name": "puppeteer_navigate",
+          "estimatedTokens": 174,
+          "paramCount": 3,
+          "schemaDepth": 1,
+          "smells": []
+        },
+        {
+          "name": "puppeteer_select",
+          "estimatedTokens": 103,
+          "paramCount": 2,
+          "schemaDepth": 1,
+          "smells": [
+            "AMBIGUOUS_PARAM_NAME"
+          ]
+        },
+        {
+          "name": "puppeteer_fill",
+          "estimatedTokens": 95,
+          "paramCount": 2,
+          "schemaDepth": 1,
+          "smells": [
+            "AMBIGUOUS_PARAM_NAME"
+          ]
+        },
+        {
+          "name": "puppeteer_evaluate",
+          "estimatedTokens": 79,
+          "paramCount": 1,
+          "schemaDepth": 1,
+          "smells": []
+        }
+      ]
+    },
+    {
+      "slug": "server-sequential-thinking",
+      "name": "Sequential Thinking MCP (Official)",
+      "package": "@modelcontextprotocol/server-sequential-thinking",
+      "version": "2.2.0",
+      "ecosystem": "npm",
+      "category": "Memory & Reasoning",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "protocolVersion": "2025-03-26",
+      "toolCount": 1,
+      "manifestBytes": 2801,
+      "estimatedTokens": 798,
+      "tokensPerTool": 798,
+      "inputOnlyBytes": 2230,
+      "inputOnlyTokens": 644,
+      "extraMetadataPct": 20.4,
+      "hasOutputSchemaCount": 1,
+      "hasAnnotationsCount": 1,
+      "contextPct128k": 0.62,
+      "estCost100TurnsUsd": 0.2394,
+      "score": 84,
+      "grade": "B",
+      "findingCount": 1,
+      "overlappingPairsCount": 0,
+      "heaviestTool": {
+        "name": "sequentialthinking",
+        "estimatedTokens": 798,
+        "bytes": 2799
+      },
+      "findingCounts": {
+        "HEAVY_TOOL_SCHEMA": 1
+      },
+      "topAntiPatterns": [
+        {
+          "code": "HEAVY_TOOL_SCHEMA",
+          "label": "Heavy tool schema",
+          "count": 1
+        }
+      ],
+      "sampleOverlaps": [],
+      "topTools": [
+        {
+          "name": "sequentialthinking",
+          "estimatedTokens": 798,
+          "paramCount": 9,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "mcp-server-fetch",
+      "name": "Fetch MCP (Official Python)",
+      "package": "mcp-server-fetch",
+      "version": "2026.11.18",
+      "ecosystem": "pypi",
+      "category": "Web & Search",
+      "repo": "https://github.com/modelcontextprotocol/servers",
+      "protocolVersion": "2025-03-26",
+      "toolCount": 1,
+      "manifestBytes": 1449,
+      "estimatedTokens": 421,
+      "tokensPerTool": 421,
+      "inputOnlyBytes": 1346,
+      "inputOnlyTokens": 393,
+      "extraMetadataPct": 7.1,
+      "hasOutputSchemaCount": 0,
+      "hasAnnotationsCount": 1,
+      "contextPct128k": 0.33,
+      "estCost100TurnsUsd": 0.1263,
+      "score": 92,
+      "grade": "A",
+      "findingCount": 1,
+      "overlappingPairsCount": 0,
+      "heaviestTool": {
+        "name": "fetch",
+        "estimatedTokens": 421,
+        "bytes": 1447
+      },
+      "findingCounts": {
+        "HEAVY_TOOL_SCHEMA": 1
+      },
+      "topAntiPatterns": [
+        {
+          "code": "HEAVY_TOOL_SCHEMA",
+          "label": "Heavy tool schema",
+          "count": 1
+        }
+      ],
+      "sampleOverlaps": [],
+      "topTools": [
+        {
+          "name": "fetch",
+          "estimatedTokens": 421,
+          "paramCount": 5,
+          "schemaDepth": 1,
+          "smells": [
+            "HEAVY_TOOL_SCHEMA"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "server-postgres",
+      "name": "PostgreSQL MCP (Official)",
+      "package": "@modelcontextprotocol/server-postgres",
+      "version": "0.6.2",
+      "ecosystem": "npm",
+      "category": "Databases",
+      "repo": "https://github.com/modelcontextprotocol/servers-archived",
+      "protocolVersion": "2024-11-05",
+      "toolCount": 1,
+      "manifestBytes": 131,
+      "estimatedTokens": 52,
+      "tokensPerTool": 52,
+      "inputOnlyBytes": 131,
+      "inputOnlyTokens": 52,
+      "extraMetadataPct": 0,
+      "hasOutputSchemaCount": 0,
+      "hasAnnotationsCount": 0,
+      "contextPct128k": 0.04,
+      "estCost100TurnsUsd": 0.0156,
+      "score": 97,
+      "grade": "A",
+      "findingCount": 1,
+      "overlappingPairsCount": 0,
+      "heaviestTool": {
+        "name": "query",
+        "estimatedTokens": 52,
+        "bytes": 129
+      },
+      "findingCounts": {
+        "MISSING_PARAM_DESCRIPTION": 1
+      },
+      "topAntiPatterns": [
+        {
+          "code": "MISSING_PARAM_DESCRIPTION",
+          "label": "Missing param docs",
+          "count": 1
+        }
+      ],
+      "sampleOverlaps": [],
+      "topTools": [
+        {
+          "name": "query",
+          "estimatedTokens": 52,
+          "paramCount": 1,
+          "schemaDepth": 1,
+          "smells": [
+            "MISSING_PARAM_DESCRIPTION"
+          ]
+        }
+      ]
+    }
+  ]
+}

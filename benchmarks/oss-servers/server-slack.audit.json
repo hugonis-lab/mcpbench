@@ -1,0 +1,161 @@
+{
+  "slug": "server-slack",
+  "name": "Slack MCP (Official)",
+  "package": "@modelcontextprotocol/server-slack",
+  "version": "2025.4.25",
+  "ecosystem": "npm",
+  "category": "Team Communication",
+  "repo": "https://github.com/modelcontextprotocol/servers-archived",
+  "protocolVersion": "2024-11-05",
+  "serverInfo": {
+    "name": "Slack MCP Server",
+    "version": "1.0.0"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 8,
+    "manifestBytes": 3116,
+    "estimatedTokens": 1006,
+    "tokensPerTool": 126,
+    "inputOnlyBytes": 3116,
+    "inputOnlyTokens": 1006,
+    "extraMetadataPct": 0,
+    "hasOutputSchemaCount": 0,
+    "hasAnnotationsCount": 0,
+    "contextPct128k": 0.79,
+    "estCost100TurnsUsd": 0.3018,
+    "score": 92,
+    "grade": "A",
+    "findingCount": 1,
+    "overlappingPairsCount": 1,
+    "heaviestTool": {
+      "name": "slack_reply_to_thread",
+      "estimatedTokens": 176,
+      "bytes": 565
+    },
+    "findingCounts": {
+      "OVERLAPPING_TOOL_NAMES": 1
+    },
+    "topAntiPatterns": [
+      {
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "label": "Overlapping tool names",
+        "count": 1
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 8,
+    "manifestBytes": 3116,
+    "totalToolBytes": 3107,
+    "totalChars": 3107,
+    "estimatedTokens": 1006,
+    "score": 92,
+    "grade": "A",
+    "findings": [
+      {
+        "severity": "medium",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "slack_get_users / slack_get_user_profile",
+        "message": "Tools \"slack_get_users\" and \"slack_get_user_profile\" have overlapping names (similarity=0.75); ensure descriptions clearly contrast when to use each."
+      }
+    ],
+    "overlappingPairs": [
+      {
+        "a": "slack_get_users",
+        "b": "slack_get_user_profile",
+        "similarity": 0.75
+      }
+    ],
+    "perTool": [
+      {
+        "name": "slack_reply_to_thread",
+        "bytes": 565,
+        "chars": 565,
+        "estimatedTokens": 176,
+        "paramCount": 3,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "slack_get_thread_replies",
+        "bytes": 497,
+        "chars": 497,
+        "estimatedTokens": 155,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "slack_add_reaction",
+        "bytes": 443,
+        "chars": 443,
+        "estimatedTokens": 143,
+        "paramCount": 3,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "slack_list_channels",
+        "bytes": 364,
+        "chars": 364,
+        "estimatedTokens": 119,
+        "paramCount": 2,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "slack_get_users",
+        "bytes": 366,
+        "chars": 366,
+        "estimatedTokens": 119,
+        "paramCount": 2,
+        "requiredCount": 0,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "slack_get_channel_history",
+        "bytes": 328,
+        "chars": 328,
+        "estimatedTokens": 109,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "slack_post_message",
+        "bytes": 309,
+        "chars": 309,
+        "estimatedTokens": 104,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "slack_get_user_profile",
+        "bytes": 235,
+        "chars": 235,
+        "estimatedTokens": 81,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "slug": "context7-mcp",
+  "name": "Context7 MCP (Upstash)",
+  "package": "@upstash/context7-mcp",
+  "version": "4.7.3",
+  "ecosystem": "npm",
+  "category": "Productivity & Docs",
+  "repo": "https://github.com/upstash/context7",
+  "protocolVersion": "2025-03-26",
+  "serverInfo": {
+    "name": "Context7",
+    "title": "Context7",
+    "version": "4.7.3",
+    "websiteUrl": "https://context7.com",
+    "description": "Context7 provides up-to-date documentation and code examples for libraries and frameworks.",
+    "icons": [
+      {
+        "src": "https://context7.com/context7-icon-green.svg",
+        "mimeType": "image/svg+xml",
+        "sizes": [
+          "any"
+        ]
+      },
+      {
+        "src": "https://context7.com/context7-icon-green.png",
+        "mimeType": "image/png",
+        "sizes": [
+          "512x512"
+        ]
+      }
+    ]
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 2,
+    "manifestBytes": 5221,
+    "estimatedTokens": 1453,
+    "tokensPerTool": 727,
+    "inputOnlyBytes": 4947,
+    "inputOnlyTokens": 1379,
+    "extraMetadataPct": 5.2,
+    "hasOutputSchemaCount": 0,
+    "hasAnnotationsCount": 2,
+    "contextPct128k": 1.14,
+    "estCost100TurnsUsd": 0.4359,
+    "score": 76,
+    "grade": "C",
+    "findingCount": 2,
+    "overlappingPairsCount": 0,
+    "heaviestTool": {
+      "name": "resolve-library-id",
+      "estimatedTokens": 841,
+      "bytes": 3038
+    },
+    "findingCounts": {
+      "HEAVY_TOOL_SCHEMA": 2
+    },
+    "topAntiPatterns": [
+      {
+        "code": "HEAVY_TOOL_SCHEMA",
+        "label": "Heavy tool schema",
+        "count": 2
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 2,
+    "manifestBytes": 5221,
+    "totalToolBytes": 5218,
+    "totalChars": 5214,
+    "estimatedTokens": 1453,
+    "score": 76,
+    "grade": "C",
+    "findings": [
+      {
+        "severity": "high",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "resolve-library-id",
+        "message": "Tool \"resolve-library-id\" consumes ~841 tokens (>750); split or trim schema descriptions."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "query-docs",
+        "message": "Tool \"query-docs\" consumes ~612 tokens (>400)."
+      }
+    ],
+    "overlappingPairs": [],
+    "perTool": [
+      {
+        "name": "resolve-library-id",
+        "bytes": 3038,
+        "chars": 3036,
+        "estimatedTokens": 841,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "query-docs",
+        "bytes": 2180,
+        "chars": 2178,
+        "estimatedTokens": 612,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      }
+    ]
+  }
+}

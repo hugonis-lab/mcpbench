@@ -1,0 +1,563 @@
+{
+  "slug": "chrome-devtools-mcp",
+  "name": "Chrome DevTools MCP",
+  "package": "chrome-devtools-mcp",
+  "version": "1.13.0",
+  "ecosystem": "npm",
+  "category": "Browser Automation",
+  "repo": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+  "protocolVersion": "2025-03-26",
+  "serverInfo": {
+    "name": "chrome_devtools",
+    "title": "Chrome DevTools MCP server",
+    "version": "1.13.0"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 33,
+    "manifestBytes": 32302,
+    "estimatedTokens": 9567,
+    "tokensPerTool": 290,
+    "inputOnlyBytes": 30285,
+    "inputOnlyTokens": 9025,
+    "extraMetadataPct": 6.2,
+    "hasOutputSchemaCount": 0,
+    "hasAnnotationsCount": 33,
+    "contextPct128k": 7.47,
+    "estCost100TurnsUsd": 2.8701,
+    "score": 15,
+    "grade": "F",
+    "findingCount": 14,
+    "overlappingPairsCount": 4,
+    "heaviestTool": {
+      "name": "emulate",
+      "estimatedTokens": 718,
+      "bytes": 2482
+    },
+    "findingCounts": {
+      "BLOATED_MANIFEST": 1,
+      "HEAVY_TOOL_SCHEMA": 5,
+      "AMBIGUOUS_PARAM_NAME": 3,
+      "OVERLAPPING_TOOL_NAMES": 4,
+      "CONFLICTING_PARAM_TYPES": 1
+    },
+    "topAntiPatterns": [
+      {
+        "code": "HEAVY_TOOL_SCHEMA",
+        "label": "Heavy tool schema",
+        "count": 5
+      },
+      {
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "label": "Overlapping tool names",
+        "count": 4
+      },
+      {
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "label": "Vague param name",
+        "count": 3
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 33,
+    "manifestBytes": 32302,
+    "totalToolBytes": 32268,
+    "totalChars": 32268,
+    "estimatedTokens": 9567,
+    "score": 15,
+    "grade": "F",
+    "findings": [
+      {
+        "severity": "high",
+        "code": "BLOATED_MANIFEST",
+        "tool": null,
+        "message": "Total tool manifest costs ~9,567 tokens per turn (>4,000 high threshold). Consider dynamic tool loading or leaner schemas."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "emulate",
+        "message": "Tool \"emulate\" consumes ~718 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "evaluate_script",
+        "message": "Tool \"evaluate_script\" consumes ~608 tokens (>400)."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "evaluate_script",
+        "param": "args",
+        "message": "Parameter \"args\" uses a vague name (\"args\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "fill",
+        "param": "value",
+        "message": "Parameter \"value\" uses a vague name (\"value\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "fill_form",
+        "param": "elements[].value",
+        "message": "Parameter \"elements[].value\" uses a vague name (\"value\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "get_css_styles",
+        "message": "Tool \"get_css_styles\" consumes ~408 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "list_console_messages",
+        "message": "Tool \"list_console_messages\" consumes ~466 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "set_logpoints",
+        "message": "Tool \"set_logpoints\" consumes ~614 tokens (>400)."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "fill / fill_form",
+        "message": "Tools \"fill\" and \"fill_form\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_console_message / list_console_messages",
+        "message": "Tools \"get_console_message\" and \"list_console_messages\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_network_request / list_network_requests",
+        "message": "Tools \"get_network_request\" and \"list_network_requests\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "performance_start_trace / performance_stop_trace",
+        "message": "Tools \"performance_start_trace\" and \"performance_stop_trace\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "medium",
+        "code": "CONFLICTING_PARAM_TYPES",
+        "tool": null,
+        "param": "text",
+        "message": "Parameter \"text\" has conflicting types across tools: string (type_text) vs array (wait_for)."
+      }
+    ],
+    "overlappingPairs": [
+      {
+        "a": "fill",
+        "b": "fill_form",
+        "similarity": 0.5
+      },
+      {
+        "a": "get_console_message",
+        "b": "list_console_messages",
+        "similarity": 0.5
+      },
+      {
+        "a": "get_network_request",
+        "b": "list_network_requests",
+        "similarity": 0.5
+      },
+      {
+        "a": "performance_start_trace",
+        "b": "performance_stop_trace",
+        "similarity": 0.5
+      }
+    ],
+    "perTool": [
+      {
+        "name": "emulate",
+        "bytes": 2482,
+        "chars": 2482,
+        "estimatedTokens": 718,
+        "paramCount": 11,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "set_logpoints",
+        "bytes": 2196,
+        "chars": 2196,
+        "estimatedTokens": 614,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "evaluate_script",
+        "bytes": 2108,
+        "chars": 2108,
+        "estimatedTokens": 608,
+        "paramCount": 8,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 2,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "list_console_messages",
+        "bytes": 1593,
+        "chars": 1593,
+        "estimatedTokens": 466,
+        "paramCount": 7,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "get_css_styles",
+        "bytes": 1411,
+        "chars": 1411,
+        "estimatedTokens": 408,
+        "paramCount": 4,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA"
+        ]
+      },
+      {
+        "name": "performance_start_trace",
+        "bytes": 1349,
+        "chars": 1349,
+        "estimatedTokens": 394,
+        "paramCount": 5,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "list_network_requests",
+        "bytes": 1312,
+        "chars": 1312,
+        "estimatedTokens": 384,
+        "paramCount": 5,
+        "requiredCount": 1,
+        "schemaDepth": 2,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "navigate_page",
+        "bytes": 1228,
+        "chars": 1228,
+        "estimatedTokens": 367,
+        "paramCount": 7,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "take_screenshot",
+        "bytes": 1218,
+        "chars": 1218,
+        "estimatedTokens": 362,
+        "paramCount": 6,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "wait_for",
+        "bytes": 1204,
+        "chars": 1204,
+        "estimatedTokens": 352,
+        "paramCount": 4,
+        "requiredCount": 2,
+        "schemaDepth": 2,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "fill_form",
+        "bytes": 1176,
+        "chars": 1176,
+        "estimatedTokens": 341,
+        "paramCount": 5,
+        "requiredCount": 2,
+        "schemaDepth": 3,
+        "findingCount": 1,
+        "smells": [
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "get_network_request",
+        "bytes": 1098,
+        "chars": 1098,
+        "estimatedTokens": 323,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "new_page",
+        "bytes": 1046,
+        "chars": 1046,
+        "estimatedTokens": 309,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "lighthouse_audit",
+        "bytes": 956,
+        "chars": 956,
+        "estimatedTokens": 285,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "take_snapshot",
+        "bytes": 956,
+        "chars": 956,
+        "estimatedTokens": 282,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "press_key",
+        "bytes": 939,
+        "chars": 939,
+        "estimatedTokens": 277,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "upload_file",
+        "bytes": 846,
+        "chars": 846,
+        "estimatedTokens": 255,
+        "paramCount": 4,
+        "requiredCount": 3,
+        "schemaDepth": 2,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "performance_analyze_insight",
+        "bytes": 822,
+        "chars": 822,
+        "estimatedTokens": 246,
+        "paramCount": 3,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "fill",
+        "bytes": 775,
+        "chars": 775,
+        "estimatedTokens": 236,
+        "paramCount": 4,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "click",
+        "bytes": 672,
+        "chars": 672,
+        "estimatedTokens": 208,
+        "paramCount": 4,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "drag",
+        "bytes": 646,
+        "chars": 646,
+        "estimatedTokens": 201,
+        "paramCount": 4,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "performance_stop_trace",
+        "bytes": 632,
+        "chars": 632,
+        "estimatedTokens": 191,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "resize_page",
+        "bytes": 617,
+        "chars": 617,
+        "estimatedTokens": 190,
+        "paramCount": 3,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "handle_dialog",
+        "bytes": 601,
+        "chars": 601,
+        "estimatedTokens": 186,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "hover",
+        "bytes": 578,
+        "chars": 578,
+        "estimatedTokens": 180,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "take_heapsnapshot",
+        "bytes": 575,
+        "chars": 575,
+        "estimatedTokens": 176,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "type_text",
+        "bytes": 562,
+        "chars": 562,
+        "estimatedTokens": 175,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_console_message",
+        "bytes": 553,
+        "chars": 553,
+        "estimatedTokens": 170,
+        "paramCount": 2,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "screencast_start",
+        "bytes": 516,
+        "chars": 516,
+        "estimatedTokens": 160,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "select_page",
+        "bytes": 517,
+        "chars": 517,
+        "estimatedTokens": 160,
+        "paramCount": 2,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "close_page",
+        "bytes": 423,
+        "chars": 423,
+        "estimatedTokens": 132,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "screencast_stop",
+        "bytes": 389,
+        "chars": 389,
+        "estimatedTokens": 123,
+        "paramCount": 1,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "list_pages",
+        "bytes": 272,
+        "chars": 272,
+        "estimatedTokens": 88,
+        "paramCount": 0,
+        "requiredCount": 0,
+        "schemaDepth": 0,
+        "findingCount": 0,
+        "smells": []
+      }
+    ]
+  }
+}

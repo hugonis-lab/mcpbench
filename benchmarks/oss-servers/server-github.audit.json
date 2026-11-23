@@ -1,0 +1,1014 @@
+{
+  "slug": "server-github",
+  "name": "GitHub MCP (Official)",
+  "package": "@modelcontextprotocol/server-github",
+  "version": "2025.4.8",
+  "ecosystem": "npm",
+  "category": "Developer Platforms",
+  "repo": "https://github.com/modelcontextprotocol/servers-archived",
+  "protocolVersion": "2024-11-05",
+  "serverInfo": {
+    "name": "github-mcp-server",
+    "version": "0.6.2"
+  },
+  "auditedAt": "2026-11-23",
+  "metrics": {
+    "toolCount": 26,
+    "manifestBytes": 15854,
+    "estimatedTokens": 5043,
+    "tokensPerTool": 194,
+    "inputOnlyBytes": 15854,
+    "inputOnlyTokens": 5043,
+    "extraMetadataPct": 0,
+    "hasOutputSchemaCount": 0,
+    "hasAnnotationsCount": 0,
+    "contextPct128k": 3.94,
+    "estCost100TurnsUsd": 1.5129,
+    "score": 0,
+    "grade": "F",
+    "findingCount": 79,
+    "overlappingPairsCount": 18,
+    "heaviestTool": {
+      "name": "create_pull_request_review",
+      "estimatedTokens": 477,
+      "bytes": 1634
+    },
+    "findingCounts": {
+      "BLOATED_MANIFEST": 1,
+      "MISSING_PARAM_DESCRIPTION": 53,
+      "AMBIGUOUS_PARAM_NAME": 5,
+      "HEAVY_TOOL_SCHEMA": 1,
+      "DEEP_NESTING": 1,
+      "OVERLAPPING_TOOL_NAMES": 18
+    },
+    "topAntiPatterns": [
+      {
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "label": "Missing param docs",
+        "count": 53
+      },
+      {
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "label": "Overlapping tool names",
+        "count": 18
+      },
+      {
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "label": "Vague param name",
+        "count": 5
+      }
+    ]
+  },
+  "audit": {
+    "toolCount": 26,
+    "manifestBytes": 15854,
+    "totalToolBytes": 15827,
+    "totalChars": 15827,
+    "estimatedTokens": 5043,
+    "score": 0,
+    "grade": "F",
+    "findings": [
+      {
+        "severity": "high",
+        "code": "BLOATED_MANIFEST",
+        "tool": null,
+        "message": "Total tool manifest costs ~5,043 tokens per turn (>4,000 high threshold). Consider dynamic tool loading or leaner schemas."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "push_files",
+        "param": "files[].path",
+        "message": "Parameter \"files[].path\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "push_files",
+        "param": "files[].content",
+        "message": "Parameter \"files[].content\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "create_issue",
+        "param": "owner",
+        "message": "Parameter \"owner\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "create_issue",
+        "param": "repo",
+        "message": "Parameter \"repo\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "create_issue",
+        "param": "title",
+        "message": "Parameter \"title\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "create_issue",
+        "param": "body",
+        "message": "Parameter \"body\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "create_issue",
+        "param": "body",
+        "message": "Parameter \"body\" uses a vague name (\"body\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "create_issue",
+        "param": "assignees",
+        "message": "Parameter \"assignees\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "create_issue",
+        "param": "milestone",
+        "message": "Parameter \"milestone\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "create_issue",
+        "param": "labels",
+        "message": "Parameter \"labels\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "create_pull_request",
+        "param": "body",
+        "message": "Parameter \"body\" uses a vague name (\"body\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_commits",
+        "param": "owner",
+        "message": "Parameter \"owner\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_commits",
+        "param": "repo",
+        "message": "Parameter \"repo\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_commits",
+        "param": "sha",
+        "message": "Parameter \"sha\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_commits",
+        "param": "page",
+        "message": "Parameter \"page\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_commits",
+        "param": "perPage",
+        "message": "Parameter \"perPage\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_issues",
+        "param": "owner",
+        "message": "Parameter \"owner\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_issues",
+        "param": "repo",
+        "message": "Parameter \"repo\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_issues",
+        "param": "direction",
+        "message": "Parameter \"direction\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_issues",
+        "param": "labels",
+        "message": "Parameter \"labels\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_issues",
+        "param": "page",
+        "message": "Parameter \"page\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_issues",
+        "param": "per_page",
+        "message": "Parameter \"per_page\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_issues",
+        "param": "since",
+        "message": "Parameter \"since\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_issues",
+        "param": "sort",
+        "message": "Parameter \"sort\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "list_issues",
+        "param": "state",
+        "message": "Parameter \"state\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "update_issue",
+        "param": "owner",
+        "message": "Parameter \"owner\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "update_issue",
+        "param": "repo",
+        "message": "Parameter \"repo\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "update_issue",
+        "param": "issue_number",
+        "message": "Parameter \"issue_number\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "update_issue",
+        "param": "title",
+        "message": "Parameter \"title\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "update_issue",
+        "param": "body",
+        "message": "Parameter \"body\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "update_issue",
+        "param": "body",
+        "message": "Parameter \"body\" uses a vague name (\"body\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "update_issue",
+        "param": "assignees",
+        "message": "Parameter \"assignees\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "update_issue",
+        "param": "milestone",
+        "message": "Parameter \"milestone\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "update_issue",
+        "param": "labels",
+        "message": "Parameter \"labels\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "update_issue",
+        "param": "state",
+        "message": "Parameter \"state\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "add_issue_comment",
+        "param": "owner",
+        "message": "Parameter \"owner\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "add_issue_comment",
+        "param": "repo",
+        "message": "Parameter \"repo\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "add_issue_comment",
+        "param": "issue_number",
+        "message": "Parameter \"issue_number\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "add_issue_comment",
+        "param": "body",
+        "message": "Parameter \"body\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "add_issue_comment",
+        "param": "body",
+        "message": "Parameter \"body\" uses a vague name (\"body\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_code",
+        "param": "q",
+        "message": "Parameter \"q\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_code",
+        "param": "order",
+        "message": "Parameter \"order\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_code",
+        "param": "page",
+        "message": "Parameter \"page\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_code",
+        "param": "per_page",
+        "message": "Parameter \"per_page\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_issues",
+        "param": "q",
+        "message": "Parameter \"q\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_issues",
+        "param": "order",
+        "message": "Parameter \"order\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_issues",
+        "param": "page",
+        "message": "Parameter \"page\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_issues",
+        "param": "per_page",
+        "message": "Parameter \"per_page\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_issues",
+        "param": "sort",
+        "message": "Parameter \"sort\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_users",
+        "param": "q",
+        "message": "Parameter \"q\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_users",
+        "param": "order",
+        "message": "Parameter \"order\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_users",
+        "param": "page",
+        "message": "Parameter \"page\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_users",
+        "param": "per_page",
+        "message": "Parameter \"per_page\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "search_users",
+        "param": "sort",
+        "message": "Parameter \"sort\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "get_issue",
+        "param": "owner",
+        "message": "Parameter \"owner\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "get_issue",
+        "param": "repo",
+        "message": "Parameter \"repo\" is missing a clear description."
+      },
+      {
+        "severity": "low",
+        "code": "MISSING_PARAM_DESCRIPTION",
+        "tool": "get_issue",
+        "param": "issue_number",
+        "message": "Parameter \"issue_number\" is missing a clear description."
+      },
+      {
+        "severity": "medium",
+        "code": "HEAVY_TOOL_SCHEMA",
+        "tool": "create_pull_request_review",
+        "message": "Tool \"create_pull_request_review\" consumes ~477 tokens (>400)."
+      },
+      {
+        "severity": "medium",
+        "code": "DEEP_NESTING",
+        "tool": "create_pull_request_review",
+        "message": "Tool \"create_pull_request_review\" has deeply nested inputSchema (depth=4 >= 4); flatten parameters for higher LLM accuracy."
+      },
+      {
+        "severity": "low",
+        "code": "AMBIGUOUS_PARAM_NAME",
+        "tool": "create_pull_request_review",
+        "param": "body",
+        "message": "Parameter \"body\" uses a vague name (\"body\") that reduces tool-calling precision."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "create_pull_request / get_pull_request",
+        "message": "Tools \"create_pull_request\" and \"get_pull_request\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "create_pull_request / list_pull_requests",
+        "message": "Tools \"create_pull_request\" and \"list_pull_requests\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "medium",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "create_pull_request / create_pull_request_review",
+        "message": "Tools \"create_pull_request\" and \"create_pull_request_review\" have overlapping names (similarity=0.75); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "create_pull_request / merge_pull_request",
+        "message": "Tools \"create_pull_request\" and \"merge_pull_request\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_pull_request / list_pull_requests",
+        "message": "Tools \"get_pull_request\" and \"list_pull_requests\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_pull_request / merge_pull_request",
+        "message": "Tools \"get_pull_request\" and \"merge_pull_request\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "medium",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_pull_request / get_pull_request_files",
+        "message": "Tools \"get_pull_request\" and \"get_pull_request_files\" have overlapping names (similarity=0.75); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "medium",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_pull_request / get_pull_request_status",
+        "message": "Tools \"get_pull_request\" and \"get_pull_request_status\" have overlapping names (similarity=0.75); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "medium",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_pull_request / get_pull_request_comments",
+        "message": "Tools \"get_pull_request\" and \"get_pull_request_comments\" have overlapping names (similarity=0.75); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "medium",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_pull_request / get_pull_request_reviews",
+        "message": "Tools \"get_pull_request\" and \"get_pull_request_reviews\" have overlapping names (similarity=0.75); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "list_pull_requests / merge_pull_request",
+        "message": "Tools \"list_pull_requests\" and \"merge_pull_request\" have overlapping names (similarity=0.50); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "create_pull_request_review / get_pull_request_reviews",
+        "message": "Tools \"create_pull_request_review\" and \"get_pull_request_reviews\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_pull_request_files / get_pull_request_status",
+        "message": "Tools \"get_pull_request_files\" and \"get_pull_request_status\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_pull_request_files / get_pull_request_comments",
+        "message": "Tools \"get_pull_request_files\" and \"get_pull_request_comments\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_pull_request_files / get_pull_request_reviews",
+        "message": "Tools \"get_pull_request_files\" and \"get_pull_request_reviews\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_pull_request_status / get_pull_request_comments",
+        "message": "Tools \"get_pull_request_status\" and \"get_pull_request_comments\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_pull_request_status / get_pull_request_reviews",
+        "message": "Tools \"get_pull_request_status\" and \"get_pull_request_reviews\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      },
+      {
+        "severity": "low",
+        "code": "OVERLAPPING_TOOL_NAMES",
+        "tool": "get_pull_request_comments / get_pull_request_reviews",
+        "message": "Tools \"get_pull_request_comments\" and \"get_pull_request_reviews\" have overlapping names (similarity=0.60); ensure descriptions clearly contrast when to use each."
+      }
+    ],
+    "overlappingPairs": [
+      {
+        "a": "create_pull_request",
+        "b": "get_pull_request",
+        "similarity": 0.5
+      },
+      {
+        "a": "create_pull_request",
+        "b": "list_pull_requests",
+        "similarity": 0.5
+      },
+      {
+        "a": "create_pull_request",
+        "b": "create_pull_request_review",
+        "similarity": 0.75
+      },
+      {
+        "a": "create_pull_request",
+        "b": "merge_pull_request",
+        "similarity": 0.5
+      },
+      {
+        "a": "get_pull_request",
+        "b": "list_pull_requests",
+        "similarity": 0.5
+      },
+      {
+        "a": "get_pull_request",
+        "b": "merge_pull_request",
+        "similarity": 0.5
+      },
+      {
+        "a": "get_pull_request",
+        "b": "get_pull_request_files",
+        "similarity": 0.75
+      },
+      {
+        "a": "get_pull_request",
+        "b": "get_pull_request_status",
+        "similarity": 0.75
+      },
+      {
+        "a": "get_pull_request",
+        "b": "get_pull_request_comments",
+        "similarity": 0.75
+      },
+      {
+        "a": "get_pull_request",
+        "b": "get_pull_request_reviews",
+        "similarity": 0.75
+      },
+      {
+        "a": "list_pull_requests",
+        "b": "merge_pull_request",
+        "similarity": 0.5
+      },
+      {
+        "a": "create_pull_request_review",
+        "b": "get_pull_request_reviews",
+        "similarity": 0.6
+      },
+      {
+        "a": "get_pull_request_files",
+        "b": "get_pull_request_status",
+        "similarity": 0.6
+      },
+      {
+        "a": "get_pull_request_files",
+        "b": "get_pull_request_comments",
+        "similarity": 0.6
+      },
+      {
+        "a": "get_pull_request_files",
+        "b": "get_pull_request_reviews",
+        "similarity": 0.6
+      },
+      {
+        "a": "get_pull_request_status",
+        "b": "get_pull_request_comments",
+        "similarity": 0.6
+      },
+      {
+        "a": "get_pull_request_status",
+        "b": "get_pull_request_reviews",
+        "similarity": 0.6
+      },
+      {
+        "a": "get_pull_request_comments",
+        "b": "get_pull_request_reviews",
+        "similarity": 0.6
+      }
+    ],
+    "perTool": [
+      {
+        "name": "create_pull_request_review",
+        "bytes": 1634,
+        "chars": 1634,
+        "estimatedTokens": 477,
+        "paramCount": 7,
+        "requiredCount": 5,
+        "schemaDepth": 4,
+        "findingCount": 3,
+        "smells": [
+          "HEAVY_TOOL_SCHEMA",
+          "DEEP_NESTING",
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "list_pull_requests",
+        "bytes": 1017,
+        "chars": 1017,
+        "estimatedTokens": 316,
+        "paramCount": 9,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "create_pull_request",
+        "bytes": 940,
+        "chars": 940,
+        "estimatedTokens": 293,
+        "paramCount": 8,
+        "requiredCount": 5,
+        "schemaDepth": 1,
+        "findingCount": 1,
+        "smells": [
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "create_or_update_file",
+        "bytes": 828,
+        "chars": 828,
+        "estimatedTokens": 259,
+        "paramCount": 7,
+        "requiredCount": 6,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "push_files",
+        "bytes": 789,
+        "chars": 789,
+        "estimatedTokens": 243,
+        "paramCount": 7,
+        "requiredCount": 5,
+        "schemaDepth": 3,
+        "findingCount": 2,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "merge_pull_request",
+        "bytes": 741,
+        "chars": 741,
+        "estimatedTokens": 233,
+        "paramCount": 6,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "list_issues",
+        "bytes": 609,
+        "chars": 609,
+        "estimatedTokens": 206,
+        "paramCount": 9,
+        "requiredCount": 2,
+        "schemaDepth": 2,
+        "findingCount": 9,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "update_issue",
+        "bytes": 581,
+        "chars": 581,
+        "estimatedTokens": 199,
+        "paramCount": 9,
+        "requiredCount": 3,
+        "schemaDepth": 2,
+        "findingCount": 10,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION",
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "search_issues",
+        "bytes": 611,
+        "chars": 611,
+        "estimatedTokens": 195,
+        "paramCount": 5,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 5,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "update_pull_request_branch",
+        "bytes": 610,
+        "chars": 610,
+        "estimatedTokens": 191,
+        "paramCount": 4,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "create_branch",
+        "bytes": 591,
+        "chars": 591,
+        "estimatedTokens": 186,
+        "paramCount": 4,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_file_contents",
+        "bytes": 557,
+        "chars": 557,
+        "estimatedTokens": 177,
+        "paramCount": 4,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "create_repository",
+        "bytes": 525,
+        "chars": 525,
+        "estimatedTokens": 168,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "create_issue",
+        "bytes": 484,
+        "chars": 484,
+        "estimatedTokens": 166,
+        "paramCount": 7,
+        "requiredCount": 3,
+        "schemaDepth": 2,
+        "findingCount": 8,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION",
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "fork_repository",
+        "bytes": 527,
+        "chars": 527,
+        "estimatedTokens": 166,
+        "paramCount": 3,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_pull_request_status",
+        "bytes": 495,
+        "chars": 495,
+        "estimatedTokens": 157,
+        "paramCount": 3,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "search_repositories",
+        "bytes": 484,
+        "chars": 484,
+        "estimatedTokens": 154,
+        "paramCount": 3,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_pull_request_files",
+        "bytes": 478,
+        "chars": 478,
+        "estimatedTokens": 153,
+        "paramCount": 3,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_pull_request_comments",
+        "bytes": 475,
+        "chars": 475,
+        "estimatedTokens": 152,
+        "paramCount": 3,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "search_users",
+        "bytes": 443,
+        "chars": 443,
+        "estimatedTokens": 149,
+        "paramCount": 5,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 5,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "get_pull_request",
+        "bytes": 463,
+        "chars": 463,
+        "estimatedTokens": 149,
+        "paramCount": 3,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "get_pull_request_reviews",
+        "bytes": 466,
+        "chars": 466,
+        "estimatedTokens": 149,
+        "paramCount": 3,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 0,
+        "smells": []
+      },
+      {
+        "name": "list_commits",
+        "bytes": 378,
+        "chars": 378,
+        "estimatedTokens": 132,
+        "paramCount": 5,
+        "requiredCount": 2,
+        "schemaDepth": 1,
+        "findingCount": 5,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "search_code",
+        "bytes": 388,
+        "chars": 388,
+        "estimatedTokens": 131,
+        "paramCount": 4,
+        "requiredCount": 1,
+        "schemaDepth": 1,
+        "findingCount": 4,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      },
+      {
+        "name": "add_issue_comment",
+        "bytes": 366,
+        "chars": 366,
+        "estimatedTokens": 125,
+        "paramCount": 4,
+        "requiredCount": 4,
+        "schemaDepth": 1,
+        "findingCount": 5,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION",
+          "AMBIGUOUS_PARAM_NAME"
+        ]
+      },
+      {
+        "name": "get_issue",
+        "bytes": 347,
+        "chars": 347,
+        "estimatedTokens": 117,
+        "paramCount": 3,
+        "requiredCount": 3,
+        "schemaDepth": 1,
+        "findingCount": 3,
+        "smells": [
+          "MISSING_PARAM_DESCRIPTION"
+        ]
+      }
+    ]
+  }
+}

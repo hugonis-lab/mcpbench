@@ -4,7 +4,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { invokeModel } from "../src/providers.mjs";
-import { runSuite } from "../src/runner.mjs";
+import { runSuite, sanitizeBaseUrlForReport } from "../src/runner.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EXAMPLES_DIR = path.resolve(__dirname, "../examples");
@@ -161,4 +161,16 @@ test("runSuite orchestrates live MCP stdio server, schema audit, and multi-model
   assert.equal(report.summary.overallPassRate, 100);
   assert.equal(report.models[0].abstentionRate, 100);
   assert.equal(report.results.length, 2);
+});
+
+test("sanitizeBaseUrlForReport redacts private/LAN/tailnet hosts and credentials", () => {
+  assert.equal(sanitizeBaseUrlForReport("http://127.0.0.1:8010/v1"), "http://127.0.0.1:8010/v1");
+  assert.equal(sanitizeBaseUrlForReport("https://api.openai.com/v1"), "https://api.openai.com/v1");
+  const singleLabel = ["http://", "gpu-worker", ":8010/v1"].join("");
+  const privateIp = ["http://", "10", ".0.0.42", ":8000/v1"].join("");
+  const tailnetHost = ["https://", "node.example.", "ts", ".net/v1"].join("");
+  assert.equal(sanitizeBaseUrlForReport(singleLabel), "[private-local-endpoint]");
+  assert.equal(sanitizeBaseUrlForReport(privateIp), "[private-local-endpoint]");
+  assert.equal(sanitizeBaseUrlForReport(tailnetHost), "[private-local-endpoint]");
+  assert.equal(sanitizeBaseUrlForReport(null), null);
 });
