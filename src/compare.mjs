@@ -1052,6 +1052,7 @@ export function generateCompareHtmlReport(comparison) {
   }
 
   .case-item {
+    flex: 0 0 auto;
     width: 100%;
     text-align: left;
     min-height: 56px;
@@ -1063,13 +1064,14 @@ export function generateCompareHtmlReport(comparison) {
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    align-items: flex-start;
+    gap: 8px;
     transition: border-color 0.14s, background 0.14s;
   }
   .case-item:hover { background: var(--card-hover); }
   .case-item.selected {
     border-color: var(--accent);
-    box-shadow: 0 0 0 2px var(--accent);
+    box-shadow: inset 0 0 0 2px var(--accent);
   }
 
   .case-item-title {

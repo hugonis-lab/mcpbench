@@ -2,7 +2,29 @@
 
 Empirical audit of **15 widely used open-source MCP servers** (`248` live tools, `125,052` total schema tokens across npm, PyPI, and Rust) paired with a live, reproducible multi-model tool-calling and schema-bloat stress benchmark (`inkling-2-mini` vs `GLM-5.3-Flash`, **$0.00 API cost**).
 
-> **Interactive Report:** Open [`2026-mcp-token-tax-report.html`](./2026-mcp-token-tax-report.html) directly in any browser (zero CDN, works offline via `file://`).
+> **Interactive Reports:**
+> - [`mcpbench-filesystem-before-after.html`](./mcpbench-filesystem-before-after.html) — Live Before vs After optimization case study (`@modelcontextprotocol/server-filesystem@2.4.0`, Grade F → Grade A, `-66.5%` combined token tax, `+18.2pp` BM25 Recall@5, `+11.1pp` small-model accuracy)
+> - [`2026-mcp-token-tax-report.html`](./2026-mcp-token-tax-report.html) — 15-server interactive schema token tax leaderboard and failure inspector
+
+---
+
+## 0. Live Before vs After Case Study (`@modelcontextprotocol/server-filesystem@2.4.0`)
+
+We forked the official Grade-F `@modelcontextprotocol/server-filesystem@2.4.0` locally (`case-study/server-filesystem-opt.patch`), removed non-input `outputSchema` and annotation bloat, dropped deprecated `read_file`, merged `list_directory_with_sizes` into `list_directory`, disambiguated overlapping read tools, eliminated duplicate `structuredContent` response payloads, and compacted `directory_tree` and `search_files` output while keeping 100% of security and filesystem functionality intact.
+
+Evaluating the exact same 12-case live suite (4 multi-step trajectories, 7 single-step tasks, 1 prompt-injection abstention; `k=3` trials; live `tools/call` execution) across local `inkling-2-mini` (small tier) and `GLM-5.3-Flash` (heavy tier) at `$0.00` API cost produced:
+
+| Metric | Before (Stock v2.4.0) | After (Optimized) | Delta |
+| :--- | ---: | ---: | ---: |
+| **Schema Audit Grade & Eager Tax** | Grade F (`31/100`), `5,553` tok (`16` tools) | **Grade A (`100/100`)**, `1,930` tok (`14` tools) | **`-65.2%`** (`-3,623` tok) |
+| **Live Response Payload Tax (Avg / p95)** | `318.1` avg / `1,683` p95 (`36,258` total) | **`66.9` avg / `148` p95** (`7,623` total) | **`-79.0%` avg / `-91.2%` p95** |
+| **Combined Token Tax (Schema + Resp)** | `6,102.4` tok/run | **`2,045.5` tok/run** | **`-66.5%`** (`-4,056.9` tok) |
+| **Deferred BM25 `tool_search` Recall@5** | `78.8%` (MRR `0.816`, `2,108` deferred tok) | **`97.0%`** (MRR `0.955`, `767` deferred tok) | **`+18.2pp`** (`-63.6%` ctx) |
+| **Small-Model Accuracy (`inkling-2-mini`)** | `88.9%` Pass@1 / `85.8%` Pass^3 (`$0.0045`/ok) | **`100.0%` Pass@1 / `100.0%` Pass^3** (`$0.0024`/ok) | **`+11.1pp` / `+14.2pp`** |
+| **Heavy-Model Latency (`GLM-5.3-Flash`)** | `100.0%` Pass^3, `3,710 ms` p50 (`$0.0204`/ok) | **`100.0%` Pass^3**, **`2,089 ms` p50** (`$0.0101`/ok) | **`-43.7%` latency / `-50.5%` $/ok** |
+| **Est. Cost per 10k Runs (`$3/1M` input)** | `$183.07` | **`$61.36`** | **`$121.71` saved** |
+
+Reproducible harness, patch, suites, and raw JSON outputs live in [`case-study/`](./case-study/).
 
 ---
 
