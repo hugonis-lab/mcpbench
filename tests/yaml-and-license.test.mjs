@@ -1,7 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseYamlLite, interpolateEnv } from "../src/yaml-lite.mjs";
-import { resolveLicense, isValidLicenseKeyFormat, checkTierLimits } from "../src/license.mjs";
+import { resolveLicense, checkTierLimits, TIER_LIMITS } from "../src/license.mjs";
+
+const execFileAsync = promisify(execFile);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const CLI_BIN = path.resolve(__dirname, "../bin/mcpbench.mjs");
 
 test("parseYamlLite parses nested maps, lists of objects, inline JSON, booleans, and comments", () => {
   const yaml = `
@@ -41,23 +49,28 @@ test("interpolateEnv replaces variables and supports defaults", () => {
   assert.equal(out.key, "example-placeholder-key");
 });
 
-test("license resolver supports free defaults, Polar/MCPB keys, and MCPBENCH_PRO=1", () => {
-  assert.equal(isValidLicenseKeyFormat("MCPB-1A2B-3C4D-5E6F-7890"), true);
-  assert.equal(isValidLicenseKeyFormat("550e8400-e29b-41d4-a716-446655440000"), true);
-  assert.equal(isValidLicenseKeyFormat("not-a-valid-key"), false);
+test("MIT open-source CLI has zero artificial model, case, or server caps", async () => {
+  const lic = resolveLicense({ env: {}, homeDir: "/nonexistent-home-mcpbench" });
+  assert.equal(lic.tier, "mit");
+  assert.equal(lic.license, "MIT");
+  assert.equal(lic.valid, true);
+  assert.equal(lic.limits.maxModels, Infinity);
+  assert.equal(lic.limits.maxCases, Infinity);
+  assert.equal(lic.limits.maxServers, Infinity);
+  assert.equal(lic.limits.features.unlimitedMatrix, true);
+  assert.equal(TIER_LIMITS.free.maxModels, Infinity);
+  assert.equal(TIER_LIMITS.free.maxCases, Infinity);
 
-  const freeLic = resolveLicense({ env: {}, homeDir: "/nonexistent-home-mcpbench" });
-  assert.equal(freeLic.tier, "free");
-  assert.equal(freeLic.limits.maxModels, 2);
+  const bigSuite = {
+    models: Array.from({ length: 50 }, (_, i) => ({ id: `m-${i}` })),
+    cases: Array.from({ length: 500 }, (_, i) => ({ id: `c-${i}` })),
+  };
+  const limitCheck = checkTierLimits(bigSuite, lic, { strict: true });
+  assert.equal(limitCheck.ok, true);
+  assert.deepEqual(limitCheck.warnings, []);
 
-  const proEnv = resolveLicense({ env: { MCPBENCH_PRO: "1" }, homeDir: "/nonexistent-home-mcpbench" });
-  assert.equal(proEnv.tier, "pro");
-  assert.equal(proEnv.limits.maxModels, Infinity);
-
-  const proKey = resolveLicense({ env: { MCPBENCH_LICENSE: "MCPB-ABCD-1234-EF56-7890" }, homeDir: "/nonexistent-home-mcpbench" });
-  assert.equal(proKey.tier, "pro");
-
-  const limitCheck = checkTierLimits({ models: [1, 2, 3], cases: [1] }, freeLic, { strict: true });
-  assert.equal(limitCheck.ok, false);
-  assert.ok(limitCheck.warnings[0].includes("free tier limit"));
+  const cli = await execFileAsync("node", [CLI_BIN, "license"]);
+  assert.ok(cli.stdout.includes("MIT"));
+  assert.ok(cli.stdout.includes("unlimited models"));
+  assert.ok(!cli.stdout.includes("free tier limit"));
 });

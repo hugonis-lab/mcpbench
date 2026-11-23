@@ -156,11 +156,88 @@ test("runSuite orchestrates live MCP stdio server, schema audit, and multi-model
     }
   );
 
-  assert.equal(report.schemaVersion, "mcpbench/v1");
+  assert.equal(report.schemaVersion, "mcpbench/v2");
   assert.equal(report.schemaAudit.toolCount, 10);
   assert.equal(report.summary.overallPassRate, 100);
   assert.equal(report.models[0].abstentionRate, 100);
   assert.equal(report.results.length, 2);
+  assert.equal(report.responseTokenTax.executedCalls, 1);
+  assert.ok(report.responseTokenTax.totalTokens > 20);
+  assert.ok(report.toolSearch.recallAt5 > 0);
+  assert.ok(report.toolSearch.deferredContextTokens < report.toolSearch.eagerContextTokens);
+});
+
+test("invokeModel translates multi-turn tool conversation messages for OpenAI and Anthropic", async () => {
+  const seenPayloads = [];
+  const server = http.createServer((req, res) => {
+    let raw = "";
+    req.on("data", (chunk) => { raw += chunk; });
+    req.on("end", () => {
+      const body = JSON.parse(raw);
+      seenPayloads.push({ path: req.url, body });
+      if (req.url.endsWith("/chat/completions")) {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({
+          model: body.model,
+          choices: [{ finish_reason: "stop", message: { role: "assistant", content: "Done." } }],
+          usage: { prompt_tokens: 600, completion_tokens: 20, total_tokens: 620 },
+        }));
+        return;
+      }
+      if (req.url.endsWith("/messages")) {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({
+          model: body.model,
+          stop_reason: "end_turn",
+          content: [{ type: "text", text: "Done." }],
+          usage: { input_tokens: 600, output_tokens: 20 },
+        }));
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+
+  const messages = [
+    { role: "user", content: "Check metrics then logs" },
+    {
+      role: "assistant",
+      content: "Checking metrics",
+      toolCalls: [{ id: "tc_1", name: "query_metrics", arguments: { service: "api" } }],
+    },
+    { role: "tool", toolCallId: "tc_1", toolName: "query_metrics", content: '{"p99":1800}' },
+  ];
+
+  try {
+    await invokeModel(
+      { provider: "openai-compatible", baseUrl: `http://127.0.0.1:${port}/v1`, model: "gpt-4.1-mini" },
+      { systemPrompt: "Sys", prompt: "Check metrics then logs", messages, tools: [] }
+    );
+    await invokeModel(
+      { provider: "anthropic", baseUrl: `http://127.0.0.1:${port}/v1`, model: "claude-sonnet-4", apiKey: "k" },
+      { systemPrompt: "Sys", prompt: "Check metrics then logs", messages, tools: [] }
+    );
+
+    const oaiMsgs = seenPayloads[0].body.messages;
+    assert.equal(oaiMsgs[0].role, "system");
+    assert.equal(oaiMsgs[2].role, "assistant");
+    assert.equal(oaiMsgs[2].tool_calls[0].id, "tc_1");
+    assert.equal(oaiMsgs[3].role, "tool");
+    assert.equal(oaiMsgs[3].tool_call_id, "tc_1");
+
+    const antMsgs = seenPayloads[1].body.messages;
+    assert.equal(antMsgs[1].role, "assistant");
+    assert.equal(antMsgs[1].content[1].type, "tool_use");
+    assert.equal(antMsgs[2].role, "user");
+    assert.equal(antMsgs[2].content[0].type, "tool_result");
+    assert.equal(antMsgs[2].content[0].tool_use_id, "tc_1");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
 
 test("sanitizeBaseUrlForReport redacts private/LAN/tailnet hosts and credentials", () => {

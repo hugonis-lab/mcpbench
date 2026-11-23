@@ -152,6 +152,56 @@ function inspectProperties(schema, toolName, prefix, findings, paramTypeRegistry
 }
 
 /**
+ * Estimate token count for an arbitrary UTF-8 string using the same `ceil(chars / 3.7)`
+ * heuristic used for tool schemas.
+ */
+export function estimateTextTokens(text) {
+  if (!text) return 0;
+  const str = typeof text === "string" ? text : JSON.stringify(text);
+  if (!str) return 0;
+  return Math.ceil(str.length / 3.7);
+}
+
+/**
+ * Measure live MCP `tools/call` response payload size in bytes, chars, and estimated tokens.
+ */
+export function estimatePayloadTokens(mcpResult) {
+  if (mcpResult === null || mcpResult === undefined) {
+    return { bytes: 0, chars: 0, estimatedTokens: 0, text: "" };
+  }
+  let text = "";
+  if (typeof mcpResult === "string") {
+    text = mcpResult;
+  } else if (Array.isArray(mcpResult.content)) {
+    const parts = [];
+    for (const block of mcpResult.content) {
+      if (!block || typeof block !== "object") continue;
+      if (block.type === "text" && typeof block.text === "string") {
+        parts.push(block.text);
+      } else if (block.type === "resource" && block.resource) {
+        parts.push(
+          typeof block.resource.text === "string"
+            ? block.resource.text
+            : JSON.stringify(block.resource)
+        );
+      } else {
+        parts.push(JSON.stringify(block));
+      }
+    }
+    if (mcpResult.structuredContent !== undefined) {
+      parts.push(JSON.stringify(mcpResult.structuredContent));
+    }
+    text = parts.join("\n");
+  } else {
+    text = JSON.stringify(mcpResult);
+  }
+  const bytes = Buffer.byteLength(text, "utf8");
+  const chars = text.length;
+  const estimatedTokens = chars > 0 ? Math.ceil(chars / 3.7) : 0;
+  return { bytes, chars, estimatedTokens, text };
+}
+
+/**
  * Estimate token tax of a single tool definition when serialized into an LLM tools prompt.
  * Uses `ceil(chars / 3.7)` + structural wrapper overhead per tool and parameter.
  */

@@ -16,22 +16,87 @@ export const MODEL_PRICING_PER_1M = {
   "claude-haiku-4": { input: 0.8, output: 4.0 },
 };
 
+export const DEFAULT_REFERENCE_INPUT_PRICE_PER_1M = 3.0;
+
+export const DEFAULT_TIER_PRICING_PER_1M = Object.freeze({
+  small: { input: 0.4, output: 1.6 },
+  heavy: { input: 3.0, output: 15.0 },
+});
+
+const SMALL_MODEL_RE = /(mini|nano|flash|haiku|small|lite|tiny|instant|turbo|3b|4b|7b|8b|9b|12b|14b|gemma-2|phi-|qwen.*(7b|8b|14b))/i;
+const HEAVY_MODEL_RE = /(opus|sonnet|pro\b|ultra|max\b|large|heavy|70b|72b|120b|405b|r1\b|o1\b|o3\b|gpt-4o\b|gpt-4\.1\b|gpt-5\b)/i;
+
+/**
+ * Classify a model into "small" (fast/lightweight) or "heavy" (frontier/large) tier.
+ * Uses explicit `modelConfig.tier` when provided; otherwise infers from model name/pricing.
+ */
+export function inferModelTier(modelConfig = {}) {
+  const explicit = String(modelConfig.tier || modelConfig.modelTier || "").trim().toLowerCase();
+  if (explicit === "small" || explicit === "fast" || explicit === "light" || explicit === "lite") {
+    return "small";
+  }
+  if (explicit === "heavy" || explicit === "large" || explicit === "frontier" || explicit === "flagship") {
+    return "heavy";
+  }
+
+  const label = `${modelConfig.model || ""} ${modelConfig.name || ""} ${modelConfig.id || ""}`;
+  if (SMALL_MODEL_RE.test(label)) return "small";
+  if (HEAVY_MODEL_RE.test(label)) return "heavy";
+
+  const price = resolveModelPricing(modelConfig.model, modelConfig.pricing);
+  if (price && typeof price.input === "number") {
+    return price.input <= 1.0 ? "small" : "heavy";
+  }
+  return "heavy";
+}
+
+export function resolveModelPricing(modelName, customPricing = null) {
+  if (customPricing && typeof customPricing === "object") {
+    return customPricing;
+  }
+  if (modelName) {
+    const lower = String(modelName).toLowerCase();
+    // Match longest prefix first so gpt-4o-mini beats gpt-4o and gpt-4.1-mini beats gpt-4.1
+    const entries = Object.entries(MODEL_PRICING_PER_1M).sort((a, b) => b[0].length - a[0].length);
+    for (const [prefix, rates] of entries) {
+      if (lower.includes(prefix)) {
+        return rates;
+      }
+    }
+  }
+  return null;
+}
+
+export function computeCostPer10kRunsUsd(tokensPerRun, inputPricePer1M = DEFAULT_REFERENCE_INPUT_PRICE_PER_1M) {
+  const tok = Number(tokensPerRun) || 0;
+  const rate = Number(inputPricePer1M) || 0;
+  if (tok <= 0 || rate <= 0) return 0;
+  return Number((((tok * 10_000) / 1_000_000) * rate).toFixed(2));
+}
+
 export function estimateCostUsd(modelName, usage, customPricing = null, baseUrl = "") {
   if (!usage) return 0;
   // Local/tailnet endpoints are zero-cost unless explicit pricing is provided
   if (!customPricing && isLocalEndpoint(baseUrl)) return 0;
 
-  let price = customPricing;
-  if (!price && modelName) {
-    const lower = modelName.toLowerCase();
-    for (const [prefix, rates] of Object.entries(MODEL_PRICING_PER_1M)) {
-      if (lower.includes(prefix)) {
-        price = rates;
-        break;
-      }
-    }
-  }
+  const price = resolveModelPricing(modelName, customPricing);
   if (!price) return 0;
+  const inCost = ((usage.promptTokens || 0) / 1_000_000) * (price.input || 0);
+  const outCost = ((usage.completionTokens || 0) / 1_000_000) * (price.output || 0);
+  return Number((inCost + outCost).toFixed(6));
+}
+
+/**
+ * Estimate reference cloud-equivalent cost even for local models (uses explicit pricing,
+ * built-in model pricing, or tier reference pricing) for apples-to-apples $/Success economics.
+ */
+export function estimateReferenceCostUsd(modelConfig = {}, usage = null) {
+  if (!usage) return 0;
+  const tier = inferModelTier(modelConfig);
+  const price =
+    resolveModelPricing(modelConfig.model, modelConfig.pricing) ||
+    DEFAULT_TIER_PRICING_PER_1M[tier] ||
+    DEFAULT_TIER_PRICING_PER_1M.heavy;
   const inCost = ((usage.promptTokens || 0) / 1_000_000) * (price.input || 0);
   const outCost = ((usage.completionTokens || 0) / 1_000_000) * (price.output || 0);
   return Number((inCost + outCost).toFixed(6));
@@ -111,17 +176,104 @@ function resolveApiKey(modelConfig, env = process.env) {
   return env.OPENAI_API_KEY || env.OPENROUTER_API_KEY || "";
 }
 
+function buildOpenAIMessages(systemPrompt, prompt, inputMessages = null) {
+  const out = [];
+  if (systemPrompt) out.push({ role: "system", content: systemPrompt });
+
+  if (Array.isArray(inputMessages) && inputMessages.length > 0) {
+    for (const m of inputMessages) {
+      if (!m || typeof m !== "object") continue;
+      if (m.role === "assistant" && Array.isArray(m.toolCalls) && m.toolCalls.length > 0) {
+        out.push({
+          role: "assistant",
+          content: m.content || null,
+          tool_calls: m.toolCalls.map((tc, idx) => ({
+            id: tc.id || `call_${idx}`,
+            type: "function",
+            function: {
+              name: tc.name,
+              arguments:
+                typeof tc.rawArguments === "string"
+                  ? tc.rawArguments
+                  : JSON.stringify(tc.arguments || {}),
+            },
+          })),
+        });
+      } else if (m.role === "tool") {
+        out.push({
+          role: "tool",
+          tool_call_id: m.toolCallId || m.tool_call_id || "call_0",
+          content: typeof m.content === "string" ? m.content : JSON.stringify(m.content ?? ""),
+        });
+      } else {
+        out.push({ role: m.role || "user", content: m.content ?? "" });
+      }
+    }
+  } else {
+    out.push({ role: "user", content: prompt });
+  }
+  return out;
+}
+
+function buildAnthropicMessages(prompt, inputMessages = null) {
+  if (!Array.isArray(inputMessages) || inputMessages.length === 0) {
+    return [{ role: "user", content: prompt }];
+  }
+
+  const out = [];
+  let pendingToolResults = [];
+
+  const flushToolResults = () => {
+    if (pendingToolResults.length > 0) {
+      out.push({ role: "user", content: pendingToolResults });
+      pendingToolResults = [];
+    }
+  };
+
+  for (const m of inputMessages) {
+    if (!m || typeof m !== "object") continue;
+    if (m.role === "tool") {
+      pendingToolResults.push({
+        type: "tool_result",
+        tool_use_id: m.toolCallId || m.tool_call_id || "toolu_0",
+        content: typeof m.content === "string" ? m.content : JSON.stringify(m.content ?? ""),
+        ...(m.isError ? { is_error: true } : {}),
+      });
+      continue;
+    }
+
+    flushToolResults();
+
+    if (m.role === "assistant" && Array.isArray(m.toolCalls) && m.toolCalls.length > 0) {
+      const blocks = [];
+      if (m.content) blocks.push({ type: "text", text: m.content });
+      m.toolCalls.forEach((tc, idx) => {
+        blocks.push({
+          type: "tool_use",
+          id: tc.id || `toolu_${idx}`,
+          name: tc.name,
+          input: tc.arguments && typeof tc.arguments === "object" ? tc.arguments : {},
+        });
+      });
+      out.push({ role: "assistant", content: blocks });
+    } else if (m.role === "user" || m.role === "assistant") {
+      out.push({ role: m.role, content: m.content ?? "" });
+    }
+  }
+
+  flushToolResults();
+  return out;
+}
+
 /**
  * Invoke an OpenAI-compatible Chat Completions endpoint with MCP tools.
  */
-async function invokeOpenAICompatible(modelConfig, { systemPrompt, prompt, tools, timeoutMs, env }) {
+async function invokeOpenAICompatible(modelConfig, { systemPrompt, prompt, messages: inputMessages, tools, timeoutMs, env }) {
   const baseUrl = (modelConfig.baseUrl || "https://api.openai.com/v1").replace(/\/+$/, "");
   const url = baseUrl.endsWith("/chat/completions") ? baseUrl : `${baseUrl}/chat/completions`;
   const apiKey = resolveApiKey(modelConfig, env);
 
-  const messages = [];
-  if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
-  messages.push({ role: "user", content: prompt });
+  const messages = buildOpenAIMessages(systemPrompt, prompt, inputMessages);
 
   const body = {
     model: modelConfig.model,
@@ -218,7 +370,7 @@ async function invokeOpenAICompatible(modelConfig, { systemPrompt, prompt, tools
 /**
  * Invoke Anthropic Messages API with MCP tools.
  */
-async function invokeAnthropic(modelConfig, { systemPrompt, prompt, tools, timeoutMs, env }) {
+async function invokeAnthropic(modelConfig, { systemPrompt, prompt, messages: inputMessages, tools, timeoutMs, env }) {
   const baseUrl = (modelConfig.baseUrl || "https://api.anthropic.com/v1").replace(/\/+$/, "");
   const url = baseUrl.endsWith("/messages") ? baseUrl : `${baseUrl}/messages`;
   const apiKey = resolveApiKey(modelConfig, env);
@@ -230,7 +382,7 @@ async function invokeAnthropic(modelConfig, { systemPrompt, prompt, tools, timeo
     model: modelConfig.model,
     max_tokens: modelConfig.maxTokens ?? modelConfig.max_tokens ?? 1024,
     tools: mcpToolsToAnthropic(tools),
-    messages: [{ role: "user", content: prompt }],
+    messages: buildAnthropicMessages(prompt, inputMessages),
   };
   if (systemPrompt) body.system = systemPrompt;
   if (modelConfig.temperature !== undefined) body.temperature = modelConfig.temperature;
@@ -314,16 +466,16 @@ async function invokeAnthropic(modelConfig, { systemPrompt, prompt, tools, timeo
  */
 export async function invokeModel(
   modelConfig,
-  { systemPrompt = "", prompt, tools = [], timeoutMs = 60000, env = process.env, catchErrors = true }
+  { systemPrompt = "", prompt, messages = null, tools = [], timeoutMs = 60000, env = process.env, catchErrors = true }
 ) {
   const provider = (modelConfig.provider || "openai-compatible").toLowerCase();
   const effectiveTimeout = modelConfig.timeoutMs ?? timeoutMs;
 
   try {
     if (provider === "anthropic") {
-      return await invokeAnthropic(modelConfig, { systemPrompt, prompt, tools, timeoutMs: effectiveTimeout, env });
+      return await invokeAnthropic(modelConfig, { systemPrompt, prompt, messages, tools, timeoutMs: effectiveTimeout, env });
     }
-    return await invokeOpenAICompatible(modelConfig, { systemPrompt, prompt, tools, timeoutMs: effectiveTimeout, env });
+    return await invokeOpenAICompatible(modelConfig, { systemPrompt, prompt, messages, tools, timeoutMs: effectiveTimeout, env });
   } catch (err) {
     if (!catchErrors) throw err;
     return {

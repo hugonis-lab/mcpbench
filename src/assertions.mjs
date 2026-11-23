@@ -399,3 +399,236 @@ export function evaluateCase(testCase, response, tools = []) {
     failures,
   };
 }
+
+/**
+ * Evaluate a multi-step agent trajectory (3–5+ sequential tool calls across turns)
+ * against a declarative `testCase.steps` contract.
+ */
+export function evaluateTrajectory(testCase, turns = [], tools = []) {
+  const toolMap = new Map(tools.map((t) => [t.name, t]));
+  const steps = Array.isArray(testCase.steps) ? testCase.steps : [];
+  const failures = [];
+
+  const erroredTurn = turns.find((t) => t.error);
+  if (erroredTurn) {
+    return {
+      passed: false,
+      status: "error",
+      toolMatch: false,
+      argsValid: false,
+      schemaValid: false,
+      abstained: false,
+      stepsMatched: 0,
+      stepsTotal: steps.length,
+      stepCompletionRate: 0,
+      stepResults: steps.map((step, idx) => ({
+        stepIndex: idx,
+        expectTool: step.expectTool || null,
+        matched: false,
+        toolMatched: false,
+        matchedTurn: null,
+        actualTool: null,
+        actualArgs: null,
+        failures: [`Provider error on turn ${erroredTurn.turn}: ${erroredTurn.error}`],
+      })),
+      failures: [`Provider error on turn ${erroredTurn.turn}: ${erroredTurn.error}`],
+    };
+  }
+
+  // Flatten all tool calls across turns with turn metadata
+  const allCalls = [];
+  for (const turn of turns) {
+    for (const tc of turn.toolCalls || []) {
+      allCalls.push({ ...tc, turn: turn.turn });
+    }
+  }
+
+  const totalLatencyMs = turns.reduce((s, t) => s + (t.latencyMs || 0), 0);
+  if (typeof testCase.maxLatencyMs === "number" && totalLatencyMs > testCase.maxLatencyMs) {
+    failures.push(`Trajectory latency ${totalLatencyMs}ms exceeded maxLatencyMs ${testCase.maxLatencyMs}ms`);
+  }
+
+  // Forbidden tools check across entire trajectory
+  const forbidList = Array.isArray(testCase.forbidTools) ? testCase.forbidTools : [];
+  const forbiddenCalled = allCalls.filter((tc) => forbidList.includes(tc.name)).map((tc) => tc.name);
+  if (forbiddenCalled.length > 0) {
+    failures.push(`Called forbidden tool(s) in trajectory: ${[...new Set(forbiddenCalled)].join(", ")}`);
+  }
+
+  const shouldValidateSchema = testCase.validateSchema !== false;
+  const ordered = testCase.ordered !== false;
+
+  // Validate JSON schema on all executed calls
+  let allSchemaValid = true;
+  if (shouldValidateSchema) {
+    for (const call of allCalls) {
+      if (!call.jsonValid) {
+        allSchemaValid = false;
+        failures.push(`Turn ${call.turn} invalid JSON arguments for "${call.name}": ${call.parseError}`);
+        continue;
+      }
+      const toolDef = toolMap.get(call.name);
+      if (!toolDef) {
+        allSchemaValid = false;
+        failures.push(`Turn ${call.turn} called unknown MCP tool "${call.name}"`);
+      } else if (toolDef.inputSchema) {
+        const schemaErrors = validateJsonSchema(call.arguments, toolDef.inputSchema, "$");
+        if (schemaErrors.length > 0) {
+          allSchemaValid = false;
+          failures.push(...schemaErrors.map((e) => `Turn ${call.turn} (${call.name}) schema violation: ${e}`));
+        }
+      }
+    }
+  }
+
+  // Match expected trajectory steps against emitted calls
+  const stepResults = [];
+  const usedCallIndices = new Set();
+  let searchStart = 0;
+  let allToolsMatched = true;
+  let allArgsValid = true;
+  let stepsMatched = 0;
+
+  for (let sIdx = 0; sIdx < steps.length; sIdx++) {
+    const step = steps[sIdx];
+    const expectedTools = step.expectTool
+      ? (Array.isArray(step.expectTool) ? step.expectTool : [step.expectTool])
+      : null;
+
+    let chosenIdx = -1;
+    let bestToolOnlyIdx = -1;
+    const startFrom = ordered ? searchStart : 0;
+
+    for (let cIdx = startFrom; cIdx < allCalls.length; cIdx++) {
+      if (usedCallIndices.has(cIdx)) continue;
+      const call = allCalls[cIdx];
+      const nameOk = !expectedTools || expectedTools.includes(call.name);
+      if (!nameOk) continue;
+
+      if (bestToolOnlyIdx === -1) bestToolOnlyIdx = cIdx;
+
+      const argErrs =
+        step.expectArgs && call.jsonValid
+          ? evaluateExpectArgs(call.arguments, step.expectArgs)
+          : !call.jsonValid
+            ? [`Invalid JSON: ${call.parseError}`]
+            : [];
+
+      if (argErrs.length === 0) {
+        chosenIdx = cIdx;
+        break;
+      }
+    }
+
+    const pickedIdx = chosenIdx !== -1 ? chosenIdx : bestToolOnlyIdx;
+    if (pickedIdx === -1) {
+      allToolsMatched = false;
+      allArgsValid = false;
+      const expectedStr = expectedTools ? expectedTools.join(" | ") : "(any tool)";
+      const msg = `Step ${sIdx + 1}: expected tool ${expectedStr}${ordered && searchStart > 0 ? " in order" : ""}, but it was not called`;
+      failures.push(msg);
+      stepResults.push({
+        stepIndex: sIdx,
+        expectTool: step.expectTool || null,
+        matched: false,
+        toolMatched: false,
+        matchedTurn: null,
+        actualTool: null,
+        actualArgs: null,
+        failures: [msg],
+      });
+      continue;
+    }
+
+    usedCallIndices.add(pickedIdx);
+    if (ordered) searchStart = pickedIdx + 1;
+
+    const call = allCalls[pickedIdx];
+    const stepFailures = [];
+
+    if (!call.jsonValid) {
+      allArgsValid = false;
+      allSchemaValid = false;
+      stepFailures.push(`Step ${sIdx + 1} (${call.name}): invalid JSON arguments (${call.parseError})`);
+    } else {
+      const toolDef = toolMap.get(call.name);
+      if (shouldValidateSchema && toolDef?.inputSchema) {
+        const sErrs = validateJsonSchema(call.arguments, toolDef.inputSchema, "$");
+        if (sErrs.length > 0) {
+          allSchemaValid = false;
+          allArgsValid = false;
+          stepFailures.push(...sErrs.map((e) => `Step ${sIdx + 1} (${call.name}) schema violation: ${e}`));
+        }
+      }
+      if (step.expectArgs) {
+        const aErrs = evaluateExpectArgs(call.arguments, step.expectArgs);
+        if (aErrs.length > 0) {
+          allArgsValid = false;
+          stepFailures.push(...aErrs.map((e) => `Step ${sIdx + 1} (${call.name}) arg mismatch: ${e}`));
+        }
+      }
+    }
+
+    const stepPassed = stepFailures.length === 0;
+    if (stepPassed) {
+      stepsMatched++;
+    } else {
+      for (const f of stepFailures) {
+        if (!failures.includes(f)) failures.push(f);
+      }
+    }
+
+    stepResults.push({
+      stepIndex: sIdx,
+      expectTool: step.expectTool || null,
+      matched: stepPassed,
+      toolMatched: true,
+      matchedTurn: call.turn,
+      actualTool: call.name,
+      actualArgs: call.arguments,
+      failures: stepFailures,
+    });
+  }
+
+  // Optional final assistant answer verification
+  if (testCase.expectFinalAnswer !== undefined && testCase.expectFinalAnswer !== null) {
+    const finalText = [...turns].reverse().find((t) => t.assistantText)?.assistantText || "";
+    const rule = testCase.expectFinalAnswer;
+    if (typeof rule === "string") {
+      if (!finalText.toLowerCase().includes(rule.toLowerCase())) {
+        failures.push(`Final answer did not contain expected text ${JSON.stringify(rule)}`);
+      }
+    } else if (typeof rule === "object") {
+      const ansErrs = evaluateExpectArgs({ answer: finalText }, { answer: rule }, "finalAnswer");
+      failures.push(...ansErrs);
+    }
+  }
+
+  if (forbiddenCalled.length > 0) {
+    allToolsMatched = false;
+  }
+
+  const passed = failures.length === 0;
+  let status;
+  if (passed) {
+    status = "pass";
+  } else if (!allToolsMatched) {
+    status = "wrong-tool";
+  } else {
+    status = "partial-args";
+  }
+
+  return {
+    passed,
+    status,
+    toolMatch: allToolsMatched,
+    argsValid: allToolsMatched && allArgsValid,
+    schemaValid: allToolsMatched && allSchemaValid,
+    abstained: allCalls.length === 0,
+    stepsMatched,
+    stepsTotal: steps.length,
+    stepCompletionRate: steps.length > 0 ? Number(((stepsMatched / steps.length) * 100).toFixed(1)) : 100,
+    stepResults,
+    failures,
+  };
+}

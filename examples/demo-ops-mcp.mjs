@@ -289,6 +289,87 @@ function send(msg) {
   process.stdout.write(JSON.stringify(msg) + "\n");
 }
 
+function buildSimulatedPayload(toolName, args) {
+  switch (toolName) {
+    case "query_metrics":
+      return {
+        service: args.service || "unknown",
+        metric: args.metric || "latency_p99",
+        windowMinutes: args.windowMinutes || 60,
+        unit: args.metric === "error_rate" ? "percent" : "ms",
+        summary: { current: 1842.5, baseline: 142.0, max: 2310.4, status: "degraded" },
+        samples: [
+          { ts: "2026-11-23T14:00:00Z", value: 145.2 },
+          { ts: "2026-11-23T14:15:00Z", value: 412.8 },
+          { ts: "2026-11-23T14:30:00Z", value: 1842.5 },
+        ],
+      };
+    case "get_service_logs":
+      return {
+        service: args.service || "unknown",
+        level: args.level || "error",
+        minutes: args.minutes || 30,
+        matchedCount: 3,
+        entries: [
+          { ts: "2026-11-23T14:21:03Z", level: "error", msg: "Upstream payment timeout after 5000ms (rev 43)" },
+          { ts: "2026-11-23T14:24:19Z", level: "error", msg: "HTTP 503 circuit breaker open on checkout worker pool" },
+          { ts: "2026-11-23T14:28:44Z", level: "error", msg: "Request timeout waiting for connection slot" },
+        ],
+      };
+    case "list_deployments":
+      return {
+        environment: args.environment || "production",
+        service: args.service || "all",
+        deployments: [
+          { revision: 43, version: "v3.9.1", status: "degraded", deployedAt: "2026-11-23T14:12:00Z" },
+          { revision: 42, version: "v3.9.0", status: "stable", deployedAt: "2026-11-22T18:30:00Z" },
+        ],
+      };
+    case "rollback_deployment":
+      return {
+        service: args.service,
+        environment: args.environment,
+        rolledBackToRevision: args.targetRevision ?? 42,
+        status: "completed",
+      };
+    case "search_incidents":
+      return {
+        status: args.status || "open",
+        severity: args.severity || "all",
+        incidents: [
+          { id: "INC-4092", severity: "sev2", service: "checkout-web", title: "Elevated 500s after v3.9.1 rollout" },
+        ],
+      };
+    case "create_incident":
+      return {
+        incidentId: "INC-4099",
+        severity: args.severity || "sev1",
+        service: args.service,
+        title: args.title,
+        pagedOnCall: true,
+      };
+    case "deploy_service":
+      return {
+        deploymentId: "dep_98412",
+        service: args.service,
+        version: args.version,
+        environment: args.environment,
+        canaryPercent: args.canaryPercent ?? 100,
+        status: "in_progress",
+      };
+    case "scale_replicas":
+      return {
+        service: args.service,
+        environment: args.environment,
+        previousReplicas: 4,
+        desiredReplicas: args.replicas,
+        status: "scaling",
+      };
+    default:
+      return { acknowledged: true };
+  }
+}
+
 function handleRequest(req) {
   const { id, method, params } = req;
   if (method === "initialize") {
@@ -341,7 +422,13 @@ function handleRequest(req) {
         content: [
           {
             type: "text",
-            text: JSON.stringify({ ok: true, simulated: true, tool: toolName, args }),
+            text: JSON.stringify({
+              ok: true,
+              simulated: true,
+              tool: toolName,
+              args,
+              data: buildSimulatedPayload(toolName, args),
+            }),
           },
         ],
       },

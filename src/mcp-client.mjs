@@ -3,7 +3,7 @@ import path from "node:path";
 
 const DEFAULT_PROTOCOL_VERSION = "2025-03-26";
 const FALLBACK_PROTOCOL_VERSION = "2024-11-05";
-const CLIENT_INFO = { name: "mcpbench", version: "0.1.0" };
+const CLIENT_INFO = { name: "mcpbench", version: "0.2.0" };
 
 /**
  * Real MCP Client over stdio transport (JSON-RPC 2.0 newline-delimited frames).

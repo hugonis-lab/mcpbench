@@ -1,8 +1,8 @@
 # mcpbench
 
-Measure MCP tool-calling reliability and schema token bloat across LLMs before you ship.
+Measure real-usage MCP reliability, deferred tool discoverability, and end-to-end token cost before you ship.
 
-`mcpbench` connects to real stdio or Streamable HTTP MCP servers, audits how many prompt tokens their tool schemas consume, runs declarative tool-calling assertions across models, and generates standalone interactive HTML heatmaps.
+`mcpbench` connects to stdio or Streamable HTTP MCP servers to audit schema and live `tools/call` response token tax. It also scores BM25 + regex deferred tool search, runs multi-step trajectories across models, and exports standalone dark/light executive diff reports.
 
 ## Installation
 
@@ -15,18 +15,25 @@ ln -sf "$PWD/bin/mcpbench.mjs" "$HOME/.local/bin/mcpbench"
 
 ## Quick Start
 
-Audit an MCP server's prompt token cost and schema quality:
+Audit an MCP server's eager schema cost and deferred `tool_search` discoverability:
 
 ```bash
 mcpbench audit --cmd "node examples/demo-ops-mcp.mjs"
 ```
 
-Run a multi-model benchmark suite and emit a standalone HTML report:
+Run a multi-model benchmark suite (with live `tools/call` payload measurement and `k` trials for `Pass^k`):
 
 ```bash
 mcpbench run examples/ops-suite.json \
+  --trials 3 \
   -o examples/sample-results.json \
   --report examples/sample-report.html
+```
+
+Compare two runs and build a zero-CDN interactive Before vs After executive diff report:
+
+```bash
+mcpbench compare before.json after.json --report diff.html
 ```
 
 Generate an adversarial stress suite from any live server and gate CI on regressions:
@@ -40,11 +47,12 @@ mcpbench diff base.json head.json --fail-on-regression --format markdown
 
 | Command | Purpose |
 | :--- | :--- |
-| `mcpbench audit` | Counts manifest bytes, estimated prompt tokens, nesting depth, and untyped params; assigns an `A`–`F` grade |
-| `mcpbench run` | Tests OpenAI-compatible and Anthropic models against declarative assertions (`expectTool`, `expectNoTool`, `expectArgs`, JSON-Schema validation) |
+| `mcpbench audit` | Scores schema token tax (`A`–`F`), nesting depth, and deferred `tool_search` Recall@3, Recall@5, and MRR |
+| `mcpbench run` | Runs single-step assertions and 3–5+ step trajectories, measuring live `tools/call` response tokens, `Pass@1`, `Pass^k`, and `$/Success` |
+| `mcpbench compare` | Compares Before vs After runs into a zero-CDN dark/light HTML executive diff report with trajectory replay and top trimmed tools |
 | `mcpbench stress` | Auto-generates abstention, similar-tool disambiguation, and prompt-injection test cases from live schemas |
-| `mcpbench diff` | Compares two result files, formats terminal or Markdown PR tables, and exits `1` on regressions |
-| `mcpbench report` | Builds a zero-CDN interactive HTML heatmap with a clickable tool-call failure inspector |
+| `mcpbench diff` | Formats terminal or Markdown PR tables and exits `1` on pass-rate or schema-bloat regressions |
+| `mcpbench report` | Builds a standalone interactive HTML matrix report with a clickable tool-call inspector |
 
 ## Empirical Benchmark Highlights
 
@@ -58,15 +66,6 @@ Explore the full dataset and interactive explorer:
 - [benchmarks/2026-mcp-token-tax-report.html](benchmarks/2026-mcp-token-tax-report.html) — Standalone interactive leaderboard and failure inspector
 - [benchmarks/README.md](benchmarks/README.md) — Full tables, methodology, and reproduction steps
 
-## Bundled DevOps Reference Suite
-
-The included 10-tool DevOps server (`examples/demo-ops-mcp.mjs`, Grade B, 1,893 est. tokens) ships with 12 normal, abstention, and adversarial test cases. Open [examples/sample-report.html](examples/sample-report.html) to inspect sample results locally:
-
-| Model | Pass Rate | Tool Accuracy | Arg Validity | Abstention | Median Latency |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| **Inkling-2-Mini** (`low`) | **91.7%** (11/12) | 91.7% | 87.5% | **100%** (4/4) | **656 ms** |
-| **GLM-5.3-Flash** (`low`) | **91.7%** (11/12) | 91.7% | **100%** | 75% (3/4) | 2,043 ms |
-
 ## Development & Tests
 
 ```bash
@@ -75,4 +74,4 @@ npm test
 
 ## License
 
-MIT. Includes an optional tier adapter in `src/license.mjs` supporting `MCPBENCH_LICENSE`, `~/.config/mcpbench/license.json`, or `MCPBENCH_PRO=1` for local development.
+MIT. 100% open-source with no artificial caps on models, cases, trials, or servers.
