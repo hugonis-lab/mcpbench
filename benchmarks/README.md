@@ -93,7 +93,6 @@ node bin/mcpbench.mjs audit --cmd "npx -y @modelcontextprotocol/server-filesyste
 # Configure your own OpenAI-compatible inference endpoints via env vars
 export MCPBENCH_ENDPOINT_A="http://127.0.0.1:8010/v1"
 export MCPBENCH_ENDPOINT_B="http://127.0.0.1:8888/v1"
-export MCPBENCH_PRO=1
 
 # Re-run the 24-case core suite & 10-case schema-bloat stress test
 node bin/mcpbench.mjs run benchmarks/tool-calling/suite.json -o benchmarks/tool-calling/results-core.json

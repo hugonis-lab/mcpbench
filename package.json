@@ -1,16 +1,51 @@
 {
   "name": "mcpbench",
   "version": "0.2.0",
-  "description": "Zero-dependency CLI & visual matrix benchmark harness for testing MCP tool-calling reliability across LLMs",
+  "description": "Zero-dependency CLI to audit MCP schema & response token tax, deferred BM25 tool_search recall, and multi-step Pass^k reliability",
   "type": "module",
+  "main": "./src/index.mjs",
   "bin": {
     "mcpbench": "./bin/mcpbench.mjs"
   },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./assertions": "./src/assertions.mjs",
+    "./compare": "./src/compare.mjs",
+    "./diff": "./src/diff.mjs",
+    "./license": "./src/license.mjs",
+    "./mcp-client": "./src/mcp-client.mjs",
+    "./providers": "./src/providers.mjs",
+    "./report-html": "./src/report-html.mjs",
+    "./runner": "./src/runner.mjs",
+    "./schema-audit": "./src/schema-audit.mjs",
+    "./stress-pack": "./src/stress-pack.mjs",
+    "./tool-search": "./src/tool-search.mjs",
+    "./yaml-lite": "./src/yaml-lite.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "examples/demo-ops-mcp.mjs",
+    "examples/ops-suite.json",
+    "README.md",
+    "LICENSE"
+  ],
   "engines": {
     "node": ">=22.0.0"
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "pack:check": "npm pack --dry-run"
+  },
+  "author": "Hugonis (https://hugonis.me)",
+  "homepage": "https://hugonis.me/benchmarks/",
+  "repository": {
+    "type": "git",
+    "url": "https://git.hugonis.me/vega/mcpbench.git"
+  },
+  "bugs": {
+    "url": "https://git.hugonis.me/vega/mcpbench/issues"
   },
   "keywords": [
     "mcp",
@@ -19,6 +54,8 @@
     "benchmark",
     "tool-calling",
     "evals",
+    "token-tax",
+    "tool-search",
     "cli"
   ],
   "license": "MIT"
