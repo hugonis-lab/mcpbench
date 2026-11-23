@@ -1,0 +1,25 @@
+{
+  "name": "mcpbench",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI & visual matrix benchmark harness for testing MCP tool-calling reliability across LLMs",
+  "type": "module",
+  "bin": {
+    "mcpbench": "./bin/mcpbench.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "llm",
+    "benchmark",
+    "tool-calling",
+    "evals",
+    "cli"
+  ],
+  "license": "MIT"
+}

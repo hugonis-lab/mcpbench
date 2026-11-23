@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.DS_Store
+tmp/
+coverage/
+*.tmp.json
+*.tmp.html
