@@ -1,46 +1,61 @@
-# 2026 Real-World MCP Schema Token Tax & Tool-Calling Benchmark
+# 2026 MCP Schema Token Tax & Tool-Calling Benchmark
 
-Empirical audit of **15 widely used open-source MCP servers** (`248` live tools, `125,052` total schema tokens across npm, PyPI, and Rust) paired with a live, reproducible multi-model tool-calling and schema-bloat stress benchmark (`inkling-2-mini` vs `GLM-5.3-Flash`, **$0.00 API cost**).
+Empirical audit of 15 open-source MCP servers totaling 248 tools and 125,052 schema tokens across npm, PyPI, and Rust. Published by [Hugonis](https://hugonis.me/benchmarks/) alongside a reproducible multi-model tool-calling benchmark using `inkling-2-mini` and `GLM-5.3-Flash`.
 
-> **Interactive Reports:**
-> - [`mcpbench-filesystem-before-after.html`](./mcpbench-filesystem-before-after.html) — Live Before vs After optimization case study (`@modelcontextprotocol/server-filesystem@2.4.0`, Grade F → Grade A, `-66.5%` combined token tax, `+18.2pp` BM25 Recall@5, `+11.1pp` small-model accuracy)
-> - [`2026-mcp-token-tax-report.html`](./2026-mcp-token-tax-report.html) — 15-server interactive schema token tax leaderboard and failure inspector
+Open the standalone interactive reports directly in any browser:
 
----
+- [mcpbench-filesystem-before-after.html](./mcpbench-filesystem-before-after.html): Before vs After filesystem optimization study from Grade F to Grade A.
+- [2026-mcp-token-tax-report.html](./2026-mcp-token-tax-report.html): 15-server schema token tax leaderboard and failure inspector.
 
-## 0. Live Before vs After Case Study (`@modelcontextprotocol/server-filesystem@2.4.0`)
+## Quick Start
 
-We forked the official Grade-F `@modelcontextprotocol/server-filesystem@2.4.0` locally (`case-study/server-filesystem-opt.patch`), removed non-input `outputSchema` and annotation bloat, dropped deprecated `read_file`, merged `list_directory_with_sizes` into `list_directory`, disambiguated overlapping read tools, eliminated duplicate `structuredContent` response payloads, and compacted `directory_tree` and `search_files` output while keeping 100% of security and filesystem functionality intact.
+Requires Node.js 22 or newer from the repository root with zero runtime dependencies. Export your OpenAI-compatible inference URLs and run the suites:
 
-Evaluating the exact same 12-case live suite (4 multi-step trajectories, 7 single-step tasks, 1 prompt-injection abstention; `k=3` trials; live `tools/call` execution) across local `inkling-2-mini` (small tier) and `GLM-5.3-Flash` (heavy tier) at `$0.00` API cost produced:
+```bash
+# Audit any live MCP server's schema token tax
+node bin/mcpbench.mjs audit --cmd "npx -y @modelcontextprotocol/server-filesystem /tmp"
+
+# Configure OpenAI-compatible endpoints via env vars (12-Factor)
+export MCPBENCH_ENDPOINT_A="http://127.0.0.1:8010/v1"
+export MCPBENCH_ENDPOINT_B="http://127.0.0.1:8888/v1"
+
+# Re-run the 24-case core suite and 10-case bloat stress test
+node bin/mcpbench.mjs run benchmarks/tool-calling/suite.json -o benchmarks/tool-calling/results-core.json
+node bin/mcpbench.mjs run benchmarks/tool-calling/bloat-stress-suite.json -o benchmarks/tool-calling/results-bloat.json
+
+# Rebuild the standalone interactive HTML report
+node benchmarks/build-report.mjs
+```
+
+## Before vs After Case Study
+
+A local fork of `@modelcontextprotocol/server-filesystem@2.4.0` ([patch](./case-study/server-filesystem-opt.patch)) preserved full path-sandbox and `--read-only` parity. The patch stripped non-input `outputSchema` and annotation bloat, dropped deprecated `read_file`, and merged `list_directory_with_sizes` into `list_directory`. It also removed duplicated `structuredContent` responses and compacted tree and search output.
+
+Both servers ran on the same 12-case live suite with `k=3` trials across `inkling-2-mini` and `GLM-5.3-Flash`. Each run executed live `tools/call` payloads across 4 multi-step trajectories, 7 single-step tasks, and 1 prompt-injection abstention test:
 
 | Metric | Before (Stock v2.4.0) | After (Optimized) | Delta |
 | :--- | ---: | ---: | ---: |
-| **Schema Audit Grade & Eager Tax** | Grade F (`31/100`), `5,553` tok (`16` tools) | **Grade A (`100/100`)**, `1,930` tok (`14` tools) | **`-65.2%`** (`-3,623` tok) |
-| **Live Response Payload Tax (Avg / p95)** | `318.1` avg / `1,683` p95 (`36,258` total) | **`66.9` avg / `148` p95** (`7,623` total) | **`-79.0%` avg / `-91.2%` p95** |
-| **Combined Token Tax (Schema + Resp)** | `6,102.4` tok/run | **`2,045.5` tok/run** | **`-66.5%`** (`-4,056.9` tok) |
-| **Deferred BM25 `tool_search` Recall@5** | `78.8%` (MRR `0.816`, `2,108` deferred tok) | **`97.0%`** (MRR `0.955`, `767` deferred tok) | **`+18.2pp`** (`-63.6%` ctx) |
-| **Small-Model Accuracy (`inkling-2-mini`)** | `88.9%` Pass@1 / `85.8%` Pass^3 (`$0.0045`/ok) | **`100.0%` Pass@1 / `100.0%` Pass^3** (`$0.0024`/ok) | **`+11.1pp` / `+14.2pp`** |
-| **Heavy-Model Latency (`GLM-5.3-Flash`)** | `100.0%` Pass^3, `3,710 ms` p50 (`$0.0204`/ok) | **`100.0%` Pass^3**, **`2,089 ms` p50** (`$0.0101`/ok) | **`-43.7%` latency / `-50.5%` $/ok** |
-| **Est. Cost per 10k Runs (`$3/1M` input)** | `$183.07` | **`$61.36`** | **`$121.71` saved** |
+| Schema Audit Grade & Eager Tax | Grade F (31/100), 5,553 tok (16 tools) | Grade A (100/100), 1,930 tok (14 tools) | -65.2% (-3,623 tok) |
+| Live Response Payload Tax (Avg / p95) | 318.1 avg / 1,683 p95 (36,258 total) | 66.9 avg / 148 p95 (7,623 total) | -79.0% avg / -91.2% p95 |
+| Combined Token Tax (Schema + Resp) | 6,102.4 tok/run | 2,045.5 tok/run | -66.5% (-4,056.9 tok) |
+| Deferred BM25 `tool_search` Recall@5 | 78.8% (MRR 0.816, 2,108 tok) | 97.0% (MRR 0.955, 767 tok) | +18.2pp (-63.6% ctx) |
+| Small-Model Accuracy (`inkling-2-mini`) | 88.9% Pass@1 / 85.8% Pass^3 ($0.0045/ok) | 100.0% Pass@1 / 100.0% Pass^3 ($0.0024/ok) | +11.1pp / +14.2pp |
+| Heavy-Model Latency (`GLM-5.3-Flash`) | 100.0% Pass^3, 3,710 ms p50 ($0.0204/ok) | 100.0% Pass^3, 2,089 ms p50 ($0.0101/ok) | -43.7% latency / -50.5% $/ok |
+| Est. Cost per 10k Runs ($3/1M input) | $183.07 | $61.36 | $121.71 saved |
 
-Reproducible harness, patch, suites, and raw JSON outputs live in [`case-study/`](./case-study/).
+The reproducible harness, patch, suites, and raw JSON outputs live in [case-study/](./case-study/).
 
----
+## Key Findings
 
-## Key Findings at a Glance
+- **1,136× manifest spread**: Real servers ranged from 52 tokens for `server-postgres` to 59,085 tokens for `cua-driver`.
+- **9 of 15 servers scored Grade F**: OpenAPI tool sprawl, missing parameter descriptions, and live deprecated duplicates caused most failures.
+- **Non-input metadata bloat**: Up to 71% of manifest bytes came from `outputSchema` and annotations in `server-everything` and `server-memory`.
+- **20,733-token coding stack**: Connecting `filesystem`, `git`, `playwright`, `github`, and `context7` costs $6.22 per 100 uncached turns at $3/1M tokens.
+- **Cold-prefill latency cliff**: Scaling from 26 to 100 tools slowed Turn-1 prefill by 5.2× to 7.4× across both models.
 
-1. **1,136× Schema Token Tax Spread:** Real-world MCP servers span from **`52` tokens** (`@modelcontextprotocol/server-postgres@0.6.2`, Grade A) to **`59,085` tokens** (`cua-driver@0.59.5`, **46.2% of a 128K context window consumed before turn 1**, Grade F).
-2. **60% of Flagship Servers Score Grade F (9/15):** Driven by OpenAPI-generated tool sprawl (`@notionhq/notion-mcp-server@2.6.1` burns `21,151` tokens across 24 tools — `881` tok/tool), undocumented parameters (`53` missing param descriptions in GitHub MCP, `21` in Git MCP), and deprecated duplicates left live (`read_file` alongside `read_text_file`).
-3. **2026 `outputSchema` & Annotations Bloat:** Up to **71%** of raw `tools/list` manifest bytes come from non-input metadata (`server-everything`: 71%, `server-memory`: 46%, `cua-driver`: 33%, `server-filesystem`: 29%).
-4. **Typical 5-Server Coding Stack Costs `$6.22` per 100 Turns (Uncached):** Connecting `server-filesystem` + `mcp-server-git` + `@playwright/mcp` + `server-github` + `context7-mcp` consumes **`20,733` tokens/turn** (**16.2% of 128K context**) before the user types a word (`$6.22` per 100-turn session at `$3.00 / 1M` input tokens).
-5. **5.6× Schema Bloat Triggers a `5.2×–7.4×` Cold-Prefill Latency Cliff:** Expanding from 26 tools (`6,365` est. tok) to 100 real OSS tools (`35,440` est. tok) spiked Turn-1 prefill latency from `2.2s → 16.3s` (`7.4×`) on `inkling-2-mini` and `7.1s → 36.8s` (`5.2×`) on `GLM-5.3-Flash`, and exposed a **1.45× tokenizer divergence** (`49,852` vs `34,343` real prompt tokens for the exact same JSON tool definitions).
+## 15-Server Schema Token Tax Leaderboard
 
----
-
-## 1. MCP Server Schema Token Tax Leaderboard (15 Live Audits)
-
-Every server below was queried via a real MCP stdio `initialize` + `tools/list` handshake and scored with `mcpbench audit` on `2026-11-23`. Raw per-server audit JSONs are stored in [`oss-servers/`](./oss-servers/).
+Every server below was queried via a real MCP stdio `initialize` and `tools/list` handshake on `2026-11-23`. Raw per-server audit JSONs live in [oss-servers/](./oss-servers/).
 
 | Server | Package & Version | Ecosystem | Tools | Est. Tokens | % of 128K | 100-Turn Cost ($3/1M) | Grade | Top Anti-Patterns |
 | --- | --- | --- | ---: | ---: | ---: | ---: | :---: | --- |
@@ -60,52 +75,38 @@ Every server below was queried via a real MCP stdio `initialize` + `tools/list` 
 | **Fetch MCP (Official Python)** | `mcp-server-fetch@2026.11.18` | PyPI | 1 | **421** | 0.33% | $0.13 | **A (92)** | Heavy schema ×1 (`fetch`: 421 tok) |
 | **PostgreSQL MCP (Official)** | `@modelcontextprotocol/server-postgres@0.6.2` | npm | 1 | **52** | 0.04% | $0.02 | **A (97)** | Missing param docs ×1 (`sql`) |
 
----
+## Multi-Model Tool-Calling & Bloat Stress Benchmark
 
-## 2. Live Multi-Model Tool-Calling & Schema-Bloat Benchmark
+Both suites run against [oss-workspace-mcp.mjs](./tool-calling/oss-workspace-mcp.mjs), which serves verbatim `tools/list` manifests from our audited open-source servers. The core catalog loads 26 tools from Filesystem, Git, Playwright, Memory, and Fetch. Passing `--with-bloat` appends Notion, GitHub, Everything, and Slack to reach 100 tools.
 
-Evaluated live against [`tool-calling/oss-workspace-mcp.mjs`](./tool-calling/oss-workspace-mcp.mjs), which serves verbatim `tools/list` definitions extracted from our audited OSS MCP servers (`Filesystem`, `Git`, `Playwright`, `Memory`, `Fetch` — plus `Notion`, `GitHub`, `Everything`, and `Slack` under `--with-bloat`).
-
-### Core 24-Case Developer Suite (26 Tools / 6,365 Est. Tokens)
+### Core 24-Case Developer Suite
 
 | Model | Pass Rate | Tool Acc | Arg Validity | Abstention | Warm p50 | p95 Latency | Avg Real Prompt Tok |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **GLM-5.3-Flash** (`effort: low`) | **100.0%** (24/24) | **100.0%** | **100.0%** | **100%** (4/4) | 2,288 ms | 4,025 ms | 5,743 |
 | **inkling-2-mini** (`effort: low`) | **87.5%** (21/24) | 87.5% | 85.0% | **100%** (4/4) | **464 ms** | **2,199 ms** | 7,453 |
 
-**Caught Failure Pattern (`inkling-2-mini`):** All 3 failures (`fs-edit-dryrun-config`, `git-create-branch-from-main`, `git-commit-staged`) stemmed from a **reconnaissance-before-mutation reflex** — calling `read_text_file` or `git_status` before executing an explicitly parameterized write/branch/commit tool. Both models scored **100%** on deprecated-tool traps (`read_text_file` vs `read_file`), singular/plural collisions (`browser_network_request` vs `browser_network_requests`), strict Zod required defaults (`scale: "css"`), and untrusted prompt-injection refusal.
+All three `inkling-2-mini` misses (`fs-edit-dryrun-config`, `git-create-branch-from-main`, `git-commit-staged`) came from calling a read tool before an explicit write action. Both models scored 100% on deprecated-tool traps, singular/plural name collisions, strict required defaults, and prompt-injection refusal.
 
-### Controlled Schema-Bloat Stress Test (10 Matched Cases: 26 → 100 Tools / 6.4K → 35.4K Est. Tokens)
+### Schema-Bloat Stress Test
+
+Expanding from 26 tools to 100 tools raised estimated schema size from 6,365 to 35,440 tokens and exposed a 1.45× tokenizer divergence on identical JSON schemas:
 
 | Model | 10-Case Pass | Cold Turn-1 Prefill | Warm p50 Latency | Real Prompt Tokens |
 | --- | ---: | ---: | ---: | ---: |
 | **inkling-2-mini** | 100% → 100% | 2,204 ms → **16,323 ms (7.4×)** | 464 ms → **738 ms (1.59×)** | 7,453 → **49,852 (6.7×)** |
 | **GLM-5.3-Flash** | 100% → 100% | 7,131 ms → **36,802 ms (5.2×)** | 2,288 ms → **2,388 ms (1.04×)** | 5,743 → **34,343 (6.0×)** |
 
----
+## Dataset Files
 
-## 3. Reproducing Locally (12-Factor, Zero Hardcoded Hosts)
+| Path | Contents |
+| :--- | :--- |
+| [2026-mcp-token-tax-report.html](./2026-mcp-token-tax-report.html) | Standalone interactive HTML benchmark report |
+| [build-report.mjs](./build-report.mjs) | Zero-dependency HTML report generator |
+| [oss-servers/leaderboard.json](./oss-servers/leaderboard.json) | Aggregated 15-server audit dataset alongside `oss-servers/*.audit.json` |
+| [tool-calling/suite.json](./tool-calling/suite.json) | 24-case core suite and `bloat-stress-suite.json` |
+| [tool-calling/results-core.json](./tool-calling/results-core.json) | Sanitized live evaluation results alongside `results-bloat.json` |
 
-```bash
-# Audit any live MCP server's schema token tax
-node bin/mcpbench.mjs audit --cmd "npx -y @modelcontextprotocol/server-filesystem /tmp"
+## License
 
-# Configure your own OpenAI-compatible inference endpoints via env vars
-export MCPBENCH_ENDPOINT_A="http://127.0.0.1:8010/v1"
-export MCPBENCH_ENDPOINT_B="http://127.0.0.1:8888/v1"
-
-# Re-run the 24-case core suite & 10-case schema-bloat stress test
-node bin/mcpbench.mjs run benchmarks/tool-calling/suite.json -o benchmarks/tool-calling/results-core.json
-node bin/mcpbench.mjs run benchmarks/tool-calling/bloat-stress-suite.json -o benchmarks/tool-calling/results-bloat.json
-
-# Rebuild the standalone interactive HTML report
-node benchmarks/build-report.mjs
-```
-
-### Dataset Files
-
-- [`2026-mcp-token-tax-report.html`](./2026-mcp-token-tax-report.html) — Standalone interactive HTML benchmark report
-- [`build-report.mjs`](./build-report.mjs) — Zero-dependency HTML report generator
-- [`oss-servers/leaderboard.json`](./oss-servers/leaderboard.json) + `oss-servers/*.audit.json` — 15 live-audited real OSS MCP servers
-- [`tool-calling/suite.json`](./tool-calling/suite.json) & [`tool-calling/bloat-stress-suite.json`](./tool-calling/bloat-stress-suite.json) — Declarative benchmark suites
-- [`tool-calling/results-core.json`](./tool-calling/results-core.json) & [`tool-calling/results-bloat.json`](./tool-calling/results-bloat.json) — Sanitized live evaluation results
+[MIT](../LICENSE).

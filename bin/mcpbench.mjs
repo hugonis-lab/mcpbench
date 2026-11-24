@@ -321,15 +321,17 @@ async function cmdCompare(positional, flags) {
     console.log(formatCompareTerminal(comparison, { color: USE_COLOR }));
   }
 
+  const logNotice = flags.json ? console.error : console.log;
+
   if (typeof flags.out === "string") {
     await writeFile(path.resolve(flags.out), JSON.stringify(comparison, null, 2) + "\n", "utf8");
-    console.log(`  Wrote comparison JSON → ${flags.out}`);
+    logNotice(`  Wrote comparison JSON → ${flags.out}`);
   }
 
   if (typeof flags.report === "string") {
     const html = generateCompareHtmlReport(comparison);
     await writeFile(path.resolve(flags.report), html, "utf8");
-    console.log(`  Wrote Executive Diff HTML → ${flags.report} (${Buffer.byteLength(html, "utf8").toLocaleString()} bytes)`);
+    logNotice(`  Wrote Executive Diff HTML → ${flags.report} (${Buffer.byteLength(html, "utf8").toLocaleString()} bytes)`);
   }
 
   if (flags["fail-on-regression"] && comparison.hasRegression) {

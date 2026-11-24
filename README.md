@@ -1,12 +1,12 @@
 # mcpbench
 
-Measure MCP schema bloat and live `tools/call` response token tax before you ship. It also scores deferred `tool_search` recall and multi-step `Pass^k` reliability.
+Measure MCP schema bloat and live `tools/call` response token tax before you ship. Score deferred `tool_search` recall and multi-step `Pass^k` reliability across models.
 
-Built by [Hugonis](https://hugonis.me/benchmarks/) on Node.js 22 with zero runtime npm dependencies and a pure MIT license.
+Maintained by [Hugonis](https://hugonis.me/benchmarks/) under the MIT license.
 
 ## Installation
 
-Requires Node.js 22 or newer with zero runtime dependencies. Run from a local checkout today, or via `npx` once published to npm:
+Requires Node.js 22 or newer with zero runtime npm dependencies. Use a local checkout today; `npx mcpbench` works once published to npm:
 
 ```bash
 # Local checkout (works right now)
@@ -19,7 +19,7 @@ npx mcpbench audit --cmd "npx -y @modelcontextprotocol/server-filesystem /tmp"
 
 ## Quick Start
 
-Audit any stdio or Streamable HTTP MCP server for eager schema tax (`A`–`F`) and deferred BM25 `tool_search` recall with zero API keys:
+Audit any stdio or Streamable HTTP MCP server with zero API keys. The audit grades eager schema tax (`A`–`F`) and deferred BM25 `tool_search` recall:
 
 ```bash
 mcpbench audit --cmd "node examples/demo-ops-mcp.mjs"
@@ -42,7 +42,15 @@ mcpbench run examples/ops-suite.json \
   --report examples/sample-report.html
 ```
 
-Compare two runs into a zero-CDN dark/light diff report, generate adversarial stress cases, and gate CI on regressions:
+Sample summary output:
+
+```text
+  Schema Token Tax      : 1,893 tok (Grade B, 10 tools)
+  Response Payload Tax  : 67.4 avg / 142 p95 / 2,426 total tok (36 calls)
+  Deferred tool_search  : Recall@3 100% | Recall@5 100% | MRR 1
+```
+
+Compare two runs into a self-contained HTML diff report, generate adversarial stress cases, and gate CI on regressions:
 
 ```bash
 mcpbench compare before.json after.json --report diff.html
@@ -61,9 +69,21 @@ mcpbench diff base.json head.json --fail-on-regression --format markdown
 | `mcpbench diff` | Prints terminal or Markdown PR tables and exits `1` on pass-rate or schema-bloat regressions |
 | `mcpbench report` | Builds a standalone interactive HTML matrix report with a clickable tool-call inspector |
 
+## Configuration
+
+All endpoints, model IDs, and provider keys follow 12-Factor environment configuration. Copy [`.env.example`](.env.example) to `.env` or export variables in your shell:
+
+| Variable | Purpose |
+| :--- | :--- |
+| `MCPBENCH_MODEL_A_URL`, `MCPBENCH_MODEL_A` | OpenAI-compatible base URL and model ID for slot A in `examples/ops-suite.json` |
+| `MCPBENCH_MODEL_B_URL`, `MCPBENCH_MODEL_B` | OpenAI-compatible base URL and model ID for slot B in `examples/ops-suite.json` |
+| `OPENAI_API_KEY`, `OPENAI_BASE_URL` | Hosted OpenAI credentials and optional custom base URL override |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL` | Hosted Anthropic credentials and optional custom base URL override |
+| `XDG_CONFIG_HOME`, `NO_COLOR` | Portable config directory override and plain-text terminal output toggle |
+
 ## Before vs After Case Study
 
-We forked the official Grade-F `@modelcontextprotocol/server-filesystem@2.4.0` server locally ([patch](benchmarks/case-study/server-filesystem-opt.patch)) and kept full path-sandbox and `--read-only` parity. We stripped non-input `outputSchema` bloat, removed deprecated `read_file`, merged `list_directory_with_sizes`, dropped duplicated `structuredContent` payloads, and compacted tree output. Live `k=3` evaluations across 12 cases (4 multi-step trajectories, 7 single-step tasks, 1 prompt-injection abstention) produced:
+A local fork of Grade-F `@modelcontextprotocol/server-filesystem@2.4.0` ([patch](benchmarks/case-study/server-filesystem-opt.patch)) keeps full path-sandbox and `--read-only` parity. The patch strips non-input `outputSchema` bloat, removes deprecated `read_file`, and drops duplicate `structuredContent`. Live `k=3` evaluation across 12 cases:
 
 | Metric | Before (Stock v2.4.0) | After (Optimized) | Delta |
 | :--- | ---: | ---: | ---: |
@@ -75,36 +95,37 @@ We forked the official Grade-F `@modelcontextprotocol/server-filesystem@2.4.0` s
 | Heavy-Model p50 Latency | 3,710 ms | 2,089 ms | -43.7% |
 | Est. Cost per 10k Runs ($3/1M) | $183.07 | $61.36 | $121.71 saved |
 
-Inspect the interactive trajectory diff report locally at [benchmarks/mcpbench-filesystem-before-after.html](benchmarks/mcpbench-filesystem-before-after.html) or live at [hugonis.me/benchmarks](https://hugonis.me/benchmarks/).
+Inspect the interactive trajectory diff report locally at [benchmarks/mcpbench-filesystem-before-after.html](benchmarks/mcpbench-filesystem-before-after.html) or live on [Hugonis Benchmarks](https://hugonis.me/benchmarks/).
 
 ## 15-Server Token Tax Benchmark
 
-Across 15 popular open-source MCP servers (248 tools across npm, PyPI, and Rust), eager schemas ranged from 52 to 59,085 tokens:
+Live audits across 15 open-source MCP servers (248 tools across npm, PyPI, and Rust):
 
-- **1,136× manifest spread**: `server-postgres` used 52 tokens (Grade A) while `cua-driver` consumed 59,085 tokens (46.2% of a 128K window, Grade F).
-- **Typical 5-server coding stack**: `filesystem`, `git`, `playwright`, `github`, and `context7` together burn 20,733 tokens every turn before turn 1.
-- **Cold-prefill latency cliff**: Growing a catalog from 26 to 100 real OSS tools slowed first-turn prefill by 5.2× to 7.4×.
+- **Widest spread (1,136×)**: `server-postgres` used 52 tokens (Grade A), while `cua-driver` burned 59,085 tokens (Grade F).
+- **Typical 5-server stack**: `filesystem`, `git`, `playwright`, `github`, and `context7` cost 20,733 tokens before turn 1.
+- **Cold-prefill latency cliff**: Scaling from 26 to 100 tools slowed first-turn prefill by 5.2× to 7.4×.
 
 Browse the full dataset in [benchmarks/2026-mcp-token-tax-report.html](benchmarks/2026-mcp-token-tax-report.html) and [benchmarks/README.md](benchmarks/README.md).
 
 ## Programmatic API & Tests
 
-Requires Node.js 22+ from a local checkout or installed package:
+Import the core functions directly from Node.js 22+:
 
 ```js
 import { auditTools, evaluateToolSearch, runSuite, compareRuns } from "mcpbench";
 ```
 
-Run the test suite:
+Run the unit suite and the offline end-to-end CLI smoke benchmark:
 
 ```bash
 npm test
+npm run smoke
 ```
 
-## Paid 48h MCP Audit & PR
+## Services
 
-The CLI is 100% open-source with zero caps. For teams that want [Hugonis](https://hugonis.me/benchmarks/#audit-funnel) to handle optimization directly, we offer a flat **$249 48-hour MCP Audit & PR** billed via Polar.sh. You receive an interactive Before vs After HTML diff report and a drop-in optimization pull request keeping existing tests green, refunded if we miss 48 hours or show no measurable lift.
+For hands-on optimization, [Hugonis](https://hugonis.me/benchmarks/#audit-funnel) offers a flat $249 48-hour MCP Audit & PR via Polar.sh, refunded if no measurable lift appears.
 
 ## License
 
-[MIT](LICENSE). Pure open-source with zero caps on models, cases, trials, or servers.
+[MIT](LICENSE).

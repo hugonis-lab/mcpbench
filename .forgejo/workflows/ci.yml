@@ -49,6 +49,12 @@ jobs:
           node --version
           npm test
 
+      - name: Run automated smoke benchmark
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run smoke
+
       - name: Verify npm package manifest
         shell: bash
         run: |

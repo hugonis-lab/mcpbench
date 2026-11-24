@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { invokeModel } from "../src/providers.mjs";
+import { invokeModel, isLocalEndpoint } from "../src/providers.mjs";
 import { runSuite, sanitizeBaseUrlForReport } from "../src/runner.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -250,4 +250,52 @@ test("sanitizeBaseUrlForReport redacts private/LAN/tailnet hosts and credentials
   assert.equal(sanitizeBaseUrlForReport(privateIp), "[private-local-endpoint]");
   assert.equal(sanitizeBaseUrlForReport(tailnetHost), "[private-local-endpoint]");
   assert.equal(sanitizeBaseUrlForReport(null), null);
+});
+
+test("isLocalEndpoint classifies loopback, RFC1918, CGNAT, and private hosts accurately", () => {
+  assert.equal(isLocalEndpoint("http://127.0.0.1:8010/v1"), true);
+  assert.equal(isLocalEndpoint("http://localhost:8010/v1"), true);
+  assert.equal(isLocalEndpoint("http://[::1]:8010/v1"), true);
+  assert.equal(isLocalEndpoint(["http://", "192", ".168.1.50:8000/v1"].join("")), true);
+  assert.equal(isLocalEndpoint(["http://", "10", ".0.0.5:8000/v1"].join("")), true);
+  assert.equal(isLocalEndpoint(["http://", "100", ".64.0.10:8000/v1"].join("")), true);
+  assert.equal(isLocalEndpoint("https://api.openai.com/v1"), false);
+  assert.equal(isLocalEndpoint("https://api.anthropic.com/v1"), false);
+});
+
+test("invokeModel honors OPENAI_BASE_URL and ANTHROPIC_BASE_URL 12-factor fallbacks", async () => {
+  const hitPaths = [];
+  const server = http.createServer((req, res) => {
+    hitPaths.push(req.url);
+    req.resume();
+    req.on("end", () => {
+      res.writeHead(200, { "content-type": "application/json" });
+      if (req.url.endsWith("/messages")) {
+        res.end(JSON.stringify({ model: "claude-haiku-4", stop_reason: "end_turn", content: [{ type: "text", text: "ok" }], usage: { input_tokens: 10, output_tokens: 5 } }));
+      } else {
+        res.end(JSON.stringify({ model: "gpt-4.1-mini", choices: [{ finish_reason: "stop", message: { role: "assistant", content: "ok" } }], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } }));
+      }
+    });
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const base = `http://127.0.0.1:${port}/v1`;
+
+  try {
+    const oai = await invokeModel(
+      { provider: "openai-compatible", model: "gpt-4.1-mini" },
+      { prompt: "hi", tools: [], env: { OPENAI_BASE_URL: base, OPENAI_API_KEY: "test-key" } }
+    );
+    assert.equal(oai.error, null);
+
+    const ant = await invokeModel(
+      { provider: "anthropic", model: "claude-haiku-4" },
+      { prompt: "hi", tools: [], env: { ANTHROPIC_BASE_URL: base, ANTHROPIC_API_KEY: "test-key" } }
+    );
+    assert.equal(ant.error, null);
+    assert.deepEqual(hitPaths, ["/v1/chat/completions", "/v1/messages"]);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });

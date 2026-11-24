@@ -102,7 +102,7 @@ export function estimateReferenceCostUsd(modelConfig = {}, usage = null) {
   return Number((inCost + outCost).toFixed(6));
 }
 
-function isLocalEndpoint(url) {
+export function isLocalEndpoint(url) {
   if (!url) return false;
   try {
     const parsed = new URL(url);
@@ -111,8 +111,14 @@ function isLocalEndpoint(url) {
       h === "localhost" ||
       h === "127.0.0.1" ||
       h === "::1" ||
+      h === "[::1]" ||
+      /^10\./.test(h) ||
+      /^192\.168\./.test(h) ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(h) ||
+      /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h) ||
       h.endsWith(".local") ||
       h.endsWith(".ts.net") ||
+      h.endsWith(".internal") ||
       !h.includes(".") // local/private single-label hostnames
     );
   } catch {
@@ -269,7 +275,7 @@ function buildAnthropicMessages(prompt, inputMessages = null) {
  * Invoke an OpenAI-compatible Chat Completions endpoint with MCP tools.
  */
 async function invokeOpenAICompatible(modelConfig, { systemPrompt, prompt, messages: inputMessages, tools, timeoutMs, env }) {
-  const baseUrl = (modelConfig.baseUrl || "https://api.openai.com/v1").replace(/\/+$/, "");
+  const baseUrl = (modelConfig.baseUrl || env?.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
   const url = baseUrl.endsWith("/chat/completions") ? baseUrl : `${baseUrl}/chat/completions`;
   const apiKey = resolveApiKey(modelConfig, env);
 
@@ -371,7 +377,7 @@ async function invokeOpenAICompatible(modelConfig, { systemPrompt, prompt, messa
  * Invoke Anthropic Messages API with MCP tools.
  */
 async function invokeAnthropic(modelConfig, { systemPrompt, prompt, messages: inputMessages, tools, timeoutMs, env }) {
-  const baseUrl = (modelConfig.baseUrl || "https://api.anthropic.com/v1").replace(/\/+$/, "");
+  const baseUrl = (modelConfig.baseUrl || env?.ANTHROPIC_BASE_URL || "https://api.anthropic.com/v1").replace(/\/+$/, "");
   const url = baseUrl.endsWith("/messages") ? baseUrl : `${baseUrl}/messages`;
   const apiKey = resolveApiKey(modelConfig, env);
   if (!apiKey) {

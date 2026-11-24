@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 
 export const DEFAULT_WORKSPACE_DIR =
-  process.env.MCPBENCH_FS_WORKSPACE || "/tmp/mcpbench-fs-case-study";
+  process.env.MCPBENCH_FS_WORKSPACE || path.join(os.tmpdir(), "mcpbench-fs-case-study");
 
 // Minimal valid 1x1 PNG (67 bytes) for real binary read_media / read_media_file calls
 const TINY_PNG_BASE64 =

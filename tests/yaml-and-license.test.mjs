@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseYamlLite, interpolateEnv } from "../src/yaml-lite.mjs";
-import { resolveLicense, checkTierLimits, TIER_LIMITS } from "../src/license.mjs";
+import { resolveLicense, checkTierLimits, getLicenseFilePath, TIER_LIMITS } from "../src/license.mjs";
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -73,4 +73,12 @@ test("MIT open-source CLI has zero artificial model, case, or server caps", asyn
   assert.ok(cli.stdout.includes("MIT"));
   assert.ok(cli.stdout.includes("unlimited models"));
   assert.ok(!cli.stdout.includes("free tier limit"));
+});
+
+test("getLicenseFilePath honors XDG_CONFIG_HOME with portable $HOME/.config fallback", () => {
+  const xdgPath = getLicenseFilePath(null, { XDG_CONFIG_HOME: "/var/tmp/custom-xdg" });
+  assert.equal(xdgPath, path.join("/var/tmp/custom-xdg", "mcpbench", "license.json"));
+
+  const fallbackPath = getLicenseFilePath("/var/tmp/sample-home", { XDG_CONFIG_HOME: "/var/tmp/ignored" });
+  assert.equal(fallbackPath, path.join("/var/tmp/sample-home", ".config", "mcpbench", "license.json"));
 });

@@ -41,8 +41,12 @@ export function isValidLicenseKeyFormat(key) {
   return typeof key === "string" && key.trim().length > 0;
 }
 
-export function getLicenseFilePath(homeDir = os.homedir()) {
-  return path.join(homeDir, ".config", "mcpbench", "license.json");
+export function getLicenseFilePath(homeDir = null, env = process.env) {
+  if (!homeDir && env?.XDG_CONFIG_HOME) {
+    return path.join(env.XDG_CONFIG_HOME, "mcpbench", "license.json");
+  }
+  const baseHome = homeDir || os.homedir();
+  return path.join(baseHome, ".config", "mcpbench", "license.json");
 }
 
 /**
