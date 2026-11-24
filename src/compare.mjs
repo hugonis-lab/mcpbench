@@ -819,7 +819,7 @@ export function generateCompareHtmlReport(comparison) {
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
   }
 
   .pill {
@@ -843,14 +843,25 @@ export function generateCompareHtmlReport(comparison) {
     font-weight: 600;
   }
 
+  sup {
+    font-size: 0.72em;
+    line-height: 0;
+    vertical-align: super;
+  }
+
   h1 {
     margin: 0;
-    font-size: 24px;
+    font-size: clamp(19px, 2.5vw, 24px);
     line-height: 1.25;
     font-weight: 750;
     letter-spacing: -0.02em;
     color: var(--text);
-    overflow-wrap: anywhere;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .title-target {
+    display: inline-block;
   }
 
   .subtitle {
@@ -1036,7 +1047,7 @@ export function generateCompareHtmlReport(comparison) {
   /* Case Selector List + Side-by-Side Replay Inspector */
   .replay-layout {
     display: grid;
-    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-columns: 340px minmax(0, 1fr);
     gap: 0;
   }
 
@@ -1045,7 +1056,7 @@ export function generateCompareHtmlReport(comparison) {
     background: var(--card-alt);
     max-height: 680px;
     overflow-y: auto;
-    padding: 12px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -1402,9 +1413,11 @@ export function generateCompareHtmlReport(comparison) {
     padding-top: 12px;
   }
 
-  /* Responsive Breakpoints (1280x800 desktop & 390x844 mobile) */
+  /* Responsive Breakpoints (1280x800 desktop, 768x720 unfolded, 374x844 mobile) */
   @media (max-width: 1080px) {
-    .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .kpi-card:nth-child(-n+3) { grid-column: span 2; }
+    .kpi-card:nth-child(n+4) { grid-column: span 3; }
     .replay-layout { grid-template-columns: 1fr; }
     .case-list {
       border-right: none;
@@ -1414,10 +1427,12 @@ export function generateCompareHtmlReport(comparison) {
     .two-col-grid { grid-template-columns: 1fr; }
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 680px) {
     .wrap { padding: 16px 14px 44px; }
-    h1 { font-size: 20px; }
+    h1 { font-size: 19px; }
     .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .kpi-card:nth-child(-n+3),
+    .kpi-card:nth-child(n+4) { grid-column: auto; }
     .kpi-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .kpi-delta { font-size: 19px; }
     .side-by-side { grid-template-columns: 1fr; }
@@ -1436,7 +1451,7 @@ export function generateCompareHtmlReport(comparison) {
         <span class="pill pill-neutral">Before vs After Executive Diff</span>
       </div>
       <h1>${escapeHtml(beforeLabel)} → ${escapeHtml(afterLabel)}</h1>
-      <p class="subtitle">Real-usage MCP evaluation diff covering schema + live response payload tokens, deferred tool search discoverability, multi-step Pass^k consistency, and small-model economics.</p>
+      <p class="subtitle">Real-usage MCP evaluation diff covering schema + live response payload tokens, deferred tool search discoverability, multi-step Pass<sup>k</sup> consistency, and small-model economics.</p>
     </div>
     <div class="header-actions">
       <button class="btn" id="theme-toggle" type="button" aria-label="Toggle light and dark theme">Light Mode</button>
@@ -1562,7 +1577,7 @@ function renderKpis() {
       sub: "MRR " + k.toolSearchRecallAt5.beforeMrr + " → " + k.toolSearchRecallAt5.afterMrr + " • Deferred " + k.toolSearchRecallAt5.afterDeferredTokens.toLocaleString() + " tok",
     },
     {
-      label: k.multiStepPassPowK.isMultiStep ? "Multi-Step Pass^k" : "Consistency Pass^k",
+      labelHtml: k.multiStepPassPowK.isMultiStep ? "Multi-Step Pass<sup>k</sup>" : "Consistency Pass<sup>k</sup>",
       delta: fmtSigned(k.multiStepPassPowK.deltaPp, "pp"),
       tone: k.multiStepPassPowK.deltaPp > 0 ? "delta-good" : k.multiStepPassPowK.deltaPp < 0 ? "delta-bad" : "delta-neutral",
       compare: k.multiStepPassPowK.before + "% → " + k.multiStepPassPowK.after + "%",
@@ -1590,7 +1605,7 @@ function renderKpis() {
     .map(
       (c) =>
         '<article class="kpi-card">' +
-          '<div class="kpi-label">' + esc(c.label) + "</div>" +
+          '<div class="kpi-label">' + (c.labelHtml || esc(c.label)) + "</div>" +
           '<div class="kpi-delta ' + c.tone + '">' + esc(c.delta) + "</div>" +
           '<div class="kpi-compare">' + esc(c.compare) + "</div>" +
           '<div class="kpi-sub">' + esc(c.sub) + "</div>" +

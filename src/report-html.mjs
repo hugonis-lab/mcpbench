@@ -46,23 +46,23 @@ export function generateHtmlReport(report) {
     --border: #1e2d45;
     --border-strong: #2b3f60;
     --text: #e6edf7;
-    --text-muted: #8ea1bd;
-    --text-dim: #60728f;
+    --text-muted: #b8c7dc;
+    --text-dim: #b0c1d9;
     --accent: #38bdf8;
     --pass-bg: rgba(16, 185, 129, 0.14);
-    --pass-fg: #34d399;
+    --pass-fg: #6ee7b7;
     --pass-bd: rgba(16, 185, 129, 0.38);
     --abstain-bg: rgba(56, 189, 248, 0.14);
-    --abstain-fg: #38bdf8;
+    --abstain-fg: #7dd3fc;
     --abstain-bd: rgba(56, 189, 248, 0.38);
     --partial-bg: rgba(245, 158, 11, 0.15);
-    --partial-fg: #fbbf24;
+    --partial-fg: #fcd34d;
     --partial-bd: rgba(245, 158, 11, 0.4);
-    --wrong-bg: rgba(244, 63, 94, 0.15);
-    --wrong-fg: #fb7185;
+    --wrong-bg: rgba(244, 63, 94, 0.16);
+    --wrong-fg: #ffa3b1;
     --wrong-bd: rgba(244, 63, 94, 0.42);
     --err-bg: rgba(168, 85, 247, 0.16);
-    --err-fg: #c084fc;
+    --err-fg: #d8b4fe;
     --err-bd: rgba(168, 85, 247, 0.4);
     --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -147,12 +147,12 @@ export function generateHtmlReport(report) {
 
   .version-pill {
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--text-muted);
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 999px;
-    padding: 3px 9px;
+    padding: 4px 10px;
   }
 
   h1 {
@@ -189,12 +189,17 @@ export function generateHtmlReport(report) {
 
   .btn {
     appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
     background: var(--bg-card);
     color: var(--text);
     border: 1px solid var(--border-strong);
     border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 12px;
+    padding: 10px 16px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
@@ -216,14 +221,14 @@ export function generateHtmlReport(report) {
     padding: 15px 16px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
   }
 
   .kpi-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     color: var(--text-muted);
   }
 
@@ -336,8 +341,8 @@ export function generateHtmlReport(report) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
   }
-  .mm-label { font-size: 10.5px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; }
-  .mm-val { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--text); }
+  .mm-label { font-size: 11.5px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+  .mm-val { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; color: var(--text); }
 
   /* Section card */
   .panel {
@@ -383,12 +388,17 @@ export function generateHtmlReport(report) {
 
   .filter-btn {
     appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
     border: none;
     background: transparent;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
-    padding: 5px 10px;
+    padding: 0 13px;
     border-radius: 6px;
     cursor: pointer;
     transition: all 0.14s;
@@ -401,13 +411,16 @@ export function generateHtmlReport(report) {
   .toggle-chip {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
     gap: 6px;
-    padding: 6px 10px;
+    padding: 0 13px;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--bg);
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     user-select: none;
@@ -507,6 +520,7 @@ export function generateHtmlReport(report) {
 
   .cell-btn {
     width: 100%;
+    min-height: 48px;
     appearance: none;
     border-radius: 9px;
     padding: 8px 10px;
@@ -514,6 +528,7 @@ export function generateHtmlReport(report) {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 2px;
     transition: transform 0.12s, box-shadow 0.14s, filter 0.14s;
     font-family: var(--mono);
@@ -523,8 +538,8 @@ export function generateHtmlReport(report) {
     box-shadow: 0 0 0 2px #f8fafc, 0 0 18px rgba(56, 189, 248, 0.35);
   }
 
-  .cell-status { font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; }
-  .cell-latency { font-size: 10.5px; opacity: 0.85; }
+  .cell-status { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; }
+  .cell-latency { font-size: 11.5px; }
 
   .st-pass { background: var(--pass-bg); color: var(--pass-fg); border: 1px solid var(--pass-bd); }
   .st-abstained { background: var(--abstain-bg); color: var(--abstain-fg); border: 1px solid var(--abstain-bd); }
@@ -742,8 +757,12 @@ export function generateHtmlReport(report) {
 
   /* Responsive */
   @media (max-width: 1024px) {
-    .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .kpi-card:nth-child(-n+3) { grid-column: span 2; }
+    .kpi-card:nth-child(n+4) { grid-column: span 3; }
     .schema-grid { grid-template-columns: 1fr; }
+    .header-meta { align-items: flex-start; width: 100%; }
+    .meta-line { justify-content: flex-start; }
   }
 
   @media (max-width: 720px) {
@@ -753,6 +772,8 @@ export function generateHtmlReport(report) {
     .meta-line { justify-content: flex-start; gap: 6px; }
     .meta-sep { display: none; }
     .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .kpi-card:nth-child(-n+3),
+    .kpi-card:nth-child(n+4) { grid-column: auto; }
     .kpi-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .kpi-value { font-size: 20px; }
     .kpi-value.kpi-text { font-size: 15px; }

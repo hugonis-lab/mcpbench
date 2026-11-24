@@ -270,24 +270,24 @@ export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport }) {
     --border: #1e2c44;
     --border-strong: #2d4264;
     --text: #e6edf7;
-    --text-2: #a5b6cf;
-    --text-3: #7c90ad;
+    --text-2: #c0cde0;
+    --text-3: #b0c1d9;
     --accent: #38bdf8;
     --accent-2: #818cf8;
     --pass-bg: rgba(16, 185, 129, 0.14);
-    --pass-fg: #34d399;
+    --pass-fg: #6ee7b7;
     --pass-bd: rgba(16, 185, 129, 0.36);
     --info-bg: rgba(56, 189, 248, 0.14);
-    --info-fg: #38bdf8;
+    --info-fg: #7dd3fc;
     --info-bd: rgba(56, 189, 248, 0.36);
     --warn-bg: rgba(245, 158, 11, 0.15);
-    --warn-fg: #fbbf24;
+    --warn-fg: #fcd34d;
     --warn-bd: rgba(245, 158, 11, 0.38);
-    --fail-bg: rgba(244, 63, 94, 0.15);
-    --fail-fg: #fb7185;
-    --fail-bd: rgba(244, 63, 94, 0.4);
+    --fail-bg: rgba(244, 63, 94, 0.16);
+    --fail-fg: #ffa3b1;
+    --fail-bd: rgba(244, 63, 94, 0.44);
     --err-bg: rgba(168, 85, 247, 0.16);
-    --err-fg: #c084fc;
+    --err-fg: #d8b4fe;
     --err-bd: rgba(168, 85, 247, 0.4);
     --mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -416,13 +416,14 @@ export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport }) {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 36px;
-    padding: 7px 14px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 16px;
     border-radius: 8px;
     border: 1px solid var(--border-strong);
     background: var(--bg-2);
     color: var(--text);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
@@ -441,15 +442,18 @@ export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport }) {
   .jump-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 22px;
+    gap: 10px;
+    margin-bottom: 24px;
   }
   .jump-link {
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--text-2);
     text-decoration: none;
-    padding: 5px 11px;
+    padding: 0 14px;
     border-radius: 999px;
     background: var(--bg-1);
     border: 1px solid var(--border);
@@ -461,26 +465,26 @@ export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport }) {
   .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 14px;
+    margin-bottom: 24px;
   }
 
   .kpi-card {
     background: var(--bg-2);
     border: 1px solid var(--border);
     border-radius: var(--r-lg);
-    padding: 16px 18px;
+    padding: 18px 18px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
     min-width: 0;
   }
 
   .kpi-eyebrow {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     color: var(--text-3);
     display: flex;
     align-items: center;
@@ -506,7 +510,8 @@ export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport }) {
   .kpi-sub {
     font-size: 12.5px;
     color: var(--text-2);
-    line-height: 1.4;
+    line-height: 1.5;
+    margin-top: 2px;
   }
 
   .kpi-sub code {
@@ -611,10 +616,10 @@ export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport }) {
     color: var(--text);
     border: 1px solid var(--border-strong);
     border-radius: 8px;
-    padding: 7px 11px;
-    font-size: 12.5px;
-    min-width: 190px;
-    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 13px;
+    min-width: 245px;
+    min-height: 44px;
     outline: none;
   }
   .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18); }
@@ -631,12 +636,17 @@ export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport }) {
 
   .seg-btn {
     appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
     border: none;
     background: transparent;
     color: var(--text-2);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
-    padding: 6px 10px;
+    padding: 0 12px;
     border-radius: 6px;
     cursor: pointer;
     transition: background 0.12s, color 0.12s;
@@ -649,13 +659,14 @@ export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport }) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 34px;
-    padding: 5px 11px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 13px;
     border-radius: 8px;
     border: 1px solid var(--border-strong);
     background: var(--bg);
     color: var(--text-2);
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
   }
@@ -1168,16 +1179,20 @@ export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport }) {
     top: 12px;
     right: 12px;
     appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: var(--bg-2);
     color: var(--text);
     border: 1px solid var(--border-strong);
     border-radius: 7px;
-    padding: 6px 12px;
+    padding: 8px 14px;
     font-family: var(--mono);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    min-height: 32px;
+    min-height: 44px;
+    min-width: 44px;
     transition: background 0.12s, border-color 0.12s;
   }
   .copy-btn:hover { background: var(--bg-3); border-color: var(--accent); }
@@ -1258,13 +1273,13 @@ export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport }) {
   <!-- Headline KPIs -->
   <section class="kpi-grid" aria-label="Headline benchmark metrics">
     <article class="kpi-card">
-      <div class="kpi-eyebrow"><span>Highest Token Tax</span><span class="grade-pill grade-F" style="min-width:auto;padding:2px 6px;font-size:10px;">Grade F</span></div>
+      <div class="kpi-eyebrow"><span>Highest Token Tax</span><span class="grade-pill grade-F" style="min-width:auto;padding:3px 8px;font-size:11.5px;">Grade F</span></div>
       <div class="kpi-val danger">${cs.highestServer.estimatedTokens.toLocaleString()} tok</div>
       <div class="kpi-sub"><code>${escapeHtml(cs.highestServer.package)}@${escapeHtml(cs.highestServer.version)}</code> · ${cs.highestServer.toolCount} tools · <strong>${cs.highestServer.contextPct128k}%</strong> of 128K ctx before turn 1</div>
     </article>
 
     <article class="kpi-card">
-      <div class="kpi-eyebrow"><span>Lowest Token Tax</span><span class="grade-pill grade-A" style="min-width:auto;padding:2px 6px;font-size:10px;">Grade A</span></div>
+      <div class="kpi-eyebrow"><span>Lowest Token Tax</span><span class="grade-pill grade-A" style="min-width:auto;padding:3px 8px;font-size:11.5px;">Grade A</span></div>
       <div class="kpi-val good">${cs.lowestServer.estimatedTokens.toLocaleString()} tok</div>
       <div class="kpi-sub"><code>${escapeHtml(cs.lowestServer.package)}@${escapeHtml(cs.lowestServer.version)}</code> · <strong>${cs.maxToMinRatio.toLocaleString()}× leaner</strong> (${cs.lowestServer.contextPct128k}% of 128K)</div>
     </article>
