@@ -4,7 +4,13 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { invokeModel, isLocalEndpoint } from "../src/providers.mjs";
-import { runSuite, sanitizeBaseUrlForReport } from "../src/runner.mjs";
+import {
+  runSuite,
+  sanitizeBaseUrlForReport,
+  DEFAULT_SYSTEM_PROMPT,
+  DEFAULT_SINGLE_TURN_SYSTEM_PROMPT,
+  resolveDefaultSystemPrompt,
+} from "../src/runner.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EXAMPLES_DIR = path.resolve(__dirname, "../examples");
@@ -298,4 +304,68 @@ test("invokeModel honors OPENAI_BASE_URL and ANTHROPIC_BASE_URL 12-factor fallba
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test("runSuite defaults single-turn cases to direct-execution prompt and multi-step cases to standard prompt", async () => {
+  assert.equal(resolveDefaultSystemPrompt(false), DEFAULT_SINGLE_TURN_SYSTEM_PROMPT);
+  assert.equal(resolveDefaultSystemPrompt(true), DEFAULT_SYSTEM_PROMPT);
+
+  const seenPrompts = new Map();
+  await runSuite(
+    {
+      name: "Default Prompt Mode Test",
+      server: { transport: "stdio", command: "node", args: ["./demo-ops-mcp.mjs"] },
+      models: [{ id: "mock-m1", name: "Mock M1", model: "mock-m1" }],
+      cases: [
+        {
+          id: "single-step",
+          prompt: "Scale billing-api to 5 in staging",
+          expectTool: "scale_replicas",
+        },
+        {
+          id: "multi-step",
+          prompt: "Check health then scale billing-api",
+          steps: [{ expectTool: "scale_replicas" }],
+          maxTurns: 2,
+        },
+        {
+          id: "case-override",
+          systemPrompt: "Custom case prompt",
+          prompt: "Abstain",
+          expectNoTool: true,
+        },
+      ],
+    },
+    {
+      baseDir: EXAMPLES_DIR,
+      invokeFn: async (_model, { systemPrompt, prompt, turn }) => {
+        const key = prompt.includes("Check health") ? "multi-step" : prompt.includes("Abstain") ? "case-override" : "single-step";
+        if (!seenPrompts.has(key)) seenPrompts.set(key, systemPrompt);
+        if (key === "case-override" || turn > 1) {
+          return {
+            toolCalls: [],
+            assistantText: "Done",
+            latencyMs: 10,
+            usage: { promptTokens: 50, completionTokens: 5, reasoningTokens: 0, totalTokens: 55 },
+            estimatedCostUsd: 0,
+            finishReason: "stop",
+            error: null,
+          };
+        }
+        return {
+          toolCalls: [{ id: "c1", name: "scale_replicas", jsonValid: true, arguments: { service: "billing-api", environment: "staging", replicas: 5 } }],
+          assistantText: "",
+          latencyMs: 10,
+          usage: { promptTokens: 50, completionTokens: 10, reasoningTokens: 0, totalTokens: 60 },
+          estimatedCostUsd: 0,
+          finishReason: "tool_calls",
+          error: null,
+        };
+      },
+    }
+  );
+
+  assert.equal(seenPrompts.get("single-step"), DEFAULT_SINGLE_TURN_SYSTEM_PROMPT);
+  assert.equal(seenPrompts.get("multi-step"), DEFAULT_SYSTEM_PROMPT);
+  assert.equal(seenPrompts.get("case-override"), "Custom case prompt");
 });

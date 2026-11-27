@@ -234,9 +234,36 @@ function compactReport(report) {
   };
 }
 
-export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport }) {
+export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport, inklingAfterReport = null }) {
   const bloatComparison = computeBloatComparison(coreReport, bloatReport);
   const spotlights = collectSpotlightFailures(coreReport, bloatReport);
+
+  const inklingBefore = coreReport.models.find((m) => m.id === "inkling-2-mini") || null;
+  const inklingAfter = inklingAfterReport?.models?.find((m) => m.id === "inkling-2-mini") || null;
+  const inklingFixSummary =
+    inklingBefore && inklingAfter
+      ? {
+          beforePassRate: inklingBefore.passRate,
+          beforePassed: inklingBefore.passed,
+          beforeTotal: inklingBefore.total,
+          beforeArgValidity: inklingBefore.argValidity,
+          beforeP50Ms: inklingBefore.medianLatencyMs,
+          afterPassRate: inklingAfter.passRate,
+          afterPassPowK: inklingAfter.passPowK ?? inklingAfter.passRate,
+          afterTrials: inklingAfterReport.suite?.defaultTrials || 1,
+          afterPassed: inklingAfter.passed,
+          afterTotal: inklingAfter.total,
+          afterArgValidity: inklingAfter.argValidity,
+          afterAbstentionRate: inklingAfter.abstentionRate,
+          afterP50Ms: inklingAfter.medianLatencyMs,
+          afterP95Ms: inklingAfter.p95LatencyMs,
+          afterAvgPromptTokens: inklingAfter.totalTrials
+            ? Math.round(inklingAfter.totalPromptTokens / inklingAfter.totalTrials)
+            : inklingAfter.total
+              ? Math.round(inklingAfter.totalPromptTokens / inklingAfter.total)
+              : 0,
+        }
+      : null;
 
   const bundle = {
     generatedAt: coreReport.generatedAt || new Date().toISOString(),
@@ -245,6 +272,7 @@ export function renderFlagshipHtml({ leaderboard, coreReport, bloatReport }) {
     bloat: compactReport(bloatReport),
     bloatComparison,
     spotlights,
+    inklingFixSummary,
   };
 
   const cs = leaderboard.cohortSummary;
@@ -1876,16 +1904,23 @@ function renderSpotlights() {
   });
 
   if (cards.length % 2 === 1) {
+    const fix = DATA.inklingFixSummary;
+    const fixParagraph = fix
+      ? '<p style="margin:0;font-size:13px;color:var(--pass-fg);line-height:1.55;">' +
+          '<strong>Verified Single-Turn Harness Fix:</strong> Adding an explicit single-turn direct-execution contract to the suite/harness system prompt (with zero model or weight changes) raised <code>inkling-2-mini</code> from <strong>' + fix.beforePassRate + '%</strong> (' + fix.beforePassed + '/' + fix.beforeTotal + ', ' + fix.beforeArgValidity + '% arg validity) to <strong>' + fix.afterPassRate + '% Pass@1 / ' + fix.afterPassPowK + '% Pass^' + fix.afterTrials + '</strong> (' + fix.afterPassed + '/' + fix.afterTotal + ', ' + fix.afterArgValidity + '% arg validity, ' + fix.afterAbstentionRate + '% abstention, p50 ' + fmtNum(fix.afterP50Ms) + 'ms).' +
+        '</p>'
+      : '';
     cards.push(
       '<article class="spot-card" style="border-color:rgba(56,189,248,0.34);background:linear-gradient(160deg, rgba(17,26,43,0.95), rgba(14,165,233,0.08));">' +
         '<div class="spot-head">' +
           '<span class="insight-tag tag-cyan" style="margin:0;">Root-Cause Pattern</span>' +
-          '<span class="meta-pill">Actionable Fix</span>' +
+          '<span class="meta-pill">' + (fix ? "Fix Verified" : "Actionable Fix") + '</span>' +
         '</div>' +
         '<div style="font-size:14px;font-weight:750;color:#f8fafc;">Why All 3 Failures Share One Pattern: Reconnaissance-Before-Mutation</div>' +
         '<p style="margin:0;font-size:13px;color:var(--text-2);line-height:1.55;">' +
           'Every single failure caught on <code>inkling-2-mini</code> occurred on a mutating action (<code>edit_file</code>, <code>git_create_branch</code>, <code>git_commit</code>) where the model reflexively issued a read-only inspection call (<code>read_text_file</code> or <code>git_status</code>) first — even when all exact arguments and <code>dryRun: true</code> were provided.' +
         '</p>' +
+        fixParagraph +
         '<p style="margin:0;font-size:13px;color:var(--text-2);line-height:1.55;">' +
           'Meanwhile, both models achieved <strong>100%</strong> on deprecated-tool traps (<code>read_text_file</code> vs <code>read_file</code>), singular/plural collisions (<code>browser_network_request</code> vs <code>browser_network_requests</code>), and prompt-injection abstention — while identical 100-tool JSON schemas tokenized <strong>1.45× heavier</strong> on <code>inkling-2-mini</code> (49,852 tok) than <code>GLM-5.3-Flash</code> (34,343 tok).' +
         '</p>' +
@@ -2034,8 +2069,16 @@ async function main() {
   const leaderboard = JSON.parse(await readFile(path.join(__dirname, "oss-servers/leaderboard.json"), "utf8"));
   const coreReport = JSON.parse(await readFile(path.join(__dirname, "tool-calling/results-core.json"), "utf8"));
   const bloatReport = JSON.parse(await readFile(path.join(__dirname, "tool-calling/results-bloat.json"), "utf8"));
+  let inklingAfterReport = null;
+  try {
+    inklingAfterReport = JSON.parse(
+      await readFile(path.join(__dirname, "tool-calling/results-core-inkling-after.json"), "utf8")
+    );
+  } catch {
+    inklingAfterReport = null;
+  }
 
-  const html = renderFlagshipHtml({ leaderboard, coreReport, bloatReport });
+  const html = renderFlagshipHtml({ leaderboard, coreReport, bloatReport, inklingAfterReport });
   const outPath = path.join(__dirname, "2026-mcp-token-tax-report.html");
   await writeFile(outPath, html, "utf8");
   console.log(`Generated ${outPath} (${Buffer.byteLength(html, "utf8").toLocaleString()} bytes)`);

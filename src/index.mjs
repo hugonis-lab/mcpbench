@@ -50,6 +50,9 @@ export {
 export { generateHtmlReport } from "./report-html.mjs";
 
 export {
+  DEFAULT_SYSTEM_PROMPT,
+  DEFAULT_SINGLE_TURN_SYSTEM_PROMPT,
+  resolveDefaultSystemPrompt,
   sanitizeBaseUrlForReport,
   runSuite,
 } from "./runner.mjs";

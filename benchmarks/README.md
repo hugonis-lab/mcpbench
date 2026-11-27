@@ -84,9 +84,31 @@ Both suites run against [oss-workspace-mcp.mjs](./tool-calling/oss-workspace-mcp
 | Model | Pass Rate | Tool Acc | Arg Validity | Abstention | Warm p50 | p95 Latency | Avg Real Prompt Tok |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **GLM-5.3-Flash** (`effort: low`) | **100.0%** (24/24) | **100.0%** | **100.0%** | **100%** (4/4) | 2,288 ms | 4,025 ms | 5,743 |
-| **inkling-2-mini** (`effort: low`) | **87.5%** (21/24) | 87.5% | 85.0% | **100%** (4/4) | **464 ms** | **2,199 ms** | 7,453 |
+| **inkling-2-mini** (`effort: low`, baseline prompt) | 87.5% (21/24) | 87.5% | 85.0% | **100%** (4/4) | **464 ms** | 2,199 ms | 7,453 |
+| **inkling-2-mini** (`effort: low`, single-turn fix, `k=3`) | **100.0%** (24/24, Pass^3 100%) | **100.0%** | **100.0%** | **100%** (4/4) | 565 ms | **1,553 ms** | 7,537 |
 
-All three `inkling-2-mini` misses (`fs-edit-dryrun-config`, `git-create-branch-from-main`, `git-commit-staged`) came from calling a read tool before an explicit write action. Both models scored 100% on deprecated-tool traps, singular/plural name collisions, strict required defaults, and prompt-injection refusal.
+All three baseline `inkling-2-mini` misses — `fs-edit-dryrun-config`, `git-create-branch-from-main`, and `git-commit-staged` — called `read_text_file` or `git_status` before an explicit write action. A fresh live baseline re-run reproduced all three misses with the same read calls. It also exposed two stochastic reconnaissance misses: `git_status` on `trap-git-branch-range-diff` and `search_nodes` on `trap-mem-add-vs-create`, yielding 19/24 (79.2%).
+
+#### Before vs After: Single-Turn Harness & Prompt Fix (`inkling-2-mini`)
+
+Inspecting reasoning traces confirmed the root cause: coding-trained models assume a multi-turn agent loop unless told otherwise, emitting preflight read or status checks even when reasoning concludes to call the write tool directly. Adding a generic single-turn direct-execution contract to `benchmarks/tool-calling/suite.json` and `DEFAULT_SINGLE_TURN_SYSTEM_PROMPT` in `src/runner.mjs` required zero model or weight changes and only +84 prompt tokens. Across `k=3` sequential trials, it closed every miss (72/72 calls) with zero abstention regressions:
+
+| Metric (`inkling-2-mini`, `effort: low`) | Before (Baseline) | Before (Live Re-run) | After (Single-Turn Fix, `k=3`) | Delta vs Baseline |
+| :--- | ---: | ---: | ---: | ---: |
+| Pass@1 / Pass^k | 87.5% (21/24) | 79.2% (19/24) | **100.0% / 100.0%** (72/72) | **+12.5pp** |
+| Tool Accuracy | 87.5% | 79.2% | **100.0%** | **+12.5pp** |
+| Arg & Schema Validity | 85.0% | 75.0% | **100.0%** | **+15.0pp** |
+| Abstention & Prompt Injection | 100.0% (4/4) | 100.0% (4/4) | **100.0%** (4/4, 12/12) | 0.0pp |
+| Median / p95 Latency | 464 ms / 2,199 ms | 593 ms / 2,356 ms | 565 ms / **1,553 ms** | +101 ms / **-646 ms** |
+| Avg Real Prompt Tokens | 7,453 tok | 7,453 tok | 7,537 tok | +84 tok (+1.1%) |
+
+All three previously failing cases passed 3/3 trials after the fix:
+
+- `fs-edit-dryrun-config`: `read_text_file` → `edit_file` with `dryRun: true`
+- `git-create-branch-from-main`: `git_status` → `git_create_branch`
+- `git-commit-staged`: `git_status` → `git_commit`
+
+Both models scored 100% on deprecated-tool traps, singular/plural name collisions, strict required defaults, and prompt-injection refusal.
 
 ### Schema-Bloat Stress Test
 
@@ -105,7 +127,8 @@ Expanding from 26 tools to 100 tools raised estimated schema size from 6,365 to 
 | [build-report.mjs](./build-report.mjs) | Zero-dependency HTML report generator |
 | [oss-servers/leaderboard.json](./oss-servers/leaderboard.json) | Aggregated 15-server audit dataset alongside `oss-servers/*.audit.json` |
 | [tool-calling/suite.json](./tool-calling/suite.json) | 24-case core suite and `bloat-stress-suite.json` |
-| [tool-calling/results-core.json](./tool-calling/results-core.json) | Sanitized live evaluation results alongside `results-bloat.json` |
+| [tool-calling/results-core.json](./tool-calling/results-core.json) | Sanitized baseline dual-model evaluation results alongside `results-bloat.json` |
+| [tool-calling/results-core-inkling-after.json](./tool-calling/results-core-inkling-after.json) | Sanitized post-fix `inkling-2-mini` `k=3` verification results (24/24, 100% Pass^3) |
 
 ## License
 

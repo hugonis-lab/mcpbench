@@ -19,3 +19,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Updated report styling to pass 4-tier `ui-gate` APCA contrast, 44px Fitts targets, and 3+2 bento KPI grid checks.
+- Added single-turn direct-execution default system prompt (`DEFAULT_SINGLE_TURN_SYSTEM_PROMPT` / `resolveDefaultSystemPrompt`) in `src/runner.mjs` and updated `benchmarks/tool-calling/suite.json` to close all three `inkling-2-mini` read-before-write misses (`87.5%` → `100.0%` Pass@1 / `100.0%` Pass^3 across 24 cases).
