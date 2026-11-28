@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "mcpbench-latency-baseline/v1",
+  "description": "Checked-in latency and throughput baselines with explicit CI regression budgets and tolerances for mcpbench committed artifacts, live harness replay, and offline CLI smoke benchmark.",
+  "artifactTolerancePct": 10,
+  "artifacts": {
+    "resultsCore": {
+      "file": "benchmarks/tool-calling/results-core.json",
+      "cases": 24,
+      "trialsPerCase": 1,
+      "models": {
+        "inkling-2-mini": {
+          "medianLatencyMs": 464,
+          "p95LatencyMs": 2199,
+          "meanLatencyMs": 627.5,
+          "throughputCasesPerSec": 1.594,
+          "completionTokPerSec": 140.2
+        },
+        "glm-5.3-flash": {
+          "medianLatencyMs": 2288,
+          "p95LatencyMs": 4025,
+          "meanLatencyMs": 2798.6,
+          "throughputCasesPerSec": 0.357,
+          "completionTokPerSec": 12.9
+        }
+      }
+    },
+    "resultsCoreInklingAfter": {
+      "file": "benchmarks/tool-calling/results-core-inkling-after.json",
+      "cases": 24,
+      "trialsPerCase": 3,
+      "models": {
+        "inkling-2-mini": {
+          "medianLatencyMs": 565,
+          "p95LatencyMs": 1553,
+          "meanLatencyMs": 671.3,
+          "throughputTrialsPerSec": 1.49,
+          "completionTokPerSec": 161.6
+        }
+      },
+      "deltaVsBefore": {
+        "inkling-2-mini": {
+          "measuredMedianDeltaMs": 101,
+          "measuredMedianDeltaPct": 21.8,
+          "maxMedianGrowthMs": 120,
+          "maxMedianGrowthPct": 25,
+          "maxP95DeltaMs": 0
+        }
+      }
+    },
+    "caseStudy": {
+      "beforeFile": "benchmarks/case-study/results-before.json",
+      "afterFile": "benchmarks/case-study/results-after.json",
+      "cases": 12,
+      "trialsPerCase": 3,
+      "models": {
+        "inkling-2-mini": {
+          "beforeMedianLatencyMs": 488,
+          "afterMedianLatencyMs": 509,
+          "afterP95LatencyMs": 2823,
+          "afterMeanLatencyMs": 1056.0,
+          "afterThroughputTrialsPerSec": 0.947,
+          "maxMedianGrowthPct": 10
+        },
+        "glm-5.3-flash": {
+          "beforeMedianLatencyMs": 3710,
+          "afterMedianLatencyMs": 2089,
+          "afterP95LatencyMs": 8696,
+          "afterMeanLatencyMs": 3795.3,
+          "afterThroughputTrialsPerSec": 0.263,
+          "minMedianReductionPct": 35
+        }
+      }
+    }
+  },
+  "harness": {
+    "replaySuite": {
+      "description": "Combined wall-clock budget for 2 x 24-case k=3 (144 trials) live stdio MCP replay runs in tests/benchmark-regression.test.mjs",
+      "totalTrials": 144,
+      "measuredWallMs": 225,
+      "budgetWallMs": 1200,
+      "tolerancePct": 20,
+      "minThroughputTrialsPerSec": 100,
+      "envOverride": "MCPBENCH_REPLAY_MAX_MS"
+    },
+    "smokeBenchmark": {
+      "description": "Offline loopback end-to-end CLI pipeline (audit -> stress -> run k=2 -> compare -> diff -> report -> license) in scripts/smoke-benchmark.mjs",
+      "measuredWallMs": 600,
+      "budgetWallMs": 2000,
+      "tolerancePct": 20,
+      "maxLoopbackModelMedianMs": 500,
+      "envOverride": "MCPBENCH_SMOKE_MAX_MS"
+    }
+  }
+}

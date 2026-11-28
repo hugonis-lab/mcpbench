@@ -249,4 +249,19 @@ test("diffRuns catches per-model regressions when overall pass rate is flat and 
   const noTokenGate = diffRuns(base, cleanHead, { maxTokenGrowth: null });
   assert.equal(noTokenGate.hasRegression, false);
   assert.equal(noTokenGate.overall.tokenDelta, 1000);
+
+  // Latency regression gate flags median latency growth exceeding pct or ms budgets
+  const slowHead = {
+    ...base,
+    models: [
+      { id: "m1", name: "Model 1", passRate: 50, toolAccuracy: 50, medianLatencyMs: 260 },
+      { id: "m2", name: "Model 2", passRate: 100, toolAccuracy: 100, medianLatencyMs: 300 },
+    ],
+  };
+  const latGate = diffRuns(base, slowHead, { maxLatencyGrowthPct: 20, maxLatencyGrowthMs: 50 });
+  assert.equal(latGate.hasRegression, true);
+  assert.equal(latGate.modelDiffs[0].latencyDeltaMs, 60);
+  assert.equal(latGate.modelDiffs[0].latencyDeltaPct, 30);
+  assert.ok(latGate.reasons.some((r) => r.includes('Model "Model 1" median latency regressed by +30%')));
+  assert.ok(latGate.reasons.some((r) => r.includes('Model "Model 1" median latency grew by +60ms')));
 });

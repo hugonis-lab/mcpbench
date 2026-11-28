@@ -367,6 +367,30 @@ test("CLI `mcpbench compare before.json after.json --report diff.html` writes re
       exitCode = err.code;
     }
     assert.equal(exitCode, 1);
+
+    // Latency-only regression triggers exit code 1 when --max-latency-growth-pct / --max-latency-growth-ms is set
+    const slowAfter = structuredClone(after);
+    slowAfter.models[0].medianLatencyMs = 1500; // 920ms -> 1500ms (+63%, +580ms)
+    const slowAfterPath = path.join(tmpDir, "slow-after.json");
+    await writeFile(slowAfterPath, JSON.stringify(slowAfter), "utf8");
+
+    let latExitCode = 0;
+    try {
+      await execFileAsync("node", [
+        CLI_BIN,
+        "compare",
+        beforePath,
+        slowAfterPath,
+        "--fail-on-regression",
+        "--max-latency-growth-pct",
+        "20",
+        "--max-latency-growth-ms",
+        "250",
+      ]);
+    } catch (err) {
+      latExitCode = err.code;
+    }
+    assert.equal(latExitCode, 1);
   } finally {
     await rm(tmpDir, { recursive: true, force: true });
   }

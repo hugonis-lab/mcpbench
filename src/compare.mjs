@@ -291,6 +291,8 @@ export function compareRuns(
     referenceInputPricePer1M = null,
     maxTokenGrowth = 250,
     minPassDelta = 0,
+    maxLatencyGrowthPct = null,
+    maxLatencyGrowthMs = null,
   } = {}
 ) {
   const refRate = Number(
@@ -371,6 +373,10 @@ export function compareRuns(
     const aPow = am.passPowK ?? am.passRate ?? 0;
     const bResp = bm.responsePayload?.avgTokensPerRun ?? 0;
     const aResp = am.responsePayload?.avgTokensPerRun ?? 0;
+    const beforeLatencyMs = bm.medianLatencyMs ?? 0;
+    const afterLatencyMs = am.medianLatencyMs ?? 0;
+    const latencyDeltaMs = afterLatencyMs - beforeLatencyMs;
+    const latencyDeltaPct = beforeLatencyMs > 0 ? round((latencyDeltaMs / beforeLatencyMs) * 100, 1) : 0;
     modelDiffs.push({
       id: am.id,
       label,
@@ -384,9 +390,10 @@ export function compareRuns(
       beforeToolAccuracy: bm.toolAccuracy ?? 0,
       afterToolAccuracy: am.toolAccuracy ?? 0,
       toolAccuracyDelta: round((am.toolAccuracy ?? 0) - (bm.toolAccuracy ?? 0), 1),
-      beforeLatencyMs: bm.medianLatencyMs ?? 0,
-      afterLatencyMs: am.medianLatencyMs ?? 0,
-      latencyDeltaMs: (am.medianLatencyMs ?? 0) - (bm.medianLatencyMs ?? 0),
+      beforeLatencyMs,
+      afterLatencyMs,
+      latencyDeltaMs,
+      latencyDeltaPct,
       beforeResponseTokens: bResp,
       afterResponseTokens: aResp,
       responseTokensDelta: round(aResp - bResp, 1),
@@ -421,6 +428,7 @@ export function compareRuns(
         beforeLatencyMs: 0,
         afterLatencyMs: am.medianLatencyMs ?? 0,
         latencyDeltaMs: am.medianLatencyMs ?? 0,
+        latencyDeltaPct: 0,
         beforeResponseTokens: 0,
         afterResponseTokens: am.responsePayload?.avgTokensPerRun ?? 0,
         responseTokensDelta: am.responsePayload?.avgTokensPerRun ?? 0,
@@ -519,6 +527,22 @@ export function compareRuns(
     reasons.push(
       `Schema token tax grew by +${schemaDiff.tokenDelta} tok (${beforeSchemaTok} → ${afterSchemaTok}, max +${maxTokenGrowth})`
     );
+  }
+  for (const md of modelDiffs) {
+    if (
+      typeof maxLatencyGrowthPct === "number" &&
+      md.beforeLatencyMs > 0 &&
+      md.latencyDeltaPct > maxLatencyGrowthPct
+    ) {
+      reasons.push(
+        `Model "${md.label}" median latency regressed by +${md.latencyDeltaPct}% (${md.beforeLatencyMs}ms → ${md.afterLatencyMs}ms, max +${maxLatencyGrowthPct}%)`
+      );
+    }
+    if (typeof maxLatencyGrowthMs === "number" && md.latencyDeltaMs > maxLatencyGrowthMs) {
+      reasons.push(
+        `Model "${md.label}" median latency grew by +${md.latencyDeltaMs}ms (${md.beforeLatencyMs}ms → ${md.afterLatencyMs}ms, max +${maxLatencyGrowthMs}ms)`
+      );
+    }
   }
 
   return {

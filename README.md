@@ -50,12 +50,12 @@ Sample summary output:
   Deferred tool_search  : Recall@3 100% | Recall@5 100% | MRR 1
 ```
 
-Compare two runs into a self-contained HTML diff report, generate adversarial stress cases, and gate CI on regressions:
+Compare two runs into a self-contained HTML diff report, generate adversarial stress cases, and gate CI on accuracy, token-bloat, or latency regressions:
 
 ```bash
 mcpbench compare before.json after.json --report diff.html
 mcpbench stress examples/ops-suite.json -o stress-suite.json
-mcpbench diff base.json head.json --fail-on-regression --format markdown
+mcpbench diff base.json head.json --fail-on-regression --max-latency-growth-pct 25 --format markdown
 ```
 
 ## Commands
@@ -79,6 +79,7 @@ All endpoints, model IDs, and provider keys follow 12-Factor environment configu
 | `MCPBENCH_MODEL_B_URL`, `MCPBENCH_MODEL_B` | OpenAI-compatible base URL and model ID for slot B in `examples/ops-suite.json` |
 | `OPENAI_API_KEY`, `OPENAI_BASE_URL` | Hosted OpenAI credentials and optional custom base URL override |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL` | Hosted Anthropic credentials and optional custom base URL override |
+| `MCPBENCH_SMOKE_MAX_MS`, `MCPBENCH_REPLAY_MAX_MS` | Wall-clock CI ceiling overrides (ms) for `npm run smoke` (default `2400`) and live replay tests (default `1440`) |
 | `XDG_CONFIG_HOME`, `NO_COLOR` | Portable config directory override and plain-text terminal output toggle |
 
 ## Before vs After Case Study
@@ -121,6 +122,14 @@ Run the unit suite and the offline end-to-end CLI smoke benchmark:
 npm test
 npm run smoke
 ```
+
+CI enforces accuracy (`Pass@1`, `Pass^3`, `Recall@5`), schema token bloat, and latency/throughput regression gates against [benchmarks/tool-calling/latency-baseline.json](benchmarks/tool-calling/latency-baseline.json):
+
+| Gate | Baseline | Budget & Tolerance | Override |
+| :--- | :--- | :--- | :--- |
+| Committed artifacts (`results-core*`, case study) | Recorded `p50`, `p95`, mean, `trials/s`, `tok/s` | ±10% tolerance; max +25% / +120 ms p50 growth; >=35% case-study heavy p50 cut | `--max-latency-growth-pct` / `-ms` |
+| Live 144-trial stdio replay (`npm test`) | ~225 ms wall-clock | 1,200 ms + 20% (`1,440 ms` cap, >=100 trials/s) | `MCPBENCH_REPLAY_MAX_MS` |
+| Offline CLI smoke pipeline (`npm run smoke`) | ~600 ms wall-clock | 2,000 ms + 20% (`2,400 ms` cap, <=500 ms model p50) | `MCPBENCH_SMOKE_MAX_MS` |
 
 ## Services
 

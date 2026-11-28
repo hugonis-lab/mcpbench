@@ -23,6 +23,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const CLI_BIN = path.join(ROOT, "bin", "mcpbench.mjs");
 const DEMO_SERVER = path.join(ROOT, "examples", "demo-ops-mcp.mjs");
+const LATENCY_BASELINE_PATH = path.join(ROOT, "benchmarks", "tool-calling", "latency-baseline.json");
 
 function startLoopbackModelStub() {
   const server = http.createServer((req, res) => {
@@ -288,12 +289,32 @@ async function main() {
 
     const elapsedMs = Math.round(performance.now() - startedAt);
     const m = beforeReport.models[0];
+
+    let smokeMaxMs = null;
+    if (!liveUrl) {
+      const baseline = JSON.parse(await fs.readFile(LATENCY_BASELINE_PATH, "utf8"));
+      const smokeSpec = baseline.harness.smokeBenchmark;
+      const defaultMaxMs = Math.round(smokeSpec.budgetWallMs * (1 + smokeSpec.tolerancePct / 100));
+      const envOverride = Number(process.env.MCPBENCH_SMOKE_MAX_MS);
+      smokeMaxMs = Number.isFinite(envOverride) && envOverride > 0 ? Math.round(envOverride) : defaultMaxMs;
+
+      assert.ok(
+        m.medianLatencyMs <= smokeSpec.maxLoopbackModelMedianMs,
+        `offline loopback model median latency ${m.medianLatencyMs}ms exceeded budget ${smokeSpec.maxLoopbackModelMedianMs}ms`
+      );
+      assert.ok(
+        elapsedMs <= smokeMaxMs,
+        `offline smoke wall-clock ${elapsedMs}ms exceeded regression budget ${smokeMaxMs}ms (measured baseline ${smokeSpec.measuredWallMs}ms, budget ${smokeSpec.budgetWallMs}ms + ${smokeSpec.tolerancePct}% tolerance)`
+      );
+    }
+
+    const budgetNote = smokeMaxMs !== null ? ` / budget ${smokeMaxMs}ms` : "";
     console.log(
       [
-        `mcpbench smoke benchmark PASS (${mode}, ${elapsedMs}ms)`,
+        `mcpbench smoke benchmark PASS (${mode}, ${elapsedMs}ms${budgetNote})`,
         `  Schema Audit : Grade ${auditPayload.audit.grade} (${auditPayload.audit.score}/100) | ${auditPayload.audit.toolCount} tools | ${auditPayload.audit.estimatedTokens} eager tok | Recall@5 ${auditPayload.toolSearch.recallAt5}%`,
         `  Stress Pack  : ${stressPack.cases.length} adversarial cases generated`,
-        `  Suite Run    : ${m.name} | Pass@1 ${m.passAt1}% | Pass^2 ${m.passPowK}% | ${beforeReport.responseTokenTax.executedCalls} live tool calls (${beforeReport.responseTokenTax.avgTokensPerCall} avg resp tok)`,
+        `  Suite Run    : ${m.name} | Pass@1 ${m.passAt1}% | Pass^2 ${m.passPowK}% | p50 ${m.medianLatencyMs}ms | ${beforeReport.responseTokenTax.executedCalls} live tool calls (${beforeReport.responseTokenTax.avgTokensPerCall} avg resp tok)`,
         `  HTML Reports : matrix ${Buffer.byteLength(runHtml, "utf8")} B | compare ${Buffer.byteLength(diffHtml, "utf8")} B | standalone ${Buffer.byteLength(standaloneHtml, "utf8")} B`,
       ].join("\n")
     );

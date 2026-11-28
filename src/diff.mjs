@@ -2,7 +2,16 @@
  * Compare two mcpbench/v1 result files (`base` vs `head`).
  * Detects pass-rate regressions, schema token tax bloat, newly failing cases, and newly fixed cases.
  */
-export function diffRuns(base, head, { maxTokenGrowth = 250, minPassDelta = 0 } = {}) {
+export function diffRuns(
+  base,
+  head,
+  {
+    maxTokenGrowth = 250,
+    minPassDelta = 0,
+    maxLatencyGrowthPct = null,
+    maxLatencyGrowthMs = null,
+  } = {}
+) {
   const basePass = base.summary?.overallPassRate ?? 0;
   const headPass = head.summary?.overallPassRate ?? 0;
   const passDelta = Number((headPass - basePass).toFixed(1));
@@ -19,43 +28,40 @@ export function diffRuns(base, head, { maxTokenGrowth = 250, minPassDelta = 0 } 
   const headModels = new Map((head.models || []).map((m) => [m.id, m]));
   const sharedModelIds = [...headModels.keys()].filter((id) => baseModels.has(id));
 
-  const modelDiffs = [];
-  if (sharedModelIds.length > 0) {
-    for (const id of sharedModelIds) {
-      const bm = baseModels.get(id);
-      const hm = headModels.get(id);
-      modelDiffs.push({
-        label: hm.name || id,
-        baseName: bm.name || id,
-        headName: hm.name || id,
-        basePassRate: bm.passRate,
-        headPassRate: hm.passRate,
-        passDelta: Number((hm.passRate - bm.passRate).toFixed(1)),
-        baseToolAccuracy: bm.toolAccuracy,
-        headToolAccuracy: hm.toolAccuracy,
-        toolDelta: Number((hm.toolAccuracy - bm.toolAccuracy).toFixed(1)),
-        baseLatencyMs: bm.medianLatencyMs,
-        headLatencyMs: hm.medianLatencyMs,
-        latencyDeltaMs: hm.medianLatencyMs - bm.medianLatencyMs,
-      });
-    }
-  } else if ((base.models || []).length === 1 && (head.models || []).length === 1) {
-    const bm = base.models[0];
-    const hm = head.models[0];
-    modelDiffs.push({
-      label: `${bm.name} → ${hm.name}`,
-      baseName: bm.name,
-      headName: hm.name,
+  const buildModelDiff = (bm, hm, label) => {
+    const baseLatencyMs = bm.medianLatencyMs ?? 0;
+    const headLatencyMs = hm.medianLatencyMs ?? 0;
+    const latencyDeltaMs = headLatencyMs - baseLatencyMs;
+    const latencyDeltaPct =
+      baseLatencyMs > 0 ? Number(((latencyDeltaMs / baseLatencyMs) * 100).toFixed(1)) : 0;
+    return {
+      label,
+      baseName: bm.name || bm.id,
+      headName: hm.name || hm.id,
       basePassRate: bm.passRate,
       headPassRate: hm.passRate,
       passDelta: Number((hm.passRate - bm.passRate).toFixed(1)),
       baseToolAccuracy: bm.toolAccuracy,
       headToolAccuracy: hm.toolAccuracy,
       toolDelta: Number((hm.toolAccuracy - bm.toolAccuracy).toFixed(1)),
-      baseLatencyMs: bm.medianLatencyMs,
-      headLatencyMs: hm.medianLatencyMs,
-      latencyDeltaMs: hm.medianLatencyMs - bm.medianLatencyMs,
-    });
+      baseLatencyMs,
+      headLatencyMs,
+      latencyDeltaMs,
+      latencyDeltaPct,
+    };
+  };
+
+  const modelDiffs = [];
+  if (sharedModelIds.length > 0) {
+    for (const id of sharedModelIds) {
+      const bm = baseModels.get(id);
+      const hm = headModels.get(id);
+      modelDiffs.push(buildModelDiff(bm, hm, hm.name || id));
+    }
+  } else if ((base.models || []).length === 1 && (head.models || []).length === 1) {
+    const bm = base.models[0];
+    const hm = head.models[0];
+    modelDiffs.push(buildModelDiff(bm, hm, `${bm.name} → ${hm.name}`));
   }
 
   // Per-case regressions (pass -> fail) and improvements (fail -> pass)
@@ -98,6 +104,20 @@ export function diffRuns(base, head, { maxTokenGrowth = 250, minPassDelta = 0 } 
   for (const md of modelDiffs) {
     if (md.passDelta < minPassDelta) {
       reasons.push(`Model "${md.label}" pass rate regressed (${md.basePassRate}% → ${md.headPassRate}%)`);
+    }
+    if (
+      typeof maxLatencyGrowthPct === "number" &&
+      md.baseLatencyMs > 0 &&
+      md.latencyDeltaPct > maxLatencyGrowthPct
+    ) {
+      reasons.push(
+        `Model "${md.label}" median latency regressed by +${md.latencyDeltaPct}% (${md.baseLatencyMs}ms → ${md.headLatencyMs}ms, max +${maxLatencyGrowthPct}%)`
+      );
+    }
+    if (typeof maxLatencyGrowthMs === "number" && md.latencyDeltaMs > maxLatencyGrowthMs) {
+      reasons.push(
+        `Model "${md.label}" median latency grew by +${md.latencyDeltaMs}ms (${md.baseLatencyMs}ms → ${md.headLatencyMs}ms, max +${maxLatencyGrowthMs}ms)`
+      );
     }
   }
   if (regressions.length > 0) {

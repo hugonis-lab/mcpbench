@@ -50,6 +50,8 @@ ${c("1", "OPTIONS")}
   --format <terminal|markdown> Output format for \`diff\` / \`compare\` (default: terminal)
   --fail-on-regression         Exit with code 1 if \`diff\` or \`compare\` detects regression
   --max-token-growth <n>       Schema token growth threshold (default: 250)
+  --max-latency-growth-pct <n> Max allowed median latency growth % per model (\`diff\` / \`compare\`)
+  --max-latency-growth-ms <n>  Max allowed median latency growth ms per model (\`diff\` / \`compare\`)
   --json                       Emit machine-readable JSON for \`audit\` / \`diff\` / \`compare\`
   -h, --help                   Show help
   -v, --version                Show version
@@ -310,8 +312,17 @@ async function cmdCompare(positional, flags) {
   const after = JSON.parse(await readFile(path.resolve(afterPath), "utf8"));
 
   const maxTokenGrowth = flags["max-token-growth"] !== undefined ? Number(flags["max-token-growth"]) : 250;
+  const maxLatencyGrowthPct =
+    flags["max-latency-growth-pct"] !== undefined ? Number(flags["max-latency-growth-pct"]) : null;
+  const maxLatencyGrowthMs =
+    flags["max-latency-growth-ms"] !== undefined ? Number(flags["max-latency-growth-ms"]) : null;
   const referenceInputPricePer1M = flags["ref-price"] !== undefined ? Number(flags["ref-price"]) : null;
-  const comparison = compareRuns(before, after, { maxTokenGrowth, referenceInputPricePer1M });
+  const comparison = compareRuns(before, after, {
+    maxTokenGrowth,
+    maxLatencyGrowthPct,
+    maxLatencyGrowthMs,
+    referenceInputPricePer1M,
+  });
 
   if (flags.json) {
     console.log(JSON.stringify(comparison, null, 2));
@@ -370,7 +381,11 @@ async function cmdDiff(positional, flags) {
   const head = JSON.parse(await readFile(path.resolve(headPath), "utf8"));
 
   const maxTokenGrowth = flags["max-token-growth"] !== undefined ? Number(flags["max-token-growth"]) : 250;
-  const diff = diffRuns(base, head, { maxTokenGrowth });
+  const maxLatencyGrowthPct =
+    flags["max-latency-growth-pct"] !== undefined ? Number(flags["max-latency-growth-pct"]) : null;
+  const maxLatencyGrowthMs =
+    flags["max-latency-growth-ms"] !== undefined ? Number(flags["max-latency-growth-ms"]) : null;
+  const diff = diffRuns(base, head, { maxTokenGrowth, maxLatencyGrowthPct, maxLatencyGrowthMs });
 
   if (flags.json) {
     console.log(JSON.stringify(diff, null, 2));
