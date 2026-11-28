@@ -28,7 +28,7 @@ Review [`.env.example`](.env.example) if you want to test against local OpenAI-c
 
 ## Running Tests and Audits
 
-Run the full unit/integration test suite, offline smoke benchmark, and npm package manifest verification (matching [`.forgejo/workflows/ci.yml`](.forgejo/workflows/ci.yml)):
+Run the full unit/integration test suite, offline smoke benchmark, and npm package manifest verification (matching [`.forgejo/workflows/ci.yml`](.forgejo/workflows/ci.yml) and [`.github/workflows/ci.yml`](.github/workflows/ci.yml)):
 
 ```bash
 npm test
@@ -42,7 +42,7 @@ Run the strict open-source hygiene audit when `repo-guard` is available:
 repo-guard audit-repo --strict .
 ```
 
-The CI workflow in [`.forgejo/workflows/ci.yml`](.forgejo/workflows/ci.yml) runs `repo-guard audit-repo --strict .`, `npm test`, `npm run smoke`, and `npm run pack:check` on every push and pull request.
+The CI workflows in [`.forgejo/workflows/ci.yml`](.forgejo/workflows/ci.yml) and [`.github/workflows/ci.yml`](.github/workflows/ci.yml) run hygiene checks, `npm test` (`node --test`), `npm run smoke`, and `npm run pack:check` on every push and pull request.
 
 ## Repository Layout
 

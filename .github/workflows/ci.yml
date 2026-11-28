@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["22", "24"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Verify Node.js runtime
+        run: node --version
+
+      - name: Run unit and integration tests (node --test)
+        run: npm test
+
+      - name: Run automated smoke benchmark
+        run: npm run smoke
+
+      - name: Verify npm package manifest
+        run: npm run pack:check
+
+      - name: Verify CLI entrypoint
+        run: node bin/mcpbench.mjs --help >/dev/null
+
+  hygiene:
+    name: Portability & Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check tracked paths, executable permissions, and whitespace hygiene
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          test -x bin/mcpbench.mjs
+          HOME_PREFIX="/""home/"
+          if git grep -nE "${HOME_PREFIX}[A-Za-z0-9._-]+" -- ':!*.md'; then
+            echo "ERROR: Hardcoded user home directory path found in tracked non-doc files." >&2
+            exit 1
+          fi
+          if git ls-files | grep -E '(^|/)\.env$|\.(sqlite|db|pem|key)$'; then
+            echo "ERROR: Sensitive or runtime state file is tracked in git." >&2
+            exit 1
+          fi
+          if command -v repo-guard >/dev/null 2>&1; then
+            repo-guard audit-repo --strict .
+          fi
