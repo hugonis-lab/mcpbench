@@ -6,7 +6,7 @@ import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { diffRuns, formatDiffMarkdown } from "../src/diff.mjs";
+import { diffRuns, formatDiffMarkdown, formatDiffTerminal } from "../src/diff.mjs";
 import { generateHtmlReport } from "../src/report-html.mjs";
 
 const execFileAsync = promisify(execFile);
@@ -160,4 +160,93 @@ test("generateHtmlReport outputs self-contained zero-CDN HTML with safe script e
   // Ensure malicious </script> inside title/JSON was safely escaped
   assert.ok(!html.includes("Test Suite </script>"));
   assert.ok(html.includes("Test Suite \\u003c/script\\u003e"));
+});
+
+test("diffRuns handles single-model swaps, improvements, and terminal/Markdown formatting", () => {
+  const base = makeSampleReport({ passRate: 50, case2Passed: false, tokens: 1200, modelId: "m-old", modelName: "Old Small" });
+  const head = makeSampleReport({ passRate: 100, case2Passed: true, tokens: 900, modelId: "m-new", modelName: "New Small" });
+  head.models[0].medianLatencyMs = 210;
+
+  const diff = diffRuns(base, head);
+  assert.equal(diff.hasRegression, false);
+  assert.equal(diff.overall.passDelta, 50);
+  assert.equal(diff.overall.tokenDelta, -300);
+  assert.equal(diff.modelDiffs.length, 1);
+  assert.equal(diff.modelDiffs[0].label, "Old Small → New Small");
+  assert.equal(diff.modelDiffs[0].latencyDeltaMs, -110);
+  assert.equal(diff.regressions.length, 0);
+  assert.equal(diff.improvements.length, 1);
+  assert.equal(diff.improvements[0].caseId, "c2");
+  assert.equal(diff.improvements[0].baseStatus, "wrong-tool");
+  assert.equal(diff.improvements[0].headStatus, "abstained");
+
+  const md = formatDiffMarkdown(diff);
+  assert.ok(md.includes("## mcpbench Diff — PASS"));
+  assert.ok(md.includes("### Improvements (1)"));
+  assert.ok(md.includes("Old Small → New Small"));
+  assert.ok(md.includes("+50pp"));
+  assert.ok(md.includes("-300 tok"));
+
+  const termPlain = formatDiffTerminal(diff, { color: false });
+  assert.ok(termPlain.includes("NO REGRESSIONS"));
+  assert.ok(termPlain.includes("Improvements (1)"));
+  assert.ok(termPlain.includes("+ [New Small] c2: wrong-tool → abstained"));
+  assert.ok(!termPlain.includes("\x1b["));
+
+  const termColor = formatDiffTerminal(diff, { color: true });
+  assert.ok(termColor.includes("\x1b[32m"));
+  assert.ok(termColor.includes("Improvements (1)"));
+});
+
+test("diffRuns catches per-model regressions when overall pass rate is flat and honors gate thresholds", () => {
+  const base = {
+    summary: { overallPassRate: 75 },
+    schemaAudit: { estimatedTokens: 1000, grade: "A" },
+    models: [
+      { id: "m1", name: "Model 1", passRate: 50, toolAccuracy: 50, medianLatencyMs: 200 },
+      { id: "m2", name: "Model 2", passRate: 100, toolAccuracy: 100, medianLatencyMs: 300 },
+    ],
+    results: [
+      { modelId: "m1", modelName: "Model 1", caseId: "c1", caseName: "C1", passed: false, status: "wrong-tool", failures: ["wrong"] },
+      { modelId: "m2", modelName: "Model 2", caseId: "c1", caseName: "C1", passed: true, status: "pass", failures: [] },
+    ],
+  };
+  const head = {
+    summary: { overallPassRate: 75 },
+    schemaAudit: { estimatedTokens: 1500, grade: "B" },
+    models: [
+      { id: "m1", name: "Model 1", passRate: 100, toolAccuracy: 100, medianLatencyMs: 200 },
+      { id: "m2", name: "Model 2", passRate: 50, toolAccuracy: 50, medianLatencyMs: 350 },
+    ],
+    results: [
+      { modelId: "m1", modelName: "Model 1", caseId: "c1", caseName: "C1", passed: true, status: "pass", failures: [] },
+      { modelId: "m2", modelName: "Model 2", caseId: "c1", caseName: "C1", passed: false, status: "wrong-tool", failures: ["called wrong"] },
+      { modelId: "m2", modelName: "Model 2", caseId: "c-new", caseName: "New", passed: false, status: "wrong-tool", failures: [] },
+    ],
+  };
+
+  const diff = diffRuns(base, head, { maxTokenGrowth: 250, minPassDelta: 0 });
+  assert.equal(diff.hasRegression, true);
+  assert.equal(diff.overall.passDelta, 0);
+  assert.equal(diff.regressions.length, 1);
+  assert.equal(diff.improvements.length, 1);
+  assert.ok(diff.reasons.some((r) => r.includes('Model "Model 2" pass rate regressed')));
+  assert.ok(diff.reasons.some((r) => r.includes("1 previously passing case(s) regressed")));
+  assert.ok(diff.reasons.some((r) => r.includes("Schema token tax grew by +500 tokens")));
+
+  const term = formatDiffTerminal(diff, { color: true });
+  assert.ok(term.includes("REGRESSION DETECTED"));
+  assert.ok(term.includes("Regressions (1)"));
+  assert.ok(term.includes("Improvements (1)"));
+  assert.ok(term.includes("Gate Summary:"));
+  assert.ok(term.includes("0pp"));
+
+  // Disabling maxTokenGrowth with null ignores token bloat when pass rates are equal
+  const cleanHead = {
+    ...base,
+    schemaAudit: { estimatedTokens: 2000, grade: "C" },
+  };
+  const noTokenGate = diffRuns(base, cleanHead, { maxTokenGrowth: null });
+  assert.equal(noTokenGate.hasRegression, false);
+  assert.equal(noTokenGate.overall.tokenDelta, 1000);
 });

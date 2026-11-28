@@ -6,10 +6,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createMcpClient } from "../src/mcp-client.mjs";
 import {
+  tokenizeText,
+  buildToolSearchIndex,
   searchToolsBm25,
   searchToolsRegex,
   searchToolsHybrid,
   generateIntentsFromCatalog,
+  extractIntentsFromCases,
   evaluateToolSearch,
   TOOL_SEARCH_STUB,
 } from "../src/tool-search.mjs";
@@ -122,4 +125,262 @@ test("CLI `mcpbench audit --json` reports both schema audit and deferred tool_se
   assert.ok(typeof parsed.toolSearch.recallAt5 === "number");
   assert.ok(typeof parsed.toolSearch.mrr === "number");
   assert.ok(parsed.toolSearch.deferredContextTokens < parsed.toolSearch.eagerContextTokens);
+});
+
+test("tokenizeText handles camelCase, acronyms, punctuation, stopwords, and stemming rules", () => {
+  assert.deepEqual(
+    tokenizeText("HTTPSProxyClient_getServiceLogs dry-run"),
+    ["http", "proxy", "client", "get", "service", "log", "dry", "run"]
+  );
+  assert.deepEqual(
+    tokenizeText("queries watches boxes flushes patches deployed running metrics class ops"),
+    ["query", "watch", "box", "flush", "patch", "deploy", "runn", "metric", "class", "ops"]
+  );
+  assert.deepEqual(
+    tokenizeText("the metrics for boxes", { removeStopwords: false, stem: false }),
+    ["the", "metrics", "for", "boxes"]
+  );
+  assert.deepEqual(tokenizeText(""), []);
+});
+
+test("BM25, Regex, and Hybrid cover nested array schemas, edge queries, bonuses, RRF, and tie-breaks", () => {
+  const nestedCatalog = [
+    {
+      name: "zeta_batch_sync",
+      description: "Synchronize workspace records cleanly.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          items: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                strategy: { type: "string", enum: ["incremental", "full_snapshot"], description: "Replication mode." },
+                nested1: {
+                  type: "object",
+                  properties: {
+                    nested2: {
+                      type: "object",
+                      properties: {
+                        nested3: {
+                          type: "object",
+                          properties: {
+                            nested4: {
+                              type: "object",
+                              properties: {
+                                nested5: {
+                                  type: "object",
+                                  properties: {
+                                    tooDeepToken: { type: "string", description: "Should be skipped past depth 5" },
+                                  },
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    {
+      name: "alpha_clone",
+      description: "Identical capability description for tie breaking.",
+      inputSchema: { type: "object", properties: { target: { type: "string" } } },
+    },
+    {
+      name: "beta_clone",
+      description: "Identical capability description for tie breaking.",
+      inputSchema: { type: "object", properties: { target: { type: "string" } } },
+    },
+  ];
+
+  const index = buildToolSearchIndex(nestedCatalog);
+
+  // Empty catalog & empty query guards
+  assert.deepEqual(searchToolsBm25([], "logs"), []);
+  assert.deepEqual(searchToolsBm25(index, "   !!!   "), []);
+  assert.deepEqual(searchToolsRegex([], "logs"), []);
+  assert.deepEqual(searchToolsRegex(index, "   "), []);
+
+  // Array items + enum values indexed; depth > 5 skipped
+  const enumHits = searchToolsBm25(index, "full_snapshot replication");
+  assert.equal(enumHits[0].name, "zeta_batch_sync");
+  assert.deepEqual(searchToolsBm25(index, "tooDeepToken"), []);
+
+  // Stopword-only query falls back to rawQueryTokens (matches 'for' in description -> none since desc removes stopwords,
+  // so test against a tool whose name contains a stopword since nameTokens keeps stopwords)
+  const stopwordCatalog = [
+    { name: "where_is_file", description: "Locate path.", inputSchema: { type: "object", properties: {} } },
+  ];
+  assert.equal(searchToolsBm25(stopwordCatalog, "where is")[0].name, "where_is_file");
+
+  // Exact tool name appearance adds +2.5 precision bonus and breaks ties
+  const bonusHits = searchToolsBm25(index, "beta_clone identical capability");
+  assert.equal(bonusHits[0].name, "beta_clone");
+  assert.ok(bonusHits[0].score > bonusHits[1].score + 2.0);
+
+  // Deterministic alphabetical tie-break on identical scores in BM25, Regex, and Hybrid
+  const bm25Tie = searchToolsBm25(index, "identical capability tie", { topK: 0 });
+  assert.deepEqual(bm25Tie.map((h) => h.name), ["alpha_clone", "beta_clone"]);
+
+  const regexTie = searchToolsRegex(index, "identical capability", { topK: 0 });
+  assert.deepEqual(regexTie.map((h) => h.name), ["alpha_clone", "beta_clone"]);
+
+  const hybridTie = searchToolsHybrid(index, "identical capability", { topK: 0, rrfK: 10 });
+  assert.deepEqual(hybridTie.map((h) => h.name), ["alpha_clone", "beta_clone"]);
+
+  // Verify exact RRF weighting: 0.65 / (rrfK + 1) + 0.35 / (rrfK + 1) for rank 1 in both
+  const expectedRank1 = Number((0.65 / 11 + 0.35 / 11).toFixed(5));
+  assert.equal(hybridTie[0].score, expectedRank1);
+  assert.equal(hybridTie[0].bm25Rank, 1);
+  assert.equal(hybridTie[0].regexRank, 1);
+
+  // Regex fallback for single-char / stopword query (terms.length === 0) and zero-width lookahead guard
+  const literalFallback = searchToolsRegex(stopwordCatalog, "where");
+  assert.equal(literalFallback[0].name, "where_is_file");
+  const zeroWidth = searchToolsRegex(index, "(?=sync)");
+  assert.ok(Array.isArray(zeroWidth));
+
+  // Hybrid custom regexPattern override + exact-score alphabetical tie-break (0.65/(6+7) === 0.35/(6+1) === 0.05)
+  const hybridCustomRe = searchToolsHybrid(index, "identical capability", {
+    topK: 3,
+    regexPattern: "zeta_batch_sync",
+  });
+  assert.ok(hybridCustomRe.some((h) => h.name === "zeta_batch_sync" && h.regexRank === 1));
+
+  const tieCatalog = [
+    ...Array.from({ length: 6 }, (_, i) => ({
+      name: `bm25_top_${i}`,
+      description: "signal ".repeat(8 - i),
+      inputSchema: { type: "object", properties: {} },
+    })),
+    { name: "z_bm25_seventh", description: "padding ".repeat(10) + "signal", inputSchema: { type: "object", properties: {} } },
+    { name: "a_regex_first", description: "orthogonly", inputSchema: { type: "object", properties: {} } },
+  ];
+  const rrfTie = searchToolsHybrid(tieCatalog, "signal", {
+    topK: 0,
+    regexPattern: "orthogonly",
+    rrfK: 6,
+  });
+  const tiedPair = rrfTie.filter((h) => h.score === 0.05);
+  assert.deepEqual(tiedPair.map((h) => h.name), ["a_regex_first", "z_bm25_seventh"]);
+});
+
+test("generateIntentsFromCatalog and extractIntentsFromCases cover sparse schemas and multi-step suites", () => {
+  const mixedTools = [
+    {
+      name: "delete_bucket",
+      description: "DESTRUCTIVE: delete_bucket permanently removes an object storage bucket. Extra detail.",
+      inputSchema: { type: "object", required: ["bucketName"], properties: { bucketName: { type: "string" } } },
+    },
+    {
+      name: "opaque_with_params",
+      description: "Short",
+      inputSchema: {
+        type: "object",
+        properties: {
+          clusterId: { type: "string", description: "Target Kubernetes cluster ID." },
+          dryRun: { type: "boolean", description: "No" },
+        },
+      },
+    },
+    {
+      name: "completely_bare",
+      description: "",
+      inputSchema: { type: "object", properties: {} },
+    },
+  ];
+
+  const intents = generateIntentsFromCatalog(mixedTools);
+  assert.equal(intents.length, 3);
+  assert.ok(!intents[0].query.includes("delete_bucket"));
+  assert.ok(!intents[0].query.startsWith("DESTRUCTIVE:"));
+  assert.ok(intents[0].query.includes("(bucketName)"));
+  assert.equal(intents[1].query, "Perform action using Target Kubernetes cluster ID and dryRun");
+  assert.equal(intents[2].query, "Execute server operation");
+  assert.equal(intents[2].regexQuery, null);
+
+  const extracted = extractIntentsFromCases([
+    null,
+    { id: "skip-abstain", prompt: "Tell a joke", expectNoTool: true, expectTool: "delete_bucket" },
+    { id: "single", prompt: "Delete bucket alpha", expectTool: "delete_bucket", regexQuery: "bucket|storage" },
+    {
+      id: "multi",
+      prompt: "Inspect then delete",
+      expectTool: ["opaque_with_params", "delete_bucket"],
+      steps: [
+        { expectTool: "opaque_with_params" },
+        { expectTool: ["completely_bare", "delete_bucket"] },
+      ],
+    },
+  ]);
+  assert.equal(extracted.length, 2);
+  assert.equal(extracted[0].id, "case-intent-single");
+  assert.equal(extracted[0].regexQuery, "bucket|storage");
+  assert.deepEqual(extracted[1].expectedTools, ["opaque_with_params", "delete_bucket", "completely_bare"]);
+});
+
+test("evaluateToolSearch covers cases fallback, mode selection, alwaysLoadedTools, partial recall, and empty catalog", () => {
+  const tools = [
+    { name: "query_metrics", description: "Query p99 latency and error rate telemetry metrics.", inputSchema: { type: "object", properties: { service: { type: "string" } } } },
+    { name: "fetch_logs", description: "Fetch runtime error logs and stack traces.", inputSchema: { type: "object", properties: { service: { type: "string" } } } },
+    { name: "always_helper", description: "Unrelated opaque utility.", inputSchema: { type: "object", properties: {} } },
+  ];
+
+  // Empty catalog guard
+  const emptyEval = evaluateToolSearch([]);
+  assert.equal(emptyEval.toolCount, 0);
+  assert.equal(emptyEval.recallAt5, 0);
+  assert.equal(emptyEval.eagerContextTokens, 0);
+  assert.equal(emptyEval.contextReductionPct, 0);
+
+  // Case-derived intents + explicit bm25 and regex primary modes
+  const cases = [
+    { id: "c1", prompt: "Inspect p99 latency metrics", expectTool: "query_metrics" },
+    { id: "c2", prompt: "Read runtime error logs", expectTool: "fetch_logs" },
+    { id: "c3", prompt: "No tool needed", expectNoTool: true },
+  ];
+  const bm25Eval = evaluateToolSearch(tools, null, { mode: "bm25", cases, topK: 5 });
+  assert.equal(bm25Eval.mode, "bm25");
+  assert.equal(bm25Eval.intentSource, "cases");
+  assert.equal(bm25Eval.intentCount, 2);
+  assert.equal(bm25Eval.recallAt5, 100);
+
+  const regexEval = evaluateToolSearch(tools, null, { mode: "regex", cases, topK: 5 });
+  assert.equal(regexEval.mode, "regex");
+  assert.equal(regexEval.recallAt5, 100);
+
+  // alwaysLoadedTools boosts recall & sets rankOfFirstExpected=1 when search returns 0 hits for that tool,
+  // while partial multi-tool recall reports 50% and populates missedIntents; alias intent keys also normalized
+  const mixedIntents = [
+    null,
+    { prompt: "   ", tool: "query_metrics" },
+    { id: "always-hit", prompt: "zzzzz unmatched query tokens", expectedTool: "always_helper" },
+    { id: "partial", prompt: "query p99 latency metrics", expectTool: ["query_metrics", "nonexistent_tool"], regex: "latency" },
+  ];
+  const res = evaluateToolSearch(tools, mixedIntents, {
+    mode: "bm25",
+    topK: 2,
+    alwaysLoadedTools: ["always_helper", "query_metrics"],
+  });
+  assert.equal(res.intentCount, 2);
+  assert.equal(res.perIntent[0].rankOfFirstExpected, 1);
+  assert.equal(res.perIntent[0].recallAt5, 100);
+  assert.equal(res.perIntent[1].recallAt5, 50);
+  assert.equal(res.perIntent[1].hitAt5, false);
+  assert.equal(res.recallAt5, 75);
+  assert.equal(res.missedIntents.length, 1);
+  assert.equal(res.missedIntents[0].id, "partial");
+
+  // Always-loaded tools must not be double-counted in deferredContextTokens
+  const stubTok = estimateToolTokens(TOOL_SEARCH_STUB).estimatedTokens;
+  const alwaysTok = estimateToolTokens(tools[0]).estimatedTokens + estimateToolTokens(tools[2]).estimatedTokens;
+  assert.equal(res.perIntent[0].deferredTokensAt5, stubTok + alwaysTok);
 });

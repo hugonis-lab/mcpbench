@@ -371,3 +371,170 @@ test("CLI `mcpbench compare before.json after.json --report diff.html` writes re
     await rm(tmpDir, { recursive: true, force: true });
   }
 });
+
+test("compareRuns handles v1 sparse fallbacks, single-model swap, schema diff buckets, and all case transitions", () => {
+  const before = {
+    schemaVersion: "mcpbench/v1",
+    suite: { name: "Legacy v1 Suite" },
+    server: { url: "http://127.0.0.1:9000/mcp" },
+    tools: [
+      { name: "query_metrics", description: "Query p99 latency telemetry metrics.", inputSchema: { type: "object", properties: { service: { type: "string" } } } },
+      { name: "legacy_tool", description: "Deprecated tool to remove.", inputSchema: { type: "object", properties: {} } },
+    ],
+    schemaAudit: {
+      toolCount: 3,
+      estimatedTokens: 1000,
+      score: 70,
+      grade: "C",
+      perTool: [
+        { name: "query_metrics", estimatedTokens: 400, paramCount: 4, smells: ["HEAVY_TOOL_SCHEMA"] },
+        { name: "steady_tool", estimatedTokens: 300, paramCount: 2, smells: [] },
+        { name: "growing_tool", estimatedTokens: 300, paramCount: 2, smells: [] },
+      ],
+    },
+    cases: [
+      { id: "c-fixed", prompt: "Inspect latency metrics", expectTool: "query_metrics" },
+      { id: "c-regressed", prompt: "Check logs", expectTool: "steady_tool" },
+      { id: "c-imp-fail", prompt: "Multi fail improving", isMultiStep: true, steps: [{ expectTool: "query_metrics" }, { expectTool: "steady_tool" }] },
+      { id: "c-imp-pass", prompt: "Pass trimming response tokens", expectTool: "query_metrics" },
+      { id: "c-stay-fail", prompt: "Still failing", expectTool: "growing_tool" },
+      { id: "c-stay-pass", prompt: "Still passing", expectTool: "steady_tool" },
+    ],
+    // No summary.byModelTier, no multiStepPassPowK, no responseTokenTax, no toolSearch, no trajectory arrays
+    models: [
+      { id: "model-alpha", name: "Alpha-7B", passRate: 50, toolAccuracy: 60, medianLatencyMs: 420 },
+    ],
+    summary: { overallPassRate: 50 },
+    results: [
+      { caseId: "c-fixed", modelId: "model-alpha", modelName: "Alpha-7B", passed: false, status: "wrong-tool", responseTokens: 200 },
+      { caseId: "c-regressed", modelId: "model-alpha", modelName: "Alpha-7B", passed: true, status: "pass", responseTokens: 200 },
+      { caseId: "c-imp-fail", modelId: "model-alpha", modelName: "Alpha-7B", isMultiStep: true, passed: false, status: "wrong-tool", passPowK: 10, stepsMatched: 1, responseTokens: 400 },
+      { caseId: "c-imp-pass", modelId: "model-alpha", modelName: "Alpha-7B", passed: true, status: "pass", passPowK: 100, responseTokens: 500 },
+      { caseId: "c-stay-fail", modelId: "model-alpha", modelName: "Alpha-7B", passed: false, status: "wrong-tool", passPowK: 0, stepsMatched: 0, responseTokens: 200 },
+      { caseId: "c-stay-pass", modelId: "model-alpha", modelName: "Alpha-7B", passed: true, status: "pass", passPowK: 100, responseTokens: 200 },
+    ],
+  };
+
+  const after = {
+    schemaVersion: "mcpbench/v2",
+    suite: { name: "Updated v2 Suite", defaultTrials: 3 },
+    server: { command: "node server.mjs" },
+    // No tools and no toolSearch -> exercises empty resolveToolSearch fallback
+    schemaAudit: {
+      toolCount: 4,
+      estimatedTokens: 1400,
+      score: 75,
+      grade: "B",
+      perTool: [
+        { name: "query_metrics", estimatedTokens: 250, paramCount: 2, smells: [] },
+        { name: "steady_tool", estimatedTokens: 300, paramCount: 2, smells: [] },
+        { name: "growing_tool", estimatedTokens: 550, paramCount: 5, smells: ["HEAVY_TOOL_SCHEMA"] },
+        { name: "brand_new_tool", estimatedTokens: 300, paramCount: 3, smells: [] },
+      ],
+    },
+    cases: before.cases,
+    models: [
+      { id: "model-beta", name: "Beta-8B", passRate: 60, passAt1: 60, passPowK: 55, toolAccuracy: 70, medianLatencyMs: 300 },
+    ],
+    summary: { overallPassRate: 60, overallPassAt1: 60, overallPassPowK: 55 },
+    results: [
+      { caseId: "c-fixed", modelId: "model-beta", modelName: "Beta-8B", passed: true, status: "pass", passPowK: 100, responseTokens: 200 },
+      { caseId: "c-regressed", modelId: "model-beta", modelName: "Beta-8B", passed: false, status: "wrong-tool", passPowK: 0, responseTokens: 200, failures: ["called wrong tool"] },
+      { caseId: "c-imp-fail", modelId: "model-beta", modelName: "Beta-8B", isMultiStep: true, passed: false, status: "wrong-tool", passPowK: 30, stepsMatched: 2, responseTokens: 350 },
+      { caseId: "c-imp-pass", modelId: "model-beta", modelName: "Beta-8B", passed: true, status: "pass", passPowK: 100, responseTokens: 300 },
+      { caseId: "c-stay-fail", modelId: "model-beta", modelName: "Beta-8B", passed: false, status: "wrong-tool", passPowK: 0, stepsMatched: 0, responseTokens: 200 },
+      { caseId: "c-stay-pass", modelId: "model-beta", modelName: "Beta-8B", passed: true, status: "pass", passPowK: 100, responseTokens: 200 },
+      { caseId: "c-brand-new", modelId: "model-beta", modelName: "Beta-8B", passed: true, status: "pass", passPowK: 100, responseTokens: 100 },
+    ],
+  };
+
+  const cmp = compareRuns(before, after, { maxTokenGrowth: 250 });
+
+  // Regression gate caught both the regressed case and +400 schema token bloat
+  assert.equal(cmp.hasRegression, true);
+  assert.ok(cmp.reasons.some((r) => r.includes("1 previously passing case(s) regressed")));
+  assert.ok(cmp.reasons.some((r) => r.includes("Schema token tax grew by +400 tok")));
+
+  // Single-model swap label & synthesized turn-1 trajectories
+  assert.equal(cmp.models.length, 1);
+  assert.equal(cmp.models[0].label, "Alpha-7B → Beta-8B");
+  assert.equal(cmp.cases[0].before.trajectory.length, 1);
+
+  // resolveToolSearch computed from before.tools and fell back to zeroed object for after
+  assert.ok(cmp.toolSearchDiff.before.recallAt5 > 0);
+  assert.equal(cmp.toolSearchDiff.after.recallAt5, 0);
+
+  // resolveResponseTokensPerRun computed from results[].responseTokens
+  assert.equal(cmp.kpis.tokenTax.beforeResponseTokens, 283.3);
+  assert.equal(cmp.kpis.tokenTax.afterResponseTokens, 221.4);
+
+  // resolveMultiStepPassPowK computed from isMultiStep results (10 -> 30)
+  assert.equal(cmp.kpis.multiStepPassPowK.isMultiStep, true);
+  assert.equal(cmp.kpis.multiStepPassPowK.before, 10);
+  assert.equal(cmp.kpis.multiStepPassPowK.after, 30);
+
+  // Schema diff buckets: trimmed, bloated, added, unchanged
+  assert.equal(cmp.schemaDiff.trimmedCount, 1);
+  assert.equal(cmp.schemaDiff.bloatedCount, 1);
+  assert.equal(cmp.schemaDiff.addedCount, 1);
+  assert.deepEqual(cmp.schemaDiff.trimmedTools[0].smellsResolved, ["HEAVY_TOOL_SCHEMA"]);
+
+  // Case transitions and deterministic ordering: fixed -> regressed -> improved(multi-step first) -> unchanged-fail -> unchanged-pass
+  assert.deepEqual(
+    cmp.cases.map((c) => [c.caseId, c.transition]),
+    [
+      ["c-fixed", "fixed"],
+      ["c-regressed", "regressed"],
+      ["c-imp-fail", "improved"],
+      ["c-imp-pass", "improved"],
+      ["c-stay-fail", "unchanged-fail"],
+      ["c-brand-new", "unchanged-pass"],
+      ["c-stay-pass", "unchanged-pass"],
+    ]
+  );
+
+  // Cost increased -> verify negative savedUsd formatting in terminal (color + plain) and Markdown
+  assert.ok(cmp.kpis.costSavedPer10kRuns.savedUsd < 0);
+  const termColor = formatCompareTerminal(cmp, { color: true });
+  assert.ok(termColor.includes("\x1b[31m"));
+  assert.ok(termColor.includes("cost"));
+  assert.ok(termColor.includes("1 regressed"));
+  const md = formatCompareMarkdown(cmp);
+  assert.ok(md.includes("+$"));
+});
+
+test("compareRuns handles unmatched multi-model sets, empty models, and zero-delta formatting", () => {
+  const emptyBefore = {
+    schemaAudit: { estimatedTokens: 500, perTool: [] },
+    models: [],
+    summary: { overallPassRate: 80, overallPassPowK: 80 },
+    results: [],
+  };
+  const unmatchedAfter = {
+    schemaAudit: { estimatedTokens: 500, perTool: [] },
+    models: [
+      { id: "m-fast", name: "Custom Fast", passRate: 80, toolAccuracy: 80, medianLatencyMs: 120 },
+      { id: "m-slow", name: "Custom Slow", passRate: 90, toolAccuracy: 90, medianLatencyMs: 950 },
+    ],
+    summary: { overallPassRate: 80, overallPassPowK: 80 },
+    results: [],
+  };
+
+  const cmp = compareRuns(emptyBefore, unmatchedAfter);
+  assert.equal(cmp.hasRegression, false);
+  assert.equal(cmp.models.length, 2);
+  assert.equal(cmp.models[0].beforePassAt1, 0);
+  assert.equal(cmp.models[0].afterPassAt1, 80);
+  // Neither model matches small tier -> small uses fastest-model fallback (80), heavy averages both (85)
+  assert.equal(cmp.kpis.smallModelAccuracy.explicitTier, false);
+  assert.equal(cmp.kpis.smallModelAccuracy.after, 80);
+  assert.equal(cmp.kpis.smallModelAccuracy.heavyAfter, 85);
+  assert.equal(cmp.kpis.multiStepPassPowK.isMultiStep, false);
+  assert.equal(cmp.kpis.multiStepPassPowK.before, 80);
+
+  const term = formatCompareTerminal(cmp, { color: false });
+  assert.ok(term.includes("0 tok"));
+  assert.ok(term.includes("0pp"));
+  const md = formatCompareMarkdown(cmp);
+  assert.ok(!md.includes("### Top Trimmed Tools"));
+});
