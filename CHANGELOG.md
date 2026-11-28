@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Upgraded `v0.2.0` evaluation engine, npm package metadata, MIT `LICENSE`, and smoke benchmark.
 - Live Before/After filesystem MCP case study with diff card layout.
 - Forgejo Actions CI workflow with strict `repo-guard` audit, unit tests, and `npm pack` check.
+- Root open-source community and security policies (`CONTRIBUTING.md`, `SECURITY.md`, and `CODE_OF_CONDUCT.md`).
 
 ### Changed
 - Hardened 12-Factor configuration and polished documentation through `copydesk` / `readme-gate`.
