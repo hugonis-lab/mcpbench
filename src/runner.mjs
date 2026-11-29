@@ -282,7 +282,6 @@ async function runSingleTrial({
     };
   }
 
-  // Multi-step trajectory chain loop
   const maxTurns = Math.max(1, Number(testCase.maxTurns ?? Math.max(testCase.steps.length + 3, 6)));
   const messages = [{ role: "user", content: testCase.prompt }];
   const turns = [];
@@ -539,7 +538,6 @@ export async function runSuite(
     DEFAULT_REFERENCE_INPUT_PRICE_PER_1M;
   const suiteTrials = Math.max(1, Number(trials ?? suite.trials ?? 1) || 1);
 
-  // 1. Connect to live MCP server & fetch tools/list
   const client = createMcpClient(suite.server, baseDir);
   let tools = [];
   let serverInfo = null;
@@ -572,7 +570,6 @@ export async function runSuite(
     serverInfo = client.serverInfo;
     protocolVersion = client.negotiatedProtocol || null;
 
-    // 2. Audit schema token tax & deferred tool search discoverability
     schemaAudit = auditTools(tools);
     const tsCfg = suite.toolSearch && typeof suite.toolSearch === "object" ? suite.toolSearch : {};
     toolSearch = evaluateToolSearch(tools, tsCfg.intents || null, {
@@ -590,7 +587,6 @@ export async function runSuite(
       await client.close();
     }
 
-    // 3. Execute benchmark matrix (default concurrency = 1 for shared-host etiquette)
     const totalTasks = modelEntries.length * suite.cases.length;
     let completedTasks = 0;
 
@@ -713,7 +709,6 @@ export async function runSuite(
 
   const caseById = new Map(suite.cases.map((c) => [c.id, c]));
 
-  // Aggregate per-model scorecards
   const modelSummaries = modelEntries.map((mEntry) => {
     const rows = results.filter((r) => r.modelId === mEntry.id);
     const total = rows.length;
@@ -820,7 +815,6 @@ export async function runSuite(
     refInputPrice
   );
 
-  // Small vs Heavy model tier aggregates
   const buildTierSummary = (tierName) => {
     const group = modelSummaries.filter((m) => m.tier === tierName);
     if (group.length === 0) return null;

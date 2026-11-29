@@ -114,12 +114,10 @@ test("committed benchmark artifacts pin 87.5% -> 100.0% Pass@1 / Pass^3, 100% Re
   const tolPct = baseline.artifactTolerancePct;
   const deltaBudget = baseline.artifacts.resultsCoreInklingAfter.deltaVsBefore["inkling-2-mini"];
 
-  // 1. Suite contract: 24 cases + explicit single-turn direct-execution guidance
   assert.equal(suite.cases.length, 24);
   assert.match(suite.systemPrompt, /single-turn direct execution/i);
   assert.match(DEFAULT_SINGLE_TURN_SYSTEM_PROMPT, /single-turn/i);
 
-  // 2. Recorded post-fix artifact pins 24/24 (100.0% Pass@1, 100.0% Pass^3, k=3)
   assert.equal(after.schemaVersion, "mcpbench/v2");
   assert.equal(after.results.length, 24);
   assert.equal(after.summary.overallPassed, 24);
@@ -137,7 +135,6 @@ test("committed benchmark artifacts pin 87.5% -> 100.0% Pass@1 / Pass^3, 100% Re
     assert.equal(r.passPowK, 100);
   }
 
-  // 2b. Checked-in latency & throughput regression budgets across results-core and results-core-inkling-after
   for (const [modelId, modelBudget] of Object.entries(baseline.artifacts.resultsCore.models)) {
     const stats = computeModelLatencyStats(before, modelId);
     assertLatencyBudget(stats, modelBudget, tolPct, `results-core/${modelId}`);
@@ -155,7 +152,6 @@ test("committed benchmark artifacts pin 87.5% -> 100.0% Pass@1 / Pass^3, 100% Re
     `inkling-2-mini p95 latency regressed (${beforeInklingStats.p95LatencyMs}ms -> ${afterInklingStats.p95LatencyMs}ms)`
   );
 
-  // 3. diffRuns pins 87.5% -> 100.0% (+12.5pp), exact 3 fixes, and median latency within budget
   const diff = diffRuns(before, after, {
     maxLatencyGrowthPct: deltaBudget.maxMedianGrowthPct,
     maxLatencyGrowthMs: deltaBudget.maxMedianGrowthMs,
@@ -176,7 +172,6 @@ test("committed benchmark artifacts pin 87.5% -> 100.0% Pass@1 / Pass^3, 100% Re
     EXPECTED_FIXED_CASES
   );
 
-  // 4. compareRuns pins Pass@1, Pass^3, Recall@5, latency delta, and failure-to-pass replay pairs
   const cmp = compareRuns(before, after, {
     maxLatencyGrowthPct: deltaBudget.maxMedianGrowthPct,
     maxLatencyGrowthMs: deltaBudget.maxMedianGrowthMs,
@@ -204,7 +199,6 @@ test("committed benchmark artifacts pin 87.5% -> 100.0% Pass@1 / Pass^3, 100% Re
     EXPECTED_FIXED_CASES
   );
 
-  // Reverse comparison must trip accuracy regression gates in both diffRuns and compareRuns
   const revDiff = diffRuns(after, before);
   assert.equal(revDiff.hasRegression, true);
   assert.equal(revDiff.regressions.length, 3);
@@ -213,7 +207,6 @@ test("committed benchmark artifacts pin 87.5% -> 100.0% Pass@1 / Pass^3, 100% Re
   assert.equal(revCmp.hasRegression, true);
   assert.equal(revCmp.counts.regressed, 3);
 
-  // Synthetic latency spike with 100% accuracy MUST trip latency regression gates in diffRuns & compareRuns
   const slowAfter = structuredClone(after);
   slowAfter.models[0].medianLatencyMs = Math.round(beforeInklingStats.medianLatencyMs * 1.4); // +40% slowdown (650ms)
   const slowDiff = diffRuns(before, slowAfter, {
@@ -232,7 +225,6 @@ test("committed benchmark artifacts pin 87.5% -> 100.0% Pass@1 / Pass^3, 100% Re
   assert.ok(slowCmp.reasons.some((r) => /median latency regressed by \+40\.1%/i.test(r)));
   assert.ok(slowCmp.reasons.some((r) => /median latency grew by \+186ms/i.test(r)));
 
-  // 5. Deferred BM25 / Hybrid Tool Search over the 26 verbatim OSS schemas achieves 100% Recall@5
   const bm25Eval = evaluateToolSearch(schemasCore.tools, null, {
     topK: 5,
     mode: "bm25",
@@ -285,7 +277,6 @@ test("committed filesystem case-study artifacts pin optimization latency reducti
     }
   }
 
-  // Case study Before -> After must pass strict +10% median latency growth gate across both models
   const cmp = compareRuns(before, after, {
     maxLatencyGrowthPct: csModels["inkling-2-mini"].maxMedianGrowthPct,
   });
@@ -351,7 +342,6 @@ test("live runSuite replay on benchmarks/tool-calling/suite.json pins Pass@1, Pa
 
   const replayStartedAt = performance.now();
 
-  // Pre-fix baseline replay (read-before-write misses on 3 cases -> 21/24 = 87.5%)
   const beforeRun = await runSuite(
     { ...baseSuite, systemPrompt: suite.systemPrompt },
     { baseDir: TOOL_CALLING_DIR, invokeFn: makeReplayInvoke(beforeByCase) }
@@ -367,7 +357,6 @@ test("live runSuite replay on benchmarks/tool-calling/suite.json pins Pass@1, Pa
     EXPECTED_FIXED_CASES
   );
 
-  // Post-fix replay omitting suite.systemPrompt so runner defaults to DEFAULT_SINGLE_TURN_SYSTEM_PROMPT
   const seenPrompts = new Set();
   const afterRun = await runSuite(baseSuite, {
     baseDir: TOOL_CALLING_DIR,
@@ -387,7 +376,6 @@ test("live runSuite replay on benchmarks/tool-calling/suite.json pins Pass@1, Pa
   assert.equal(afterRun.models[0].medianLatencyMs, 565);
   assert.equal(afterRun.models[0].p95LatencyMs, 1553);
 
-  // Wall-clock harness latency & throughput regression gate (2 x 72 = 144 live stdio MCP trials)
   const defaultReplayMaxMs = Math.round(replaySpec.budgetWallMs * (1 + replaySpec.tolerancePct / 100));
   const envReplayMaxMs = Number(process.env.MCPBENCH_REPLAY_MAX_MS);
   const effectiveReplayMaxMs =
@@ -407,7 +395,6 @@ test("live runSuite replay on benchmarks/tool-calling/suite.json pins Pass@1, Pa
     );
   }
 
-  // End-to-end eval engine verification via diffRuns and compareRuns on live replay reports
   const diff = diffRuns(beforeRun, afterRun, {
     maxLatencyGrowthPct: deltaBudget.maxMedianGrowthPct,
     maxLatencyGrowthMs: deltaBudget.maxMedianGrowthMs,

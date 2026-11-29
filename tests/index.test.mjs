@@ -196,7 +196,6 @@ test("src/index.mjs exposes all expected named exports with live module identity
     "src/index.mjs export list drifted from public API manifest"
   );
 
-  // Confirm static named imports bound identically to the namespace object
   const staticChecks = {
     validateJsonSchema,
     evaluateExpectArgs,
@@ -261,7 +260,6 @@ test("src/index.mjs exposes all expected named exports with live module identity
 });
 
 test("src/index.mjs behavioral smoke: pure re-exported helpers execute cleanly", () => {
-  // assertions
   const validSchemaErrors = validateJsonSchema(
     { service: "billing" },
     SAMPLE_TOOLS[0].inputSchema
@@ -271,7 +269,6 @@ test("src/index.mjs behavioral smoke: pure re-exported helpers execute cleanly",
   assert.ok(invalidSchemaErrors.length > 0, "missing required field must report schema errors");
   assert.deepEqual(evaluateExpectArgs({ service: "billing" }, { service: "billing" }), []);
 
-  // schema-audit
   assert.ok(estimateTextTokens("mcpbench public entry smoke test") > 0);
   assert.ok(measureSchemaDepth(SAMPLE_TOOLS[0].inputSchema) >= 1);
   assert.ok(toolNameSimilarity("service_status", "service_restart") > 0);
@@ -280,7 +277,6 @@ test("src/index.mjs behavioral smoke: pure re-exported helpers execute cleanly",
   assert.ok(audit.estimatedTokens > 0);
   assert.equal(audit.grade, "A");
 
-  // tool-search
   assert.equal(TOOL_SEARCH_STUB.name, "tool_search");
   assert.ok(tokenizeText("restart billing service").length >= 2);
   const index = buildToolSearchIndex(SAMPLE_TOOLS);
@@ -291,7 +287,6 @@ test("src/index.mjs behavioral smoke: pure re-exported helpers execute cleanly",
   const hybridHits = searchToolsHybrid(index, "restart service", { topK: 2 });
   assert.equal(hybridHits[0]?.tool?.name, "service_restart");
 
-  // providers
   assert.equal(inferModelTier({ model: "gpt-4.1-mini" }), "small");
   assert.equal(inferModelTier({ model: "claude-opus-4" }), "heavy");
   assert.ok(resolveModelPricing("gpt-4o")?.input > 0);
@@ -302,7 +297,6 @@ test("src/index.mjs behavioral smoke: pure re-exported helpers execute cleanly",
   assert.equal(mcpToolsToOpenAI(SAMPLE_TOOLS).length, 2);
   assert.equal(mcpToolsToAnthropic(SAMPLE_TOOLS).length, 2);
 
-  // runner
   assert.equal(resolveDefaultSystemPrompt(false), DEFAULT_SINGLE_TURN_SYSTEM_PROMPT);
   assert.equal(resolveDefaultSystemPrompt(true), DEFAULT_SYSTEM_PROMPT);
   assert.equal(
@@ -315,7 +309,6 @@ test("src/index.mjs behavioral smoke: pure re-exported helpers execute cleanly",
   );
   assert.equal(sanitizeBaseUrlForReport("not-a-url"), "[custom-endpoint]");
 
-  // license
   const license = resolveLicense();
   assert.equal(license.tier, "mit");
   assert.equal(license.valid, true);
@@ -323,12 +316,10 @@ test("src/index.mjs behavioral smoke: pure re-exported helpers execute cleanly",
   assert.equal(isValidLicenseKeyFormat("demo-key"), true);
   assert.equal(isValidLicenseKeyFormat("   "), false);
 
-  // stress-pack
   const stressSuite = generateStressPack(SAMPLE_TOOLS);
   assert.equal(stressSuite.name, "mcpbench-stress-pack");
   assert.ok(Array.isArray(stressSuite.cases) && stressSuite.cases.length >= 2);
 
-  // yaml-lite
   assert.deepEqual(parseYamlLite("name: smoke\ntrials: 3\n"), { name: "smoke", trials: 3 });
   assert.equal(interpolateEnv("${MCPBENCH_SMOKE_VAR:-fallback}", {}), "fallback");
   assert.equal(
@@ -336,7 +327,6 @@ test("src/index.mjs behavioral smoke: pure re-exported helpers execute cleanly",
     "override"
   );
 
-  // mcp-client
   const rpc = parseSseJsonRpc('data: {"jsonrpc":"2.0","id":7,"result":{"ok":true}}\n\n', 7);
   assert.deepEqual(rpc, { jsonrpc: "2.0", id: 7, result: { ok: true } });
 });

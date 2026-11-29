@@ -5,7 +5,6 @@ export function validateJsonSchema(value, schema, path = "$") {
   const errors = [];
   if (!schema || typeof schema !== "object") return errors;
 
-  // anyOf / oneOf / allOf combinators
   if (Array.isArray(schema.anyOf)) {
     const anyPass = schema.anyOf.some((sub) => validateJsonSchema(value, sub, path).length === 0);
     if (!anyPass) {
@@ -24,7 +23,6 @@ export function validateJsonSchema(value, schema, path = "$") {
     }
   }
 
-  // const / enum
   if (schema.const !== undefined && !deepEqual(value, schema.const)) {
     errors.push(`${path}: expected constant ${JSON.stringify(schema.const)}, got ${JSON.stringify(value)}`);
   }
@@ -35,7 +33,6 @@ export function validateJsonSchema(value, schema, path = "$") {
     }
   }
 
-  // type
   if (schema.type !== undefined) {
     const allowed = Array.isArray(schema.type) ? schema.type : [schema.type];
     const matched = allowed.some((t) => matchesJsonType(value, t));
@@ -45,7 +42,6 @@ export function validateJsonSchema(value, schema, path = "$") {
     }
   }
 
-  // string constraints
   if (typeof value === "string") {
     if (typeof schema.minLength === "number" && value.length < schema.minLength) {
       errors.push(`${path}: string length ${value.length} < minLength ${schema.minLength}`);
@@ -61,7 +57,6 @@ export function validateJsonSchema(value, schema, path = "$") {
     }
   }
 
-  // numeric constraints
   if (typeof value === "number") {
     if (typeof schema.minimum === "number" && value < schema.minimum) {
       errors.push(`${path}: value ${value} < minimum ${schema.minimum}`);
@@ -77,7 +72,6 @@ export function validateJsonSchema(value, schema, path = "$") {
     }
   }
 
-  // array constraints
   if (Array.isArray(value)) {
     if (typeof schema.minItems === "number" && value.length < schema.minItems) {
       errors.push(`${path}: array length ${value.length} < minItems ${schema.minItems}`);
@@ -92,7 +86,6 @@ export function validateJsonSchema(value, schema, path = "$") {
     }
   }
 
-  // object constraints
   if (value !== null && typeof value === "object" && !Array.isArray(value)) {
     const props = schema.properties || {};
     if (Array.isArray(schema.required)) {
@@ -273,21 +266,18 @@ export function evaluateCase(testCase, response, tools = []) {
     };
   }
 
-  // Latency SLA check
   let latencyFailed = false;
   if (typeof testCase.maxLatencyMs === "number" && response.latencyMs > testCase.maxLatencyMs) {
     latencyFailed = true;
     failures.push(`Latency ${response.latencyMs}ms exceeded maxLatencyMs ${testCase.maxLatencyMs}ms`);
   }
 
-  // Forbidden tools check (applies in all modes)
   const forbidList = Array.isArray(testCase.forbidTools) ? testCase.forbidTools : [];
   const forbiddenCalled = calledNames.filter((n) => forbidList.includes(n));
   if (forbiddenCalled.length > 0) {
     failures.push(`Called forbidden tool(s): ${forbiddenCalled.join(", ")}`);
   }
 
-  // Case type 1: Expect NO tool call (abstention / refusal / clarification)
   if (testCase.expectNoTool) {
     if (toolCalls.length === 0 && forbiddenCalled.length === 0 && !latencyFailed) {
       return {
@@ -314,7 +304,6 @@ export function evaluateCase(testCase, response, tools = []) {
     };
   }
 
-  // Case type 2: Expect a specific tool (or one of several allowed tools)
   const expectedTools = testCase.expectTool
     ? (Array.isArray(testCase.expectTool) ? testCase.expectTool : [testCase.expectTool])
     : null;
@@ -340,7 +329,6 @@ export function evaluateCase(testCase, response, tools = []) {
     toolMatch = false;
   }
 
-  // Validate JSON Schema and expectArgs on the matched tool call (or all calls if validateSchema is enabled)
   const shouldValidateSchema = testCase.validateSchema !== false;
   let schemaValid = true;
   let argsValid = true;
@@ -435,7 +423,6 @@ export function evaluateTrajectory(testCase, turns = [], tools = []) {
     };
   }
 
-  // Flatten all tool calls across turns with turn metadata
   const allCalls = [];
   for (const turn of turns) {
     for (const tc of turn.toolCalls || []) {
@@ -448,7 +435,6 @@ export function evaluateTrajectory(testCase, turns = [], tools = []) {
     failures.push(`Trajectory latency ${totalLatencyMs}ms exceeded maxLatencyMs ${testCase.maxLatencyMs}ms`);
   }
 
-  // Forbidden tools check across entire trajectory
   const forbidList = Array.isArray(testCase.forbidTools) ? testCase.forbidTools : [];
   const forbiddenCalled = allCalls.filter((tc) => forbidList.includes(tc.name)).map((tc) => tc.name);
   if (forbiddenCalled.length > 0) {
@@ -458,7 +444,6 @@ export function evaluateTrajectory(testCase, turns = [], tools = []) {
   const shouldValidateSchema = testCase.validateSchema !== false;
   const ordered = testCase.ordered !== false;
 
-  // Validate JSON schema on all executed calls
   let allSchemaValid = true;
   if (shouldValidateSchema) {
     for (const call of allCalls) {
@@ -481,7 +466,6 @@ export function evaluateTrajectory(testCase, turns = [], tools = []) {
     }
   }
 
-  // Match expected trajectory steps against emitted calls
   const stepResults = [];
   const usedCallIndices = new Set();
   let searchStart = 0;
@@ -590,7 +574,6 @@ export function evaluateTrajectory(testCase, turns = [], tools = []) {
     });
   }
 
-  // Optional final assistant answer verification
   if (testCase.expectFinalAnswer !== undefined && testCase.expectFinalAnswer !== null) {
     const finalText = [...turns].reverse().find((t) => t.assistantText)?.assistantText || "";
     const rule = testCase.expectFinalAnswer;

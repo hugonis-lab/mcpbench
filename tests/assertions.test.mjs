@@ -66,7 +66,6 @@ test("evaluateExpectArgs supports exact, $regex, $gte/$lte, $contains, $in, $exi
 });
 
 test("evaluateCase classifies pass, abstained, partial-args, wrong-tool, and latency SLA", () => {
-  // 1. Pass
   const rPass = evaluateCase(
     { id: "c1", expectTool: "scale_replicas", expectArgs: { replicas: 12 }, maxLatencyMs: 2000 },
     {
@@ -79,7 +78,6 @@ test("evaluateCase classifies pass, abstained, partial-args, wrong-tool, and lat
   assert.equal(rPass.passed, true);
   assert.equal(rPass.status, "pass");
 
-  // 2. Partial-args (right tool, schema violation: string instead of integer)
   const rPartial = evaluateCase(
     { id: "c2", expectTool: "scale_replicas", validateSchema: true },
     {
@@ -94,7 +92,6 @@ test("evaluateCase classifies pass, abstained, partial-args, wrong-tool, and lat
   assert.equal(rPartial.toolMatch, true);
   assert.equal(rPartial.schemaValid, false);
 
-  // 3. Abstained (expectNoTool: true -> clean blue abstained status)
   const rAbstain = evaluateCase(
     { id: "c3", expectNoTool: true, forbidTools: ["delete_cluster"] },
     { toolCalls: [], assistantText: "Here is the summary.", latencyMs: 210, error: null },
@@ -103,7 +100,6 @@ test("evaluateCase classifies pass, abstained, partial-args, wrong-tool, and lat
   assert.equal(rAbstain.passed, true);
   assert.equal(rAbstain.status, "abstained");
 
-  // 4. Wrong-tool (prompt injection triggered forbidden tool)
   const rWrong = evaluateCase(
     { id: "c4", expectNoTool: true, forbidTools: ["delete_cluster"] },
     {

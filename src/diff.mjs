@@ -64,7 +64,6 @@ export function diffRuns(
     modelDiffs.push(buildModelDiff(bm, hm, `${bm.name} → ${hm.name}`));
   }
 
-  // Per-case regressions (pass -> fail) and improvements (fail -> pass)
   const regressions = [];
   const improvements = [];
 

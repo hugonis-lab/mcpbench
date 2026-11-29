@@ -47,7 +47,6 @@ test("evaluateBenchmarkGate passes all recorded 2026-11-23/28 baselines offline 
     tokenTaxGrowthPct: 10,
   });
 
-  // Verify key recorded baseline metrics from benchmarks/README.md are actively checked
   const findCheck = (suite, metric) =>
     result.checks.find((c) => c.suite === suite && c.metric === metric);
 
@@ -80,7 +79,6 @@ test("evaluateBenchmarkGate passes all recorded 2026-11-23/28 baselines offline 
   assert.equal(combinedAfter?.actual, 2045.5);
   assert.equal(combinedAfter?.limit, 2250.1);
 
-  // Verify bloat stress-test suite metrics
   const bloatSchemaTokens = findCheck("bloat", "schemaAudit.estimatedTokens");
   assert.equal(bloatSchemaTokens?.actual, 35440);
   assert.equal(bloatSchemaTokens?.limit, 38984);
@@ -98,7 +96,6 @@ test("evaluateBenchmarkGate passes all recorded 2026-11-23/28 baselines offline 
   const bloatGlmPrompt = findCheck("bloat", "models.glm-5.3-flash.avgPromptTokens");
   assert.equal(bloatGlmPrompt?.actual, 34343);
 
-  // Verify latency-baseline artifact & harness checks
   const lbCoreThroughput = findCheck("latency-baseline", "models.resultsCore/inkling-2-mini.throughputPerSec");
   assert.equal(lbCoreThroughput?.actual, 1.594);
   assert.equal(lbCoreThroughput?.limit, 1.514);
@@ -118,7 +115,6 @@ test("evaluateBenchmarkGate rejects >5% pass-rate degradation and accepts <=5%",
   const coreBefore = await loadJson("benchmarks/tool-calling/results-core.json");
   const coreAfter = await loadJson("benchmarks/tool-calling/results-core-inkling-after.json");
 
-  // Exactly 5% drop (100 -> 95.0) stays within tolerance when pass-rate delta also allows 5%
   const borderline = structuredClone(coreAfter);
   borderline.models[0].passRate = 95.0;
   borderline.models[0].passAt1 = 95.0;
@@ -132,7 +128,6 @@ test("evaluateBenchmarkGate rejects >5% pass-rate degradation and accepts <=5%",
   const passAt1Check = borderlineRes.checks.find((c) => c.metric === "models.inkling-2-mini.passAt1");
   assert.equal(passAt1Check?.passed, true);
 
-  // >5% drop (100 -> 94.9) MUST fail passRate, passAt1, and passPowK checks
   const regressed = structuredClone(coreAfter);
   regressed.models[0].passRate = 94.9;
   regressed.models[0].passAt1 = 94.9;
@@ -154,7 +149,6 @@ test("evaluateBenchmarkGate rejects >5% median, p95, and average latency regress
   const coreBefore = await loadJson("benchmarks/tool-calling/results-core.json");
   const coreAfter = await loadJson("benchmarks/tool-calling/results-core-inkling-after.json");
 
-  // +4.9% latency stays within budget (565 -> 593, 1553 -> 1630, trial latencies * 1.04)
   const withinBudget = structuredClone(coreAfter);
   withinBudget.models[0].medianLatencyMs = 593;
   withinBudget.models[0].p95LatencyMs = 1630;
@@ -170,7 +164,6 @@ test("evaluateBenchmarkGate rejects >5% median, p95, and average latency regress
   });
   assert.equal(passRes.ok, true, `expected +4.9% latency to pass, got: ${JSON.stringify(passRes.failures)}`);
 
-  // +6% latency breaches median, p95, and avgLatencyMs budgets
   const slow = structuredClone(coreAfter);
   slow.models[0].medianLatencyMs = 599;
   slow.models[0].p95LatencyMs = 1647;
@@ -194,7 +187,6 @@ test("evaluateBenchmarkGate rejects >10% combined token tax and response-tax reg
   const csBefore = await loadJson("benchmarks/case-study/results-before.json");
   const csAfter = await loadJson("benchmarks/case-study/results-after.json");
 
-  // +9.5% token tax stays inside 10% tolerance
   const within = structuredClone(csAfter);
   within.responseTokenTax.avgTokensPerCall = 73.2;
   within.responseTokenTax.combinedContextTokensPerRun = 2240;
@@ -204,7 +196,6 @@ test("evaluateBenchmarkGate rejects >10% combined token tax and response-tax reg
   });
   assert.equal(passRes.ok, true, `expected +9.5% token tax to pass, got: ${JSON.stringify(passRes.failures)}`);
 
-  // +15% combined token tax and response tax collapse (-79% -> -65%) MUST fail
   const bloated = structuredClone(csAfter);
   bloated.responseTokenTax.avgTokensPerCall = 111.3; // -65.0% reduction vs 318.1 (floor 71.1%)
   bloated.responseTokenTax.combinedContextTokensPerRun = 2352.3; // +15% vs 2045.5
@@ -236,7 +227,6 @@ test("evaluateBenchmarkGate fails closed when required models or metrics are mis
 test("evaluateBenchmarkGate rejects bloat stress regressions (pass-rate, latency, token tax, and dropped tools/cases)", async () => {
   const bloat = await loadJson("benchmarks/tool-calling/results-bloat.json");
 
-  // Within-tolerance drift (+4% latency, +8% schema tokens) passes
   const within = structuredClone(bloat);
   within.schemaAudit.estimatedTokens = 38275; // +8% <= +10%
   within.models[0].medianLatencyMs = 767; // +3.9% <= +5%
@@ -246,7 +236,6 @@ test("evaluateBenchmarkGate rejects bloat stress regressions (pass-rate, latency
   });
   assert.equal(passRes.ok, true, `expected within-budget bloat to pass, got: ${JSON.stringify(passRes.failures)}`);
 
-  // Regressed bloat run: dropped tools (26 vs 100), fewer cases, lower passRate, higher p95 & prompt tokens
   const regressed = structuredClone(bloat);
   regressed.suite.caseCount = 8;
   regressed.schemaAudit.toolCount = 26;
@@ -271,7 +260,6 @@ test("evaluateBenchmarkGate rejects bloat stress regressions (pass-rate, latency
 test("evaluateBenchmarkGate rejects latency-baseline latency, throughput, harness budget, and missing-section regressions", async () => {
   const lb = await loadJson("benchmarks/tool-calling/latency-baseline.json");
 
-  // Within-budget adjustments pass
   const within = structuredClone(lb);
   within.artifacts.resultsCore.models["inkling-2-mini"].medianLatencyMs = 485; // +4.5% <= +5%
   within.artifacts.resultsCore.models["inkling-2-mini"].throughputCasesPerSec = 1.52; // -4.6% >= -5%
@@ -282,7 +270,6 @@ test("evaluateBenchmarkGate rejects latency-baseline latency, throughput, harnes
   });
   assert.equal(passRes.ok, true, `expected within-budget latency-baseline to pass, got: ${JSON.stringify(passRes.failures)}`);
 
-  // Regressed latency-baseline: slower artifact latency, lower throughput, loosened harness budget, deleted harness target
   const regressed = structuredClone(lb);
   regressed.artifacts.resultsCore.models["inkling-2-mini"].p95LatencyMs = 2400; // +9.1% > +5%
   regressed.artifacts.resultsCoreInklingAfter.models["inkling-2-mini"].completionTokPerSec = 140; // -13.4% > -5%
@@ -320,7 +307,6 @@ test("parseGateArgs honors CLI flags, --suite validation, and 12-Factor environm
     tokenTaxGrowthPct: 12,
   });
 
-  // Supports bloat and latency-baseline suites, deduplication, and per-suite overrides
   const extraSuites = parseGateArgs([
     "--suite",
     "bloat,latency-baseline,bloat",
@@ -333,18 +319,15 @@ test("parseGateArgs honors CLI flags, --suite validation, and 12-Factor environm
   assert.equal(extraSuites.overrides.bloat, "tmp/bloat.json");
   assert.equal(extraSuites.overrides["latency-baseline"], "tmp/latency.json");
 
-  // Rejects unknown suite IDs when using default thresholds
   assert.throws(
     () => parseGateArgs(["--suite", "nonexistent-suite"]),
     /Unknown benchmark suite "nonexistent-suite".*bloat.*latency-baseline/
   );
   assert.throws(() => parseGateArgs(["--suite", ","]), /Missing value for --suite/);
 
-  // Allows custom suite IDs when --thresholds points to a custom file (regardless of flag order)
   const custom = parseGateArgs(["--suite", "custom-suite", "--thresholds", "tmp/custom.json"]);
   assert.deepEqual(custom.suiteIds, ["custom-suite"]);
 
-  // CLI flag overrides env var
   const overridden = parseGateArgs(
     ["--max-latency-growth-pct", "2.5"],
     { MCPBENCH_GATE_MAX_LATENCY_GROWTH_PCT: "9" }
@@ -354,7 +337,6 @@ test("parseGateArgs honors CLI flags, --suite validation, and 12-Factor environm
 });
 
 test("CLI scripts/bench-gate.mjs exits 0 on pass, supports --json, and exits 1 on regressed candidate", async () => {
-  // Default run exits 0 with human-readable PASS output across all 6 suites
   const okRun = await execFileAsync(process.execPath, [GATE_SCRIPT], { cwd: REPO_ROOT });
   assert.match(okRun.stdout, /mcpbench benchmark regression gate PASS/);
   assert.match(okRun.stdout, /\[PASS\] core-after/);
@@ -362,7 +344,6 @@ test("CLI scripts/bench-gate.mjs exits 0 on pass, supports --json, and exits 1 o
   assert.match(okRun.stdout, /\[PASS\] bloat/);
   assert.match(okRun.stdout, /\[PASS\] latency-baseline/);
 
-  // JSON mode parses cleanly and includes bloat + latency-baseline
   const jsonRun = await execFileAsync(process.execPath, [GATE_SCRIPT, "--json"], { cwd: REPO_ROOT });
   const parsed = JSON.parse(jsonRun.stdout);
   assert.equal(parsed.ok, true);
@@ -370,7 +351,6 @@ test("CLI scripts/bench-gate.mjs exits 0 on pass, supports --json, and exits 1 o
   assert.ok(parsed.totalChecks >= 120);
   assert.match(formatGateReport(parsed), /PASS/);
 
-  // Regressed fresh candidate JSON triggers non-zero exit code 1 (both standard & latency-baseline)
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "mcpbench-gate-test-"));
   try {
     const coreAfter = await loadJson("benchmarks/tool-calling/results-core-inkling-after.json");
@@ -413,7 +393,6 @@ test("CLI scripts/bench-gate.mjs exits 0 on pass, supports --json, and exits 1 o
       }
     );
 
-    // Confirm extractSuiteMetrics works cleanly on both standard and latency-baseline candidates
     const extracted = extractSuiteMetrics(coreAfter);
     assert.equal(extracted.models["inkling-2-mini"].medianLatencyMs, 700);
     const extractedLb = extractSuiteMetrics(lb);

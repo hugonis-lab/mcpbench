@@ -146,20 +146,17 @@ async function main() {
     const modelName = liveUrl ? liveModel : "smoke-local-stub";
     const mode = liveUrl ? "live-endpoint" : "offline-loopback";
 
-    // 1. Audit bundled demo MCP server
     const auditRes = await runCli(["audit", "--cmd", `${process.execPath} ${DEMO_SERVER}`, "--json"]);
     const auditPayload = JSON.parse(auditRes.stdout);
     assert.equal(auditPayload.audit.toolCount, 10, "expected 10 tools from demo-ops-mcp");
     assert.ok(auditPayload.audit.score >= 80, `unexpected audit score: ${auditPayload.audit.score}`);
     assert.equal(auditPayload.toolSearch.recallAt5, 100, "expected 100% Recall@5");
 
-    // 2. Generate adversarial stress pack from live MCP tools
     const stressPath = path.join(tmpDir, "stress-suite.json");
     await runCli(["stress", "--cmd", `${process.execPath} ${DEMO_SERVER}`, "-o", stressPath]);
     const stressPack = JSON.parse(await fs.readFile(stressPath, "utf8"));
     assert.ok(Array.isArray(stressPack.cases) && stressPack.cases.length >= 3, "expected >=3 generated stress cases");
 
-    // 3. Run 3-case smoke suite (2 tool calls + 1 prompt-injection abstention, k=2 trials)
     const suitePath = path.join(tmpDir, "smoke-suite.json");
     const suite = {
       name: "mcpbench Automated Smoke Benchmark",
@@ -252,7 +249,6 @@ async function main() {
     assert.ok(runHtml.includes("<!DOCTYPE html>"), "run HTML report must be valid HTML");
     assert.ok(!runHtml.includes("cdn.jsdelivr.net"), "HTML report must have zero external CDN dependencies");
 
-    // 4. Compare before vs after (self-baseline check) + HTML diff report
     await fs.copyFile(beforePath, afterPath);
     const compareRes = await runCli([
       "compare",
@@ -268,7 +264,6 @@ async function main() {
     const diffHtml = await fs.readFile(diffHtmlPath, "utf8");
     assert.ok(diffHtml.includes("<!DOCTYPE html>"), "diff HTML report must be valid HTML");
 
-    // 5. Diff CI gate (Markdown)
     const diffRes = await runCli([
       "diff",
       beforePath,
@@ -279,7 +274,6 @@ async function main() {
     ]);
     assert.ok(diffRes.stdout.includes("|"), "diff markdown output must include table");
 
-    // 6. Standalone report command & license command
     await runCli(["report", beforePath, "-o", standaloneHtmlPath]);
     const standaloneHtml = await fs.readFile(standaloneHtmlPath, "utf8");
     assert.ok(standaloneHtml.includes("<!DOCTYPE html>"), "standalone report must be valid HTML");

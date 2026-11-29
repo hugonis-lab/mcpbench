@@ -277,26 +277,20 @@ test("compareRuns computes all 5 Executive KPIs, failure-to-pass replay pairs, a
   const cmp = compareRuns(before, after);
 
   assert.equal(cmp.hasRegression, false);
-  // KPI 1: Schema + Response Token Tax delta
   assert.equal(cmp.kpis.tokenTax.beforeCombinedTokens, 6720);
   assert.equal(cmp.kpis.tokenTax.afterCombinedTokens, 1885);
   assert.equal(cmp.kpis.tokenTax.deltaTokens, -4835);
   assert.equal(cmp.kpis.tokenTax.improved, true);
 
-  // KPI 2: Deferred tool_search Recall@5 delta
   assert.equal(cmp.kpis.toolSearchRecallAt5.deltaPp, 37.5);
   assert.equal(cmp.toolSearchDiff.newlyDiscoverableIntents.length, 1);
 
-  // KPI 3: Multi-Step Pass^k delta
   assert.equal(cmp.kpis.multiStepPassPowK.deltaPp, 51.8);
 
-  // KPI 4: Small-Model Accuracy delta
   assert.equal(cmp.kpis.smallModelAccuracy.deltaPp, 50.0);
 
-  // KPI 5: Est. $/10k runs saved
   assert.equal(cmp.kpis.costSavedPer10kRuns.savedUsd, 145.05);
 
-  // Failure-to-Pass replay & Top Trimmed Tools
   assert.equal(cmp.counts.fixed, 1);
   assert.equal(cmp.cases[0].transition, "fixed");
   assert.equal(cmp.schemaDiff.topTrimmedTools[0].name, "query_metrics");
@@ -424,7 +418,6 @@ test("compareRuns handles v1 sparse fallbacks, single-model swap, schema diff bu
       { id: "c-stay-fail", prompt: "Still failing", expectTool: "growing_tool" },
       { id: "c-stay-pass", prompt: "Still passing", expectTool: "steady_tool" },
     ],
-    // No summary.byModelTier, no multiStepPassPowK, no responseTokenTax, no toolSearch, no trajectory arrays
     models: [
       { id: "model-alpha", name: "Alpha-7B", passRate: 50, toolAccuracy: 60, medianLatencyMs: 420 },
     ],
@@ -443,7 +436,6 @@ test("compareRuns handles v1 sparse fallbacks, single-model swap, schema diff bu
     schemaVersion: "mcpbench/v2",
     suite: { name: "Updated v2 Suite", defaultTrials: 3 },
     server: { command: "node server.mjs" },
-    // No tools and no toolSearch -> exercises empty resolveToolSearch fallback
     schemaAudit: {
       toolCount: 4,
       estimatedTokens: 1400,
@@ -474,36 +466,29 @@ test("compareRuns handles v1 sparse fallbacks, single-model swap, schema diff bu
 
   const cmp = compareRuns(before, after, { maxTokenGrowth: 250 });
 
-  // Regression gate caught both the regressed case and +400 schema token bloat
   assert.equal(cmp.hasRegression, true);
   assert.ok(cmp.reasons.some((r) => r.includes("1 previously passing case(s) regressed")));
   assert.ok(cmp.reasons.some((r) => r.includes("Schema token tax grew by +400 tok")));
 
-  // Single-model swap label & synthesized turn-1 trajectories
   assert.equal(cmp.models.length, 1);
   assert.equal(cmp.models[0].label, "Alpha-7B → Beta-8B");
   assert.equal(cmp.cases[0].before.trajectory.length, 1);
 
-  // resolveToolSearch computed from before.tools and fell back to zeroed object for after
   assert.ok(cmp.toolSearchDiff.before.recallAt5 > 0);
   assert.equal(cmp.toolSearchDiff.after.recallAt5, 0);
 
-  // resolveResponseTokensPerRun computed from results[].responseTokens
   assert.equal(cmp.kpis.tokenTax.beforeResponseTokens, 283.3);
   assert.equal(cmp.kpis.tokenTax.afterResponseTokens, 221.4);
 
-  // resolveMultiStepPassPowK computed from isMultiStep results (10 -> 30)
   assert.equal(cmp.kpis.multiStepPassPowK.isMultiStep, true);
   assert.equal(cmp.kpis.multiStepPassPowK.before, 10);
   assert.equal(cmp.kpis.multiStepPassPowK.after, 30);
 
-  // Schema diff buckets: trimmed, bloated, added, unchanged
   assert.equal(cmp.schemaDiff.trimmedCount, 1);
   assert.equal(cmp.schemaDiff.bloatedCount, 1);
   assert.equal(cmp.schemaDiff.addedCount, 1);
   assert.deepEqual(cmp.schemaDiff.trimmedTools[0].smellsResolved, ["HEAVY_TOOL_SCHEMA"]);
 
-  // Case transitions and deterministic ordering: fixed -> regressed -> improved(multi-step first) -> unchanged-fail -> unchanged-pass
   assert.deepEqual(
     cmp.cases.map((c) => [c.caseId, c.transition]),
     [
@@ -517,7 +502,6 @@ test("compareRuns handles v1 sparse fallbacks, single-model swap, schema diff bu
     ]
   );
 
-  // Cost increased -> verify negative savedUsd formatting in terminal (color + plain) and Markdown
   assert.ok(cmp.kpis.costSavedPer10kRuns.savedUsd < 0);
   const termColor = formatCompareTerminal(cmp, { color: true });
   assert.ok(termColor.includes("\x1b[31m"));
@@ -549,7 +533,6 @@ test("compareRuns handles unmatched multi-model sets, empty models, and zero-del
   assert.equal(cmp.models.length, 2);
   assert.equal(cmp.models[0].beforePassAt1, 0);
   assert.equal(cmp.models[0].afterPassAt1, 80);
-  // Neither model matches small tier -> small uses fastest-model fallback (80), heavy averages both (85)
   assert.equal(cmp.kpis.smallModelAccuracy.explicitTier, false);
   assert.equal(cmp.kpis.smallModelAccuracy.after, 80);
   assert.equal(cmp.kpis.smallModelAccuracy.heavyAfter, 85);

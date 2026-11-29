@@ -293,7 +293,6 @@ export function auditTools(tools = []) {
     });
   }
 
-  // Manifest-level token bloat checks
   if (totalTokens > 4000) {
     findings.unshift({
       severity: "high",
@@ -310,7 +309,6 @@ export function auditTools(tools = []) {
     });
   }
 
-  // Detect overlapping / ambiguous tool names
   const overlappingPairs = [];
   for (let i = 0; i < tools.length; i++) {
     for (let j = i + 1; j < tools.length; j++) {
@@ -329,7 +327,6 @@ export function auditTools(tools = []) {
     }
   }
 
-  // Detect cross-tool parameter type conflicts (same param name, different types)
   for (const [paramName, byType] of paramTypeRegistry.entries()) {
     if (byType.size > 1) {
       const summary = [...byType.entries()]
@@ -345,7 +342,6 @@ export function auditTools(tools = []) {
     }
   }
 
-  // Score calculation (0-100) and letter grade A-F
   let penalty = 0;
   for (const f of findings) {
     if (f.severity === "high") penalty += 16;

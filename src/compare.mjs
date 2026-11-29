@@ -1953,7 +1953,6 @@ function renderModelTable() {
   table.innerHTML = html;
 }
 
-// Theme toggle (dark / light)
 const themeBtn = document.getElementById("theme-toggle");
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
@@ -1969,7 +1968,6 @@ themeBtn.addEventListener("click", () => {
   applyTheme(cur === "dark" ? "light" : "dark");
 });
 
-// Filters
 document.getElementById("replay-filters").querySelectorAll(".filter-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     state.filter = btn.dataset.filter;
@@ -1979,7 +1977,6 @@ document.getElementById("replay-filters").querySelectorAll(".filter-btn").forEac
   });
 });
 
-// Download diff JSON
 document.getElementById("download-diff-btn").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(DIFF, null, 2)], { type: "application/json" });
   const a = document.createElement("a");

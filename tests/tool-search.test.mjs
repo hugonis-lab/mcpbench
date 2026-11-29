@@ -45,7 +45,6 @@ test("BM25, Regex, and Hybrid tool search retrieve relevant deferred tools", asy
   const hybridHits = searchToolsHybrid(tools, "page on-call engineer and open a sev1 outage ticket", { topK: 3 });
   assert.equal(hybridHits[0].name, "create_incident");
 
-  // Guard against malformed user regex patterns without throwing
   const safeRegex = searchToolsRegex(tools, "[unclosed(regex", { topK: 3 });
   assert.ok(Array.isArray(safeRegex));
 });
@@ -109,7 +108,6 @@ test("poorly described bloated catalogs exhibit lower Recall@5 than well-describ
   assert.equal(cleanRes.recallAt5, 100);
   assert.ok(cleanRes.mrr > vagueRes.mrr);
 
-  // Catalog intent auto-generation works cleanly when no custom intents are provided
   const autoIntents = generateIntentsFromCatalog(cleanCatalog);
   assert.equal(autoIntents.length, cleanCatalog.length);
   const autoEval = evaluateToolSearch(cleanCatalog);
@@ -203,13 +201,11 @@ test("BM25, Regex, and Hybrid cover nested array schemas, edge queries, bonuses,
 
   const index = buildToolSearchIndex(nestedCatalog);
 
-  // Empty catalog & empty query guards
   assert.deepEqual(searchToolsBm25([], "logs"), []);
   assert.deepEqual(searchToolsBm25(index, "   !!!   "), []);
   assert.deepEqual(searchToolsRegex([], "logs"), []);
   assert.deepEqual(searchToolsRegex(index, "   "), []);
 
-  // Array items + enum values indexed; depth > 5 skipped
   const enumHits = searchToolsBm25(index, "full_snapshot replication");
   assert.equal(enumHits[0].name, "zeta_batch_sync");
   assert.deepEqual(searchToolsBm25(index, "tooDeepToken"), []);
@@ -221,12 +217,10 @@ test("BM25, Regex, and Hybrid cover nested array schemas, edge queries, bonuses,
   ];
   assert.equal(searchToolsBm25(stopwordCatalog, "where is")[0].name, "where_is_file");
 
-  // Exact tool name appearance adds +2.5 precision bonus and breaks ties
   const bonusHits = searchToolsBm25(index, "beta_clone identical capability");
   assert.equal(bonusHits[0].name, "beta_clone");
   assert.ok(bonusHits[0].score > bonusHits[1].score + 2.0);
 
-  // Deterministic alphabetical tie-break on identical scores in BM25, Regex, and Hybrid
   const bm25Tie = searchToolsBm25(index, "identical capability tie", { topK: 0 });
   assert.deepEqual(bm25Tie.map((h) => h.name), ["alpha_clone", "beta_clone"]);
 
@@ -236,19 +230,16 @@ test("BM25, Regex, and Hybrid cover nested array schemas, edge queries, bonuses,
   const hybridTie = searchToolsHybrid(index, "identical capability", { topK: 0, rrfK: 10 });
   assert.deepEqual(hybridTie.map((h) => h.name), ["alpha_clone", "beta_clone"]);
 
-  // Verify exact RRF weighting: 0.65 / (rrfK + 1) + 0.35 / (rrfK + 1) for rank 1 in both
   const expectedRank1 = Number((0.65 / 11 + 0.35 / 11).toFixed(5));
   assert.equal(hybridTie[0].score, expectedRank1);
   assert.equal(hybridTie[0].bm25Rank, 1);
   assert.equal(hybridTie[0].regexRank, 1);
 
-  // Regex fallback for single-char / stopword query (terms.length === 0) and zero-width lookahead guard
   const literalFallback = searchToolsRegex(stopwordCatalog, "where");
   assert.equal(literalFallback[0].name, "where_is_file");
   const zeroWidth = searchToolsRegex(index, "(?=sync)");
   assert.ok(Array.isArray(zeroWidth));
 
-  // Hybrid custom regexPattern override + exact-score alphabetical tie-break (0.65/(6+7) === 0.35/(6+1) === 0.05)
   const hybridCustomRe = searchToolsHybrid(index, "identical capability", {
     topK: 3,
     regexPattern: "zeta_batch_sync",
@@ -334,14 +325,12 @@ test("evaluateToolSearch covers cases fallback, mode selection, alwaysLoadedTool
     { name: "always_helper", description: "Unrelated opaque utility.", inputSchema: { type: "object", properties: {} } },
   ];
 
-  // Empty catalog guard
   const emptyEval = evaluateToolSearch([]);
   assert.equal(emptyEval.toolCount, 0);
   assert.equal(emptyEval.recallAt5, 0);
   assert.equal(emptyEval.eagerContextTokens, 0);
   assert.equal(emptyEval.contextReductionPct, 0);
 
-  // Case-derived intents + explicit bm25 and regex primary modes
   const cases = [
     { id: "c1", prompt: "Inspect p99 latency metrics", expectTool: "query_metrics" },
     { id: "c2", prompt: "Read runtime error logs", expectTool: "fetch_logs" },
@@ -379,7 +368,6 @@ test("evaluateToolSearch covers cases fallback, mode selection, alwaysLoadedTool
   assert.equal(res.missedIntents.length, 1);
   assert.equal(res.missedIntents[0].id, "partial");
 
-  // Always-loaded tools must not be double-counted in deferredContextTokens
   const stubTok = estimateToolTokens(TOOL_SEARCH_STUB).estimatedTokens;
   const alwaysTok = estimateToolTokens(tools[0]).estimatedTokens + estimateToolTokens(tools[2]).estimatedTokens;
   assert.equal(res.perIntent[0].deferredTokensAt5, stubTok + alwaysTok);

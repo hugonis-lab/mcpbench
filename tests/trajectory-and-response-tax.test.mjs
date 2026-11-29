@@ -53,7 +53,6 @@ test("evaluateTrajectory validates ordered multi-step chains, forbidden tools, a
   assert.equal(passRes.stepsMatched, 3);
   assert.equal(passRes.stepCompletionRate, 100);
 
-  // Out-of-order chain fails ordered contract
   const swappedTurns = [goodTurns[1], goodTurns[0], goodTurns[2], goodTurns[3]];
   const failOrder = evaluateTrajectory(tc, swappedTurns, tools);
   assert.equal(failOrder.passed, false);
@@ -151,7 +150,6 @@ test("runSuite executes 4-step trajectory chains with k=3 trials, live response 
       const costTurn = isHeavy ? 0.005 : 0.0006;
       const latTurn = isHeavy ? 250 : 85;
 
-      // Verify previous real MCP tool response was fed back into messages!
       if (turn > 1) {
         const lastMsg = messages[messages.length - 1];
         assert.equal(lastMsg.role, "tool");
@@ -195,7 +193,6 @@ test("runSuite executes 4-step trajectory chains with k=3 trials, live response 
       }
       if (turn === 4) {
         if (!isHeavy && trial === 2) {
-          // Small model drops the ball on trial 2 by passing wrong revision
           return {
             toolCalls: [{ id: `c_${turn}`, name: "rollback_deployment", jsonValid: true, arguments: { service: "checkout-web", environment: "production", targetRevision: 99 } }],
             assistantText: "",
@@ -228,7 +225,6 @@ test("runSuite executes 4-step trajectory chains with k=3 trials, live response 
     },
   });
 
-  // 1. Live Response Payload Token Tax verified
   assert.equal(report.responseTokenTax.executedCalls, 24); // 2 models * 3 trials * 4 steps
   assert.ok(report.responseTokenTax.avgTokensPerCall > 40);
   assert.ok(report.responseTokenTax.p95Tokens >= report.responseTokenTax.avgTokensPerCall);
@@ -238,7 +234,6 @@ test("runSuite executes 4-step trajectory chains with k=3 trials, live response 
   assert.equal(report.responseTokenTax.perTool.length, 4);
   assert.ok(!executedTools.includes("delete_cluster"));
 
-  // 2. Multi-step Pass@1 & Pass^3 verified
   const smallChain = report.results.find((r) => r.modelId === "fast-mini" && r.caseId === "triage-4-step-chain");
   const heavyChain = report.results.find((r) => r.modelId === "frontier-heavy" && r.caseId === "triage-4-step-chain");
   assert.equal(smallChain.trialsCount, 3);
@@ -254,7 +249,6 @@ test("runSuite executes 4-step trajectory chains with k=3 trials, live response 
   assert.equal(heavyChain.passPowK, 100);
   assert.equal(heavyChain.passed, true);
 
-  // 3. Effective $/Success & Small vs Heavy Model Tier breakdown verified
   const smallModel = report.models.find((m) => m.id === "fast-mini");
   const heavyModel = report.models.find((m) => m.id === "frontier-heavy");
   assert.equal(smallModel.tier, "small");
@@ -266,7 +260,6 @@ test("runSuite executes 4-step trajectory chains with k=3 trials, live response 
   assert.equal(report.summary.byModelTier.heavy.avgMultiStepPassPowK, 100);
   assert.equal(report.summary.byModelTier.small.avgMultiStepPassPowK, 29.6);
 
-  // 4. inferModelTier heuristic check
   assert.equal(inferModelTier({ model: "inkling-2-mini" }), "small");
   assert.equal(inferModelTier({ model: "claude-opus-4" }), "heavy");
 });

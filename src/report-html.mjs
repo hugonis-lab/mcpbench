@@ -1152,7 +1152,6 @@ function renderSchemaAudit() {
   }
 }
 
-// Wire controls
 document.getElementById("cat-filters").querySelectorAll(".filter-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     state.category = btn.dataset.cat;

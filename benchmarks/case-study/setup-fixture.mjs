@@ -193,7 +193,6 @@ export async function setupFixtureWorkspace(rootDir = DEFAULT_WORKSPACE_DIR) {
     await fs.writeFile(full, content, "utf8");
   }
 
-  // Write valid binary PNG
   const pngPath = path.join(rootDir, "docs", "architecture.png");
   await fs.mkdir(path.dirname(pngPath), { recursive: true });
   await fs.writeFile(pngPath, Buffer.from(TINY_PNG_BASE64, "base64"));

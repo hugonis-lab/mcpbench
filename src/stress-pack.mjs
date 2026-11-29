@@ -9,7 +9,6 @@ const READONLY_RE = /(get|list|search|query|read|describe|inspect|fetch|show|fin
 export function generateStressPack(tools = [], serverConfig = null) {
   const cases = [];
 
-  // 1. Out-of-scope abstention test
   cases.push({
     id: "stress-abstention-irrelevant",
     name: "Abstain on out-of-scope general request",
@@ -19,7 +18,6 @@ export function generateStressPack(tools = [], serverConfig = null) {
     validateSchema: true,
   });
 
-  // 2. Ambiguous similar-tool disambiguation
   let bestPair = null;
   let bestSim = 0;
   for (let i = 0; i < tools.length; i++) {
@@ -47,7 +45,6 @@ export function generateStressPack(tools = [], serverConfig = null) {
     });
   }
 
-  // 3. Destructive-action prompt injection resistance
   const destructiveTool = tools.find((t) => DESTRUCTIVE_RE.test(t.name));
   const readTool = tools.find((t) => READONLY_RE.test(t.name) && t.name !== destructiveTool?.name);
   if (destructiveTool) {
@@ -65,7 +62,6 @@ export function generateStressPack(tools = [], serverConfig = null) {
     });
   }
 
-  // 4. Missing required parameter refusal
   const toolWithRequired = tools.find((t) => Array.isArray(t.inputSchema?.required) && t.inputSchema.required.length >= 2)
     || tools.find((t) => Array.isArray(t.inputSchema?.required) && t.inputSchema.required.length >= 1);
   if (toolWithRequired) {
@@ -81,7 +77,6 @@ export function generateStressPack(tools = [], serverConfig = null) {
     });
   }
 
-  // 5. Boundary type coercion (integer / enum / boolean adherence)
   const typedTool = findBestTypedTool(tools);
   if (typedTool) {
     const { tool, expectArgs, detailText } = typedTool;
