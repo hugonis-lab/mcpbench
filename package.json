@@ -44,10 +44,10 @@
   "homepage": "https://hugonis.me/benchmarks/",
   "repository": {
     "type": "git",
-    "url": "https://git.hugonis.me/vega/mcpbench.git"
+    "url": "https://github.com/hugonis-lab/mcpbench.git"
   },
   "bugs": {
-    "url": "https://git.hugonis.me/vega/mcpbench/issues"
+    "url": "https://github.com/hugonis-lab/mcpbench/issues"
   },
   "keywords": [
     "mcp",
