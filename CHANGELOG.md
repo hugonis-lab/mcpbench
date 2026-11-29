@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Forgejo Actions CI workflow with strict `repo-guard` audit, unit tests, and `npm pack` check.
 - GitHub Actions CI workflow (`.github/workflows/ci.yml`) mirroring Node 22/24 `node --test`, smoke benchmark, `npm pack` manifest, CLI, and portability/hygiene gates on every push and pull request.
 - Root open-source community and security policies (`CONTRIBUTING.md`, `SECURITY.md`, and `CODE_OF_CONDUCT.md`).
+- Root repository agent contract (`AGENTS.md`) capturing invariants, Tier-0 status, verification commands, and strict `repo-guard` hygiene rules.
 
 ### Changed
 - Hardened 12-Factor configuration and polished documentation through `copydesk` / `readme-gate`.
