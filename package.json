@@ -37,6 +37,7 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "smoke": "node scripts/smoke-benchmark.mjs",
+    "bench:gate": "node scripts/bench-gate.mjs",
     "pack:check": "npm pack --dry-run"
   },
   "author": "Hugonis (https://hugonis.me)",

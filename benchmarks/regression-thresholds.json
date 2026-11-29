@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "mcpbench-regression-thresholds/v1",
+  "recordedDate": "2026-11-24",
+  "description": "Recorded 2026-11-23/24 mcpbench before/after baselines from benchmarks/README.md with explicit offline regression tolerances enforced by `npm run bench:gate`.",
+  "tolerances": {
+    "passRateDropPct": 5,
+    "latencyGrowthPct": 5,
+    "tokenTaxGrowthPct": 10
+  },
+  "suites": {
+    "core-before": {
+      "label": "Core 24-Case Baseline (results-core.json)",
+      "file": "benchmarks/tool-calling/results-core.json",
+      "schemaAudit": {
+        "toolCount": 26,
+        "estimatedTokens": 6365
+      },
+      "models": {
+        "inkling-2-mini": {
+          "passRate": 87.5,
+          "toolAccuracy": 87.5,
+          "argValidity": 85.0,
+          "abstentionRate": 100.0,
+          "medianLatencyMs": 464,
+          "p95LatencyMs": 2199,
+          "avgLatencyMs": 627.5,
+          "avgPromptTokens": 7452.8
+        },
+        "glm-5.3-flash": {
+          "passRate": 100.0,
+          "toolAccuracy": 100.0,
+          "argValidity": 100.0,
+          "abstentionRate": 100.0,
+          "medianLatencyMs": 2288,
+          "p95LatencyMs": 4025,
+          "avgLatencyMs": 2798.6,
+          "avgPromptTokens": 5743.4
+        }
+      }
+    },
+    "core-after": {
+      "label": "Core 24-Case Single-Turn Fix k=3 (results-core-inkling-after.json)",
+      "file": "benchmarks/tool-calling/results-core-inkling-after.json",
+      "beforeSuite": "core-before",
+      "schemaAudit": {
+        "toolCount": 26,
+        "estimatedTokens": 6365
+      },
+      "toolSearch": {
+        "recallAt5": 100.0,
+        "deferredContextTokens": 1525
+      },
+      "responseTokenTax": {
+        "avgTokensPerCall": 39.3,
+        "p95Tokens": 54,
+        "avgTokensPerRun": 39.3,
+        "combinedContextTokensPerRun": 6404.3
+      },
+      "models": {
+        "inkling-2-mini": {
+          "passRate": 100.0,
+          "passAt1": 100.0,
+          "passPowK": 100.0,
+          "toolAccuracy": 100.0,
+          "argValidity": 100.0,
+          "abstentionRate": 100.0,
+          "medianLatencyMs": 565,
+          "p95LatencyMs": 1553,
+          "avgLatencyMs": 671.3,
+          "avgPromptTokens": 7536.8
+        }
+      },
+      "deltasVsBefore": {
+        "inkling-2-mini": {
+          "passRateGainPp": 12.5,
+          "maxP95DeltaMs": 0
+        }
+      }
+    },
+    "case-study-before": {
+      "label": "Filesystem Case Study Before (Stock v2.4.0, k=3)",
+      "file": "benchmarks/case-study/results-before.json",
+      "schemaAudit": {
+        "score": 31,
+        "grade": "F",
+        "toolCount": 16,
+        "estimatedTokens": 5553
+      },
+      "toolSearch": {
+        "recallAt5": 78.8,
+        "deferredContextTokens": 2108
+      },
+      "responseTokenTax": {
+        "avgTokensPerCall": 318.1,
+        "p95Tokens": 1683,
+        "avgTokensPerRun": 549.4,
+        "combinedContextTokensPerRun": 6102.4
+      },
+      "models": {
+        "inkling-2-mini": {
+          "passRate": 88.9,
+          "passAt1": 88.9,
+          "passPowK": 85.8,
+          "medianLatencyMs": 488,
+          "p95LatencyMs": 3482,
+          "avgLatencyMs": 1139.7
+        },
+        "glm-5.3-flash": {
+          "passRate": 100.0,
+          "passAt1": 100.0,
+          "passPowK": 100.0,
+          "medianLatencyMs": 3710,
+          "p95LatencyMs": 13926,
+          "avgLatencyMs": 5385.8
+        }
+      }
+    },
+    "case-study-after": {
+      "label": "Filesystem Case Study After (Optimized, k=3)",
+      "file": "benchmarks/case-study/results-after.json",
+      "beforeSuite": "case-study-before",
+      "schemaAudit": {
+        "score": 100,
+        "grade": "A",
+        "toolCount": 14,
+        "estimatedTokens": 1930
+      },
+      "toolSearch": {
+        "recallAt5": 97.0,
+        "deferredContextTokens": 767
+      },
+      "responseTokenTax": {
+        "avgTokensPerCall": 66.9,
+        "p95Tokens": 148,
+        "avgTokensPerRun": 115.5,
+        "combinedContextTokensPerRun": 2045.5
+      },
+      "models": {
+        "inkling-2-mini": {
+          "passRate": 100.0,
+          "passAt1": 100.0,
+          "passPowK": 100.0,
+          "medianLatencyMs": 509,
+          "p95LatencyMs": 2823,
+          "avgLatencyMs": 1055.9
+        },
+        "glm-5.3-flash": {
+          "passRate": 100.0,
+          "passAt1": 100.0,
+          "passPowK": 100.0,
+          "medianLatencyMs": 2089,
+          "p95LatencyMs": 8696,
+          "avgLatencyMs": 3795.3
+        }
+      },
+      "reductionsVsBefore": {
+        "schemaTokensPct": 65.2,
+        "responseAvgTokensPct": 79.0,
+        "responseP95TokensPct": 91.2,
+        "combinedTokenTaxPct": 66.5,
+        "deferredContextTokensPct": 63.6
+      }
+    }
+  }
+}

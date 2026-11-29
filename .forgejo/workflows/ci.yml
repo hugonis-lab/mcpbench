@@ -54,6 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           npm run smoke
+          npm run bench:gate
 
       - name: Verify npm package manifest
         shell: bash

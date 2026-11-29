@@ -36,7 +36,9 @@ jobs:
         run: npm test
 
       - name: Run automated smoke benchmark
-        run: npm run smoke
+        run: |
+          npm run smoke
+          npm run bench:gate
 
       - name: Verify npm package manifest
         run: npm run pack:check

@@ -116,17 +116,19 @@ Import the core functions directly from Node.js 22+:
 import { auditTools, evaluateToolSearch, runSuite, compareRuns } from "mcpbench";
 ```
 
-Run the unit suite and the offline end-to-end CLI smoke benchmark:
+Run the unit suite, offline end-to-end CLI smoke benchmark, and recorded baseline threshold gate:
 
 ```bash
 npm test
 npm run smoke
+npm run bench:gate
 ```
 
-CI enforces accuracy (`Pass@1`, `Pass^3`, `Recall@5`), schema token bloat, and latency/throughput regression gates against [benchmarks/tool-calling/latency-baseline.json](benchmarks/tool-calling/latency-baseline.json):
+CI enforces accuracy (`Pass@1`, `Pass^3`, `Recall@5`), schema/response token-tax budgets, and latency/throughput regression gates against [benchmarks/regression-thresholds.json](benchmarks/regression-thresholds.json) and [benchmarks/tool-calling/latency-baseline.json](benchmarks/tool-calling/latency-baseline.json):
 
 | Gate | Baseline | Budget & Tolerance | Override |
 | :--- | :--- | :--- | :--- |
+| Baseline threshold gate (`npm run bench:gate`) | Recorded 2026-11-23/24 core & case-study before/after metrics (`100%` Pass@1/Pass^3, `565ms`/`1,553ms` latency, `-79.0%` resp tax, `-66.5%` combined tax) | <=5% pass-rate/latency regression, <=10% token-tax regression | `--candidate`, `MCPBENCH_GATE_MAX_*_PCT` |
 | Committed artifacts (`results-core*`, case study) | Recorded `p50`, `p95`, mean, `trials/s`, `tok/s` | ±10% tolerance; max +25% / +120 ms p50 growth; >=35% case-study heavy p50 cut | `--max-latency-growth-pct` / `-ms` |
 | Live 144-trial stdio replay (`npm test`) | ~225 ms wall-clock | 1,200 ms + 20% (`1,440 ms` cap, >=100 trials/s) | `MCPBENCH_REPLAY_MAX_MS` |
 | Offline CLI smoke pipeline (`npm run smoke`) | ~600 ms wall-clock | 2,000 ms + 20% (`2,400 ms` cap, <=500 ms model p50) | `MCPBENCH_SMOKE_MAX_MS` |

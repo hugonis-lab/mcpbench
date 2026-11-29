@@ -25,6 +25,10 @@ node bin/mcpbench.mjs run benchmarks/tool-calling/bloat-stress-suite.json -o ben
 
 # Rebuild the standalone interactive HTML report
 node benchmarks/build-report.mjs
+
+# Verify recorded or fresh runs against baseline regression thresholds (offline)
+npm run bench:gate
+node scripts/bench-gate.mjs --suite core-after --candidate benchmarks/tool-calling/results-core-inkling-after.json
 ```
 
 ## Before vs After Case Study
@@ -129,6 +133,7 @@ Expanding from 26 tools to 100 tools raised estimated schema size from 6,365 to 
 | [tool-calling/suite.json](./tool-calling/suite.json) | 24-case core suite and `bloat-stress-suite.json` |
 | [tool-calling/results-core.json](./tool-calling/results-core.json) | Sanitized baseline dual-model evaluation results alongside `results-bloat.json` |
 | [tool-calling/results-core-inkling-after.json](./tool-calling/results-core-inkling-after.json) | Sanitized post-fix `inkling-2-mini` `k=3` verification results (24/24, 100% Pass^3) |
+| [regression-thresholds.json](./regression-thresholds.json) | Checked-in 2026-11-23/24 before/after baseline thresholds enforced by `npm run bench:gate` |
 
 ## License
 
