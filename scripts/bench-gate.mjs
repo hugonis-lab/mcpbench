@@ -3,15 +3,16 @@
  * Offline benchmark regression threshold gate for mcpbench (zero-dependency).
  *
  * Compares recorded or fresh candidate benchmark runs against the checked-in
- * 2026-11-23/24 baselines in benchmarks/regression-thresholds.json and exits 1
- * if any pass-rate, latency, or token-tax metric degrades beyond tolerance:
+ * 2026-11-23/28 baselines in benchmarks/regression-thresholds.json and exits 1
+ * if any pass-rate, latency, throughput, or token-tax metric degrades beyond tolerance:
  *   - Pass rate / accuracy / recall / schema score: max 5% drop (default)
- *   - Median, p95, and average latency: max 5% growth (default)
+ *   - Median, p95, and average latency (and throughput drop): max 5% regression (default)
  *   - Schema, response, prompt, and combined token tax: max 10% growth (default)
  *
  * Usage:
  *   npm run bench:gate
  *   node scripts/bench-gate.mjs --suite core-after --candidate path/to/fresh-run.json
+ *   node scripts/bench-gate.mjs --suite bloat,latency-baseline --json
  *   node scripts/bench-gate.mjs --json
  */
 import fs from "node:fs/promises";
@@ -25,6 +26,14 @@ export const DEFAULT_THRESHOLDS_PATH = path.join(
   "benchmarks",
   "regression-thresholds.json"
 );
+export const DEFAULT_SUITES = Object.freeze([
+  "core-before",
+  "core-after",
+  "case-study-before",
+  "case-study-after",
+  "bloat",
+  "latency-baseline",
+]);
 
 function round(val, decimals = 1) {
   return Number(Number(val).toFixed(decimals));
@@ -48,6 +57,78 @@ export function extractSuiteMetrics(report) {
     throw new Error("Benchmark report must be a JSON object");
   }
 
+  if (
+    report.schemaVersion === "mcpbench-latency-baseline/v1" ||
+    (report.artifacts && typeof report.artifacts === "object" && !Array.isArray(report.models))
+  ) {
+    const models = {};
+    for (const [artifactKey, artifact] of Object.entries(report.artifacts || {})) {
+      if (!artifact || typeof artifact !== "object") continue;
+      for (const [modelId, m] of Object.entries(artifact.models || {})) {
+        if (!m || typeof m !== "object") continue;
+        const key = `${artifactKey}/${modelId}`;
+        const medianLatencyMs = isFiniteNumber(m.medianLatencyMs)
+          ? m.medianLatencyMs
+          : (isFiniteNumber(m.afterMedianLatencyMs) ? m.afterMedianLatencyMs : null);
+        const p95LatencyMs = isFiniteNumber(m.p95LatencyMs)
+          ? m.p95LatencyMs
+          : (isFiniteNumber(m.afterP95LatencyMs) ? m.afterP95LatencyMs : null);
+        const avgLatencyMs = isFiniteNumber(m.meanLatencyMs)
+          ? m.meanLatencyMs
+          : (isFiniteNumber(m.afterMeanLatencyMs) ? m.afterMeanLatencyMs : null);
+        const throughputPerSec = isFiniteNumber(m.throughputTrialsPerSec)
+          ? m.throughputTrialsPerSec
+          : (isFiniteNumber(m.throughputCasesPerSec)
+            ? m.throughputCasesPerSec
+            : (isFiniteNumber(m.afterThroughputTrialsPerSec)
+              ? m.afterThroughputTrialsPerSec
+              : (isFiniteNumber(m.afterThroughputCasesPerSec) ? m.afterThroughputCasesPerSec : null)));
+        const completionTokPerSec = isFiniteNumber(m.completionTokPerSec)
+          ? m.completionTokPerSec
+          : null;
+
+        models[key] = {
+          passRate: null,
+          passAt1: null,
+          passPowK: null,
+          toolAccuracy: null,
+          argValidity: null,
+          abstentionRate: null,
+          medianLatencyMs,
+          p95LatencyMs,
+          avgLatencyMs,
+          avgPromptTokens: null,
+          throughputPerSec,
+          completionTokPerSec,
+        };
+      }
+    }
+
+    const harness = {};
+    for (const [targetId, h] of Object.entries(report.harness || {})) {
+      if (!h || typeof h !== "object") continue;
+      harness[targetId] = {
+        measuredWallMs: isFiniteNumber(h.measuredWallMs) ? h.measuredWallMs : null,
+        budgetWallMs: isFiniteNumber(h.budgetWallMs) ? h.budgetWallMs : null,
+        minThroughputTrialsPerSec: isFiniteNumber(h.minThroughputTrialsPerSec)
+          ? h.minThroughputTrialsPerSec
+          : null,
+        maxLoopbackModelMedianMs: isFiniteNumber(h.maxLoopbackModelMedianMs)
+          ? h.maxLoopbackModelMedianMs
+          : null,
+      };
+    }
+
+    return {
+      schemaAudit: null,
+      toolSearch: null,
+      responseTokenTax: null,
+      models,
+      harness,
+      caseCount: null,
+    };
+  }
+
   const models = {};
   for (const m of report.models || []) {
     const rows = (report.results || []).filter((r) => r.modelId === m.id);
@@ -64,9 +145,18 @@ export function extractSuiteMetrics(report) {
       }
     }
 
+    const totalLatencyMs = trialLatencies.reduce((s, v) => s + v, 0);
     const avgLatencyMs =
       trialLatencies.length > 0
-        ? round(trialLatencies.reduce((s, v) => s + v, 0) / trialLatencies.length, 1)
+        ? round(totalLatencyMs / trialLatencies.length, 1)
+        : null;
+    const throughputPerSec =
+      trialLatencies.length > 0 && totalLatencyMs > 0
+        ? round(trialLatencies.length / (totalLatencyMs / 1000), 3)
+        : null;
+    const completionTokPerSec =
+      isFiniteNumber(m.totalCompletionTokens) && totalLatencyMs > 0
+        ? round(m.totalCompletionTokens / (totalLatencyMs / 1000), 1)
         : null;
 
     const trialCount = isFiniteNumber(m.totalTrials) && m.totalTrials > 0
@@ -88,6 +178,8 @@ export function extractSuiteMetrics(report) {
       p95LatencyMs: isFiniteNumber(m.p95LatencyMs) ? m.p95LatencyMs : null,
       avgLatencyMs,
       avgPromptTokens,
+      throughputPerSec,
+      completionTokPerSec,
     };
   }
 
@@ -125,11 +217,17 @@ export function extractSuiteMetrics(report) {
       }
     : null;
 
+  const caseCount = isFiniteNumber(report.suite?.caseCount)
+    ? report.suite.caseCount
+    : (Array.isArray(report.cases) ? report.cases.length : null);
+
   return {
     schemaAudit,
     toolSearch,
     responseTokenTax,
     models,
+    harness: null,
+    caseCount,
   };
 }
 
@@ -137,7 +235,8 @@ function makeCheck({ suite, metric, category, actual, baseline, limit, direction
   return { suite, metric, category, actual, baseline, limit, direction, unit, passed, reason: reason || null };
 }
 
-function checkMinBound({ suite, metric, category, actual, baseline, dropTolerancePct, unit }) {
+function checkMinBound({ suite, metric, category, actual, baseline, dropTolerancePct, unit, decimals = 2 }) {
+  const minAllowed = round(baseline * (1 - dropTolerancePct / 100), decimals);
   if (!isFiniteNumber(actual)) {
     return makeCheck({
       suite,
@@ -145,14 +244,13 @@ function checkMinBound({ suite, metric, category, actual, baseline, dropToleranc
       category,
       actual: null,
       baseline,
-      limit: round(baseline * (1 - dropTolerancePct / 100), 2),
+      limit: minAllowed,
       direction: "min",
       unit,
       passed: false,
       reason: `${suite} ${metric}: missing numeric metric (baseline ${baseline}${unit})`,
     });
   }
-  const minAllowed = round(baseline * (1 - dropTolerancePct / 100), 2);
   const passed = actual >= minAllowed;
   const deltaPct = baseline > 0 ? round(((actual - baseline) / baseline) * 100, 1) : 0;
   return makeCheck({
@@ -205,11 +303,57 @@ function checkMaxBound({ suite, metric, category, actual, baseline, growthTolera
   });
 }
 
-export function evaluateSuiteAgainstBaseline(suiteId, report, spec, tolerances) {
+export function evaluateSuiteAgainstBaseline(suiteId, report, spec, tolerances, options = {}) {
   const metrics = extractSuiteMetrics(report);
   const checks = [];
 
+  if (isFiniteNumber(spec.expectedCases)) {
+    checks.push(
+      checkMinBound({
+        suite: suiteId,
+        metric: "suite.caseCount",
+        category: "structure",
+        actual: metrics.caseCount,
+        baseline: spec.expectedCases,
+        dropTolerancePct: 0,
+        unit: " cases",
+        decimals: 0,
+      })
+    );
+    if (options.suiteDefinition !== undefined) {
+      const defCaseCount = Array.isArray(options.suiteDefinition?.cases)
+        ? options.suiteDefinition.cases.length
+        : null;
+      checks.push(
+        checkMinBound({
+          suite: suiteId,
+          metric: "suiteFile.caseCount",
+          category: "structure",
+          actual: defCaseCount,
+          baseline: spec.expectedCases,
+          dropTolerancePct: 0,
+          unit: " cases",
+          decimals: 0,
+        })
+      );
+    }
+  }
+
   if (spec.schemaAudit) {
+    if (isFiniteNumber(spec.schemaAudit.minToolCount)) {
+      checks.push(
+        checkMinBound({
+          suite: suiteId,
+          metric: "schemaAudit.toolCount",
+          category: "structure",
+          actual: metrics.schemaAudit?.toolCount,
+          baseline: spec.schemaAudit.minToolCount,
+          dropTolerancePct: 0,
+          unit: " tools",
+          decimals: 0,
+        })
+      );
+    }
     if (isFiniteNumber(spec.schemaAudit.estimatedTokens)) {
       checks.push(
         checkMaxBound({
@@ -367,6 +511,89 @@ export function evaluateSuiteAgainstBaseline(suiteId, report, spec, tolerances) 
         })
       );
     }
+
+    if (isFiniteNumber(modelSpec.throughputPerSec)) {
+      checks.push(
+        checkMinBound({
+          suite: suiteId,
+          metric: `models.${modelId}.throughputPerSec`,
+          category: "throughput",
+          actual: actualModel.throughputPerSec,
+          baseline: modelSpec.throughputPerSec,
+          dropTolerancePct: tolerances.latencyGrowthPct,
+          unit: " evals/s",
+          decimals: 3,
+        })
+      );
+    }
+
+    if (isFiniteNumber(modelSpec.completionTokPerSec)) {
+      checks.push(
+        checkMinBound({
+          suite: suiteId,
+          metric: `models.${modelId}.completionTokPerSec`,
+          category: "throughput",
+          actual: actualModel.completionTokPerSec,
+          baseline: modelSpec.completionTokPerSec,
+          dropTolerancePct: tolerances.latencyGrowthPct,
+          unit: " tok/s",
+          decimals: 1,
+        })
+      );
+    }
+  }
+
+  for (const [targetId, targetSpec] of Object.entries(spec.harness || {})) {
+    const actualHarness = metrics.harness?.[targetId];
+    if (!actualHarness) {
+      checks.push(
+        makeCheck({
+          suite: suiteId,
+          metric: `harness.${targetId}`,
+          category: "structure",
+          actual: null,
+          baseline: targetId,
+          limit: targetId,
+          direction: "present",
+          unit: "",
+          passed: false,
+          reason: `${suiteId}: required harness target "${targetId}" missing from latency baseline`,
+        })
+      );
+      continue;
+    }
+
+    for (const msField of ["measuredWallMs", "budgetWallMs", "maxLoopbackModelMedianMs"]) {
+      if (isFiniteNumber(targetSpec[msField])) {
+        checks.push(
+          checkMaxBound({
+            suite: suiteId,
+            metric: `harness.${targetId}.${msField}`,
+            category: "latency",
+            actual: actualHarness[msField],
+            baseline: targetSpec[msField],
+            growthTolerancePct: tolerances.latencyGrowthPct,
+            unit: "ms",
+            requirePositive: true,
+          })
+        );
+      }
+    }
+
+    if (isFiniteNumber(targetSpec.minThroughputTrialsPerSec)) {
+      checks.push(
+        checkMinBound({
+          suite: suiteId,
+          metric: `harness.${targetId}.minThroughputTrialsPerSec`,
+          category: "throughput",
+          actual: actualHarness.minThroughputTrialsPerSec,
+          baseline: targetSpec.minThroughputTrialsPerSec,
+          dropTolerancePct: tolerances.latencyGrowthPct,
+          unit: " trials/s",
+          decimals: 1,
+        })
+      );
+    }
   }
 
   return { metrics, checks };
@@ -473,7 +700,19 @@ export async function evaluateBenchmarkGate({
   };
 
   const availableSuites = Object.keys(thresholds.suites || {});
-  const selectedSuites = suiteIds && suiteIds.length > 0 ? suiteIds : availableSuites;
+  const isDefaultThresholds = path.resolve(thresholdsPath) === path.resolve(DEFAULT_THRESHOLDS_PATH);
+  if (isDefaultThresholds) {
+    const missingDefaults = DEFAULT_SUITES.filter((id) => !thresholds.suites?.[id]);
+    if (missingDefaults.length > 0) {
+      throw new Error(
+        `Default regression thresholds missing required suite(s): ${missingDefaults.join(", ")}`
+      );
+    }
+  }
+  const defaultOrder = isDefaultThresholds
+    ? [...DEFAULT_SUITES, ...availableSuites.filter((id) => !DEFAULT_SUITES.includes(id))]
+    : availableSuites;
+  const selectedSuites = suiteIds && suiteIds.length > 0 ? suiteIds : defaultOrder;
 
   for (const id of selectedSuites) {
     if (!thresholds.suites[id]) {
@@ -505,6 +744,15 @@ export async function evaluateBenchmarkGate({
     loadedReports[id] = JSON.parse(await fs.readFile(targetPath, "utf8"));
   }
 
+  const loadedSuiteDefs = {};
+  for (const id of selectedSuites) {
+    const spec = thresholds.suites[id];
+    if (spec.suiteFile) {
+      const suitePath = path.resolve(repoRoot, spec.suiteFile);
+      loadedSuiteDefs[id] = JSON.parse(await fs.readFile(suitePath, "utf8"));
+    }
+  }
+
   const extractedBySuite = {};
   for (const id of loadIds) {
     extractedBySuite[id] = extractSuiteMetrics(loadedReports[id]);
@@ -515,7 +763,8 @@ export async function evaluateBenchmarkGate({
 
   for (const id of selectedSuites) {
     const spec = thresholds.suites[id];
-    const { checks } = evaluateSuiteAgainstBaseline(id, loadedReports[id], spec, tolerances);
+    const evalOpts = spec.suiteFile ? { suiteDefinition: loadedSuiteDefs[id] } : {};
+    const { checks } = evaluateSuiteAgainstBaseline(id, loadedReports[id], spec, tolerances, evalOpts);
     const deltaChecks = spec.beforeSuite
       ? evaluateBeforeAfterDeltas(
           id,
@@ -531,6 +780,7 @@ export async function evaluateBenchmarkGate({
     suiteSummaries.push({
       id,
       label: spec.label,
+      recordedDate: spec.recordedDate || thresholds.recordedDate,
       file: loadedFiles[id],
       totalChecks: combined.length,
       passedChecks: combined.length - failures.length,
@@ -629,18 +879,19 @@ export function parseGateArgs(argv, env = process.env) {
     } else if (arg === "--suite") {
       const raw = takeValue(arg, i);
       i++;
-      for (const part of raw.split(",").map((s) => s.trim()).filter(Boolean)) {
-        opts.suiteIds.push(part);
+      const parts = raw.split(",").map((s) => s.trim()).filter(Boolean);
+      if (parts.length === 0) {
+        throw new Error("Missing value for --suite");
+      }
+      for (const part of parts) {
+        if (!opts.suiteIds.includes(part)) {
+          opts.suiteIds.push(part);
+        }
       }
     } else if (arg === "--candidate") {
       opts.candidate = takeValue(arg, i);
       i++;
-    } else if (
-      arg === "--core-before" ||
-      arg === "--core-after" ||
-      arg === "--case-study-before" ||
-      arg === "--case-study-after"
-    ) {
+    } else if (arg.startsWith("--") && DEFAULT_SUITES.includes(arg.slice(2))) {
       opts.overrides[arg.slice(2)] = takeValue(arg, i);
       i++;
     } else if (arg === "--max-pass-drop-pct") {
@@ -654,6 +905,14 @@ export function parseGateArgs(argv, env = process.env) {
       i++;
     } else {
       throw new Error(`Unknown option: ${arg}`);
+    }
+  }
+
+  if (opts.thresholdsPath === DEFAULT_THRESHOLDS_PATH) {
+    for (const id of opts.suiteIds) {
+      if (!DEFAULT_SUITES.includes(id)) {
+        throw new Error(`Unknown benchmark suite "${id}". Available: ${DEFAULT_SUITES.join(", ")}`);
+      }
     }
   }
 
@@ -673,18 +932,20 @@ const HELP_TEXT = [
   "Usage: node scripts/bench-gate.mjs [options]",
   "",
   "Offline regression threshold gate comparing recorded or fresh benchmark runs",
-  "against the 2026-11-23/24 baselines in benchmarks/regression-thresholds.json.",
+  "against the 2026-11-23/28 baselines in benchmarks/regression-thresholds.json.",
   "",
   "Options:",
-  "  --suite <id[,id...]>         Limit gate to suite(s): core-before, core-after, case-study-before, case-study-after",
+  `  --suite <id[,id...]>         Limit gate to suite(s): ${DEFAULT_SUITES.join(", ")}`,
   "  --candidate <file>           Evaluate a fresh candidate JSON against the selected --suite (default: core-after)",
   "  --core-before <file>         Override core-before JSON path",
   "  --core-after <file>          Override core-after JSON path",
   "  --case-study-before <file>   Override case-study-before JSON path",
   "  --case-study-after <file>    Override case-study-after JSON path",
+  "  --bloat <file>               Override bloat stress JSON path",
+  "  --latency-baseline <file>    Override latency-baseline JSON path",
   "  --thresholds <file>          Custom regression-thresholds JSON path",
   "  --max-pass-drop-pct <n>      Max allowed pass-rate/accuracy/recall drop % (default: 5)",
-  "  --max-latency-growth-pct <n> Max allowed median/p95/avg latency growth % (default: 5)",
+  "  --max-latency-growth-pct <n> Max allowed latency growth / throughput drop % (default: 5)",
   "  --max-token-growth-pct <n>   Max allowed schema/response/combined token-tax growth % (default: 10)",
   "  --json                       Print structured JSON result",
   "  -h, --help                   Show this help message",

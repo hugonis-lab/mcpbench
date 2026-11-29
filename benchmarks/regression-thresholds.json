@@ -1,7 +1,7 @@
 {
   "schemaVersion": "mcpbench-regression-thresholds/v1",
-  "recordedDate": "2026-11-24",
-  "description": "Recorded 2026-11-23/24 mcpbench before/after baselines from benchmarks/README.md with explicit offline regression tolerances enforced by `npm run bench:gate`.",
+  "recordedDate": "2026-11-28",
+  "description": "Recorded 2026-11-23/28 mcpbench baselines (core before/after, filesystem case-study before/after, 100-tool bloat stress test, and latency/throughput budgets) with explicit offline regression tolerances enforced by `npm run bench:gate`.",
   "tolerances": {
     "passRateDropPct": 5,
     "latencyGrowthPct": 5,
@@ -10,6 +10,7 @@
   "suites": {
     "core-before": {
       "label": "Core 24-Case Baseline (results-core.json)",
+      "recordedDate": "2026-11-23",
       "file": "benchmarks/tool-calling/results-core.json",
       "schemaAudit": {
         "toolCount": 26,
@@ -40,6 +41,7 @@
     },
     "core-after": {
       "label": "Core 24-Case Single-Turn Fix k=3 (results-core-inkling-after.json)",
+      "recordedDate": "2026-11-27",
       "file": "benchmarks/tool-calling/results-core-inkling-after.json",
       "beforeSuite": "core-before",
       "schemaAudit": {
@@ -79,6 +81,7 @@
     },
     "case-study-before": {
       "label": "Filesystem Case Study Before (Stock v2.4.0, k=3)",
+      "recordedDate": "2026-11-23",
       "file": "benchmarks/case-study/results-before.json",
       "schemaAudit": {
         "score": 31,
@@ -117,6 +120,7 @@
     },
     "case-study-after": {
       "label": "Filesystem Case Study After (Optimized, k=3)",
+      "recordedDate": "2026-11-23",
       "file": "benchmarks/case-study/results-after.json",
       "beforeSuite": "case-study-before",
       "schemaAudit": {
@@ -159,6 +163,92 @@
         "responseP95TokensPct": 91.2,
         "combinedTokenTaxPct": 66.5,
         "deferredContextTokensPct": 63.6
+      }
+    },
+    "bloat": {
+      "label": "Schema-Bloat Stress Test (100 Tools / 35.4K Tok, results-bloat.json)",
+      "recordedDate": "2026-11-23",
+      "file": "benchmarks/tool-calling/results-bloat.json",
+      "suiteFile": "benchmarks/tool-calling/bloat-stress-suite.json",
+      "expectedCases": 10,
+      "schemaAudit": {
+        "toolCount": 100,
+        "minToolCount": 100,
+        "estimatedTokens": 35440
+      },
+      "models": {
+        "inkling-2-mini": {
+          "passRate": 100.0,
+          "toolAccuracy": 100.0,
+          "argValidity": 100.0,
+          "abstentionRate": 100.0,
+          "medianLatencyMs": 738,
+          "p95LatencyMs": 16323,
+          "avgLatencyMs": 2356.2,
+          "avgPromptTokens": 49851.7
+        },
+        "glm-5.3-flash": {
+          "passRate": 100.0,
+          "toolAccuracy": 100.0,
+          "argValidity": 100.0,
+          "abstentionRate": 100.0,
+          "medianLatencyMs": 2388,
+          "p95LatencyMs": 36802,
+          "avgLatencyMs": 6099.5,
+          "avgPromptTokens": 34343.0
+        }
+      }
+    },
+    "latency-baseline": {
+      "label": "Latency & Throughput Budgets (latency-baseline.json)",
+      "recordedDate": "2026-11-28",
+      "file": "benchmarks/tool-calling/latency-baseline.json",
+      "models": {
+        "resultsCore/inkling-2-mini": {
+          "medianLatencyMs": 464,
+          "p95LatencyMs": 2199,
+          "avgLatencyMs": 627.5,
+          "throughputPerSec": 1.594,
+          "completionTokPerSec": 140.2
+        },
+        "resultsCore/glm-5.3-flash": {
+          "medianLatencyMs": 2288,
+          "p95LatencyMs": 4025,
+          "avgLatencyMs": 2798.6,
+          "throughputPerSec": 0.357,
+          "completionTokPerSec": 12.9
+        },
+        "resultsCoreInklingAfter/inkling-2-mini": {
+          "medianLatencyMs": 565,
+          "p95LatencyMs": 1553,
+          "avgLatencyMs": 671.3,
+          "throughputPerSec": 1.49,
+          "completionTokPerSec": 161.6
+        },
+        "caseStudy/inkling-2-mini": {
+          "medianLatencyMs": 509,
+          "p95LatencyMs": 2823,
+          "avgLatencyMs": 1056.0,
+          "throughputPerSec": 0.947
+        },
+        "caseStudy/glm-5.3-flash": {
+          "medianLatencyMs": 2089,
+          "p95LatencyMs": 8696,
+          "avgLatencyMs": 3795.3,
+          "throughputPerSec": 0.263
+        }
+      },
+      "harness": {
+        "replaySuite": {
+          "measuredWallMs": 225,
+          "budgetWallMs": 1200,
+          "minThroughputTrialsPerSec": 100
+        },
+        "smokeBenchmark": {
+          "measuredWallMs": 600,
+          "budgetWallMs": 2000,
+          "maxLoopbackModelMedianMs": 500
+        }
       }
     }
   }
